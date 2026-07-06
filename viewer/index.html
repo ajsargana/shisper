@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shisper Lake — Digital Twin Viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+  html, body, #cesiumContainer { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+  #panel {
+    position: absolute; top: 12px; left: 12px; z-index: 10;
+    background: rgba(20, 22, 26, 0.85); color: #eee; padding: 14px 16px;
+    border-radius: 8px; width: 320px; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  #panel h1 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+  #panel label { display: block; font-size: 11px; color: #aaa; margin-top: 10px; }
+  #panel input[type="range"] { width: 100%; }
+  #timelineDate { font-size: 12px; color: #ddd; }
+  #riskBox { margin-top: 12px; padding: 10px; border-radius: 6px; background: rgba(255,255,255,0.06); }
+  #riskScore { font-size: 28px; font-weight: 700; }
+  #riskLevel { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+  #riskConfidence { font-size: 11px; color: #aaa; margin-top: 2px; }
+  .level-low { color: #6ee06e; }
+  .level-moderate { color: #e0d76e; }
+  .level-elevated { color: #e0a86e; }
+  .level-high { color: #e06e6e; }
+  .level-critical { color: #ff3b3b; }
+  #status { font-size: 11px; color: #888; margin-top: 10px; }
+  #lakeInfo { font-size: 12px; color: #ccc; margin-top: 6px; }
+  #layerBox { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+  #layerBox .row { display: flex; gap: 6px; margin-bottom: 6px; }
+  #layerBox button.baseLayerBtn {
+    flex: 1; font-size: 11px; padding: 5px 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06); color: #ddd; cursor: pointer;
+  }
+  #layerBox button.baseLayerBtn.active { background: #2f6fed; border-color: #2f6fed; color: #fff; }
+  #layerBox label.check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ddd; margin-top: 4px; }
+  #layerBox label.check input { margin: 0; }
+  #layerBox label.check.disabled { color: #777; }
+</style>
+</head>
+<body>
+<div id="cesiumContainer"></div>
+
+<div id="panel">
+  <h1>Shisper Lake — Digital Twin (debug viewer)</h1>
+
+  <label for="timeline">Timeline — lake extent observation date</label>
+  <input type="range" id="timeline" min="0" max="0" value="0" disabled>
+  <div id="timelineDate">No observations loaded yet</div>
+  <div id="lakeInfo"></div>
+
+  <div id="riskBox">
+    <div id="riskScore">—</div>
+    <div id="riskLevel">no data</div>
+    <div id="riskConfidence"></div>
+  </div>
+
+  <div id="layerBox">
+    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">Base layer</label>
+    <div class="row">
+      <button class="baseLayerBtn" data-layer="satellite">Satellite</button>
+      <button class="baseLayerBtn" data-layer="topo">Topographic</button>
+      <button class="baseLayerBtn" data-layer="streets">Streets</button>
+    </div>
+    <label class="check"><input type="checkbox" id="terrainToggle" checked> 3D terrain elevation</label>
+    <label class="check" id="hillshadeRow"><input type="checkbox" id="hillshadeToggle"> DEM hillshade overlay</label>
+    <label class="check" id="hydroRow"><input type="checkbox" id="hydroToggle"> Watershed &amp; stream network</label>
+  </div>
+
+  <div id="status">connecting…</div>
+</div>
+
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Cesium.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

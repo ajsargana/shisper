@@ -1,0 +1,105 @@
+# AOI onboarding config — Shisper Lake is the first configured instance of this
+# platform, not a hardcoded special case. Onboarding a second lake means adding a
+# sibling YAML + boundary GeoJSON here and reloading via POST /admin/aois/reload.
+
+code: shisper_lake
+name: "Shisper Lake (Hassanabad, Hunza Valley)"
+active: true
+
+boundary_geojson: shisper_lake_boundary.geojson
+lake_seed_point:
+  lon: 74.625
+  lat: 36.355
+
+# Radius around lake_seed_point used to window cloud_mask/water_segmentation
+# reads. Deliberately small: the full AOI boundary spans the Hunza valley
+# including the river, and a valley-wide NDWI/Otsu pass merges the lake with
+# the river into one connected water body. A tight window keeps the segmented
+# polygon to just the lake itself.
+lake_window_radius_m: 1200
+
+# EPSG code used for area/perimeter/slope math (projected, metres). 32643 = UTM zone 43N,
+# appropriate for the Hunza Valley / Gilgit-Baltistan region.
+crs_projected: "EPSG:32643"
+
+data_sources:
+  sentinel_stac:
+    enabled: true
+    collections: ["sentinel-2-l2a", "sentinel-1-grd"]
+    max_cloud_cover_pct: 40
+    poll_interval_hours: 6
+  open_meteo:
+    enabled: true
+    poll_interval_hours: 1
+  usgs_earthquake:
+    enabled: true
+    poll_interval_minutes: 15
+    search_radius_km: 150
+    min_magnitude: 3.0
+  copernicus_dem:
+    enabled: true
+    product: "glo30"
+    buffer_km: 5
+  cdse_sentinel:
+    enabled: false  # flip on once CDSE_CLIENT_ID/SECRET are supplied
+    collections: ["SENTINEL-2", "SENTINEL-1"]
+  earthdata:
+    enabled: false  # flip on once EARTHDATA_USERNAME/PASSWORD are supplied
+    collections: ["HLSL30", "MOD10A1"]  # real CMR short_names: Harmonized Landsat/Sentinel surface reflectance, MODIS daily snow cover
+
+# Normalization breakpoints for GLOF risk factors: raw_value at/beyond `high` normalizes to 1.0,
+# at/below `low` normalizes to 0.0, linear in between.
+risk_thresholds:
+  lake_area_growth_rate:
+    unit: "pct_per_7d"
+    low: 0
+    high: 15
+  rainfall_intensity:
+    unit: "mm_per_24h"
+    low: 0
+    high: 50
+  snowmelt_rate:
+    unit: "temp_anomaly_c_plus_snow_loss_pct"
+    low: 0
+    high: 10
+  seismic_activity:
+    unit: "magnitude_distance_decayed_score"
+    low: 0
+    high: 1
+  slope_instability:
+    unit: "mean_slope_deg_near_dam"
+    low: 15
+    high: 45
+  # Stub-backed factors: thresholds declared now so config doesn't need to change
+  # once real plugins land.
+  glacier_velocity_anomaly:
+    unit: "pct_change_vs_baseline"
+    low: 0
+    high: 50
+  rockfall_activity:
+    unit: "events_per_week"
+    low: 0
+    high: 5
+  moraine_stability_index:
+    unit: "instability_score_0_1"
+    low: 0
+    high: 1
+
+# Weight of each factor in the overall GLOF score. Stub-backed factors keep a weight so
+# `confidence_pct` correctly reflects how much of the total risk model is instrumented.
+risk_weights:
+  lake_area_growth_rate: 0.20
+  rainfall_intensity: 0.15
+  snowmelt_rate: 0.15
+  seismic_activity: 0.10
+  slope_instability: 0.10
+  glacier_velocity_anomaly: 0.10
+  rockfall_activity: 0.10
+  moraine_stability_index: 0.10
+
+risk_level_cutoffs:
+  low: 0
+  moderate: 25
+  elevated: 50
+  high: 75
+  critical: 90

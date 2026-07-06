@@ -1,0 +1,113 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shisper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shisper_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-shisper}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - shisper-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shisper} -d ${POSTGRES_DB:-shisper}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    networks:
+      - shisper-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # backend/worker deliberately use the stock python:3.12-slim image plus a
+  # pip-install-at-container-start command rather than backend/Dockerfile.
+  # This host's Docker daemon can't execute `docker build`'s RUN steps at all
+  # (a broken apparmor/nested-container interaction unrelated to this repo —
+  # every `RUN` in every image build fails, confirmed with a trivial `RUN
+  # echo`). Plain `docker run`/compose `up` on pre-built images works fine, so
+  # this sidesteps the host bug entirely. Once `docker build` works again,
+  # switch back to `build: ./backend` — the Dockerfile is kept for that.
+  backend:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /srv/app
+    command: >
+      sh -c "apt-get update -qq && apt-get install -y -qq --no-install-recommends libexpat1 > /dev/null &&
+             pip install --no-cache-dir --quiet uv &&
+             uv pip install --system --no-cache -e '.[dev]' &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/srv/app
+      - ./data:/data
+      - ./config:/srv/app/config
+    ports:
+      - "8001:8000"
+    depends_on:
+      postgis:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - shisper-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  worker:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /srv/app
+    command: >
+      sh -c "apt-get update -qq && apt-get install -y -qq --no-install-recommends libexpat1 > /dev/null &&
+             pip install --no-cache-dir --quiet uv &&
+             uv pip install --system --no-cache -e '.[dev]' &&
+             arq app.worker.main.WorkerSettings"
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/srv/app
+      - ./data:/data
+      - ./config:/srv/app/config
+    depends_on:
+      postgis:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - shisper-net
+
+  viewer:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./viewer:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - shisper-net
+
+networks:
+  shisper-net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
