@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thakot–Dasu KKH Corridor — Landslide Digital Twin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0e13; --glass:rgba(16,20,28,0.72); --stroke:rgba(255,255,255,0.10);
+    --stroke-strong:rgba(255,255,255,0.18); --txt:#eef2f7; --txt-dim:#9aa7b8; --txt-faint:#6b7889;
+    --accent:#5b8cff; --c-low:#34d399; --c-moderate:#fbbf24; --c-elevated:#fb923c; --c-high:#f87171; --c-critical:#ff2d55;
+    --insar:#22d3ee; --ndvi:#ff5a36; --bsi:#facc15; --suscept:#ff5aa8;
+    --radius:16px; --shadow:0 18px 48px rgba(0,0,0,0.55); --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ width:100%; height:100%; margin:0; padding:0; overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--txt); }
+  #cesiumContainer{ position:absolute; inset:0; }
+  .cesium-viewer-bottom{ display:none !important; }
+  .cesium-widget-credits{ display:none !important; }
+
+  .panel-toggle{
+    position:absolute; top:18px; left:18px; z-index:30; width:44px; height:44px; border-radius:12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; background:var(--glass); border:1px solid var(--stroke-strong);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:var(--shadow); color:var(--txt);
+    transition:opacity .3s; }
+  .panel-toggle:hover{ background:rgba(30,36,48,0.85); }
+  .panel-toggle svg{ width:22px; height:22px; }
+  body.panel-open .panel-toggle{ opacity:0; pointer-events:none; }
+
+  #panel{
+    position:absolute; top:0; left:0; z-index:25; width:388px; max-width:92vw; height:100%;
+    background:var(--glass); backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border-right:1px solid var(--stroke); box-shadow:var(--shadow); display:flex; flex-direction:column;
+    transform:translateX(-104%); transition:transform .5s var(--ease); }
+  body.panel-open #panel{ transform:translateX(0); }
+
+  .panel-head{ display:flex; align-items:center; gap:12px; padding:18px 18px 14px; border-bottom:1px solid var(--stroke); flex:0 0 auto; }
+  .brand-mark{ width:40px; height:40px; border-radius:11px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(150deg,#1b2436,#0c1018); border:1px solid var(--stroke-strong); font-size:19px; }
+  .brand-title{ font-size:14.5px; font-weight:700; letter-spacing:.2px; }
+  .brand-sub{ font-size:11px; color:var(--txt-dim); margin-top:1px; letter-spacing:.3px; }
+  .head-spacer{ flex:1; }
+  .icon-btn{ width:34px; height:34px; border-radius:9px; cursor:pointer; background:transparent; border:1px solid var(--stroke);
+    color:var(--txt-dim); display:flex; align-items:center; justify-content:center; transition:.2s; }
+  .icon-btn:hover{ color:var(--txt); border-color:var(--stroke-strong); background:rgba(255,255,255,.05); }
+
+  .panel-body{ flex:1; overflow-y:auto; overflow-x:hidden; padding:16px 18px 24px; }
+  .panel-body::-webkit-scrollbar{ width:8px; }
+  .panel-body::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.12); border-radius:8px; }
+
+  section{ margin-bottom:18px; }
+  .section-title{ font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--txt-faint); font-weight:700;
+    margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .section-title .hint{ margin-left:auto; font-weight:500; text-transform:none; letter-spacing:0; color:var(--txt-faint); font-size:10px; }
+
+  /* Segment hero */
+  .risk-hero{ position:relative; display:flex; align-items:center; gap:16px; padding:16px; border-radius:var(--radius);
+    background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01)); border:1px solid var(--stroke); overflow:hidden; }
+  .risk-hero::before{ content:""; position:absolute; inset:0; opacity:.5; pointer-events:none;
+    background:radial-gradient(120px 90px at 22% 30%, var(--risk-glow,transparent), transparent 70%); transition:background .6s ease; }
+  .gauge{ position:relative; width:100px; height:100px; flex:0 0 auto; }
+  .gauge svg{ transform:rotate(-90deg); }
+  .gauge .track{ stroke:rgba(255,255,255,.08); }
+  .gauge .val{ stroke:var(--risk-color,var(--accent)); transition:stroke-dashoffset .7s var(--ease), stroke .5s ease; stroke-linecap:round; }
+  .gauge-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .gauge-score{ font-size:28px; font-weight:800; line-height:1; letter-spacing:-1px; }
+  .gauge-of{ font-size:10px; color:var(--txt-faint); margin-top:2px; }
+  .risk-meta{ flex:1; min-width:0; }
+  .seg-code{ font-size:13px; font-weight:700; color:var(--txt); }
+  .seg-chainage{ font-size:11px; color:var(--txt-dim); margin:1px 0 8px; }
+  .risk-level-pill{ display:inline-flex; align-items:center; gap:7px; padding:5px 11px; border-radius:999px; font-size:12px;
+    font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#0a0d12; background:var(--risk-color,#555); transition:background .4s ease; }
+  .risk-level-pill .dot{ width:7px; height:7px; border-radius:50%; background:rgba(0,0,0,.45); }
+  .risk-level-pill.pulse{ animation:pill-pulse 1.6s var(--ease) infinite; }
+  @keyframes pill-pulse{ 0%{ box-shadow:0 0 0 0 var(--risk-color); } 70%{ box-shadow:0 0 0 12px transparent; } 100%{ box-shadow:0 0 0 0 transparent; } }
+  .risk-delta{ font-size:11px; margin-top:7px; font-weight:600; min-height:14px; }
+  .risk-delta.up{ color:var(--c-high); } .risk-delta.down{ color:var(--c-low); } .risk-delta.flat{ color:var(--txt-faint); }
+  .risk-conf{ font-size:11px; color:var(--txt-dim); margin-top:6px; line-height:1.5; }
+  .risk-conf b{ color:var(--txt); font-weight:600; }
+  .shadow-note{ font-size:10px; color:var(--txt-faint); margin-top:5px; }
+  .suscept-note{ font-size:10.5px; color:var(--txt-dim); margin-top:8px; padding-top:8px; border-top:1px solid var(--stroke); line-height:1.5; }
+  .suscept-note b{ color:var(--txt); }
+  .forecast-note{ font-size:10.5px; color:var(--txt-dim); margin-top:8px; padding:7px 9px; border-top:1px solid var(--stroke);
+    border-left:3px solid var(--fc-color, var(--stroke)); line-height:1.6; background:rgba(255,255,255,.02); border-radius:0 6px 6px 0; }
+  .forecast-note b{ color:var(--txt); }
+  .forecast-note .fc-level{ font-weight:700; color:var(--fc-color, var(--txt)); }
+  .forecast-note .fc-trend{ font-weight:600; }
+  .forecast-note .fc-trend.up{ color:var(--c-high); } .forecast-note .fc-trend.down{ color:var(--c-low); } .forecast-note .fc-trend.flat{ color:var(--txt-faint); }
+  .forecast-note.na{ color:var(--txt-faint); font-style:italic; }
+  .hero-empty{ font-size:12.5px; color:var(--txt-dim); line-height:1.5; padding:4px 2px; }
+  .hero-empty b{ color:var(--txt); }
+
+  /* Mode */
+  .mode-bar{ display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+  .seg{ display:flex; background:rgba(255,255,255,.05); border:1px solid var(--stroke); border-radius:11px; padding:3px; flex:1; }
+  .seg button{ flex:1; border:0; background:transparent; color:var(--txt-dim); cursor:pointer; font-size:12px; font-weight:600;
+    padding:7px 6px; border-radius:8px; transition:.25s; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .seg button.active{ background:var(--accent); color:#fff; box-shadow:0 4px 14px rgba(91,140,255,.4); }
+  .seg button .live-dot{ width:7px; height:7px; border-radius:50%; background:var(--c-low); box-shadow:0 0 8px var(--c-low); }
+  .seg button.active[data-mode="live"] .live-dot{ background:#fff; box-shadow:0 0 8px #fff; animation:blink 1.4s infinite; }
+  @keyframes blink{ 50%{ opacity:.35; } }
+  .ghost-btn{ border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--txt-dim); font-size:11px; font-weight:600;
+    padding:8px 12px; border-radius:10px; cursor:pointer; transition:.2s; white-space:nowrap; }
+  .ghost-btn:hover:not(:disabled){ color:var(--txt); border-color:var(--stroke-strong); }
+  .ghost-btn:disabled{ opacity:.4; cursor:default; }
+  .cascade{ display:flex; align-items:center; gap:9px; font-size:12px; color:var(--txt-dim); padding:10px 12px; border-radius:11px;
+    border:1px solid var(--stroke); background:rgba(255,255,255,.03); cursor:pointer; transition:.2s; user-select:none; }
+  .cascade:hover{ border-color:var(--stroke-strong); }
+  .cascade input{ display:none; }
+  .cascade .sw{ width:34px; height:19px; border-radius:999px; background:rgba(255,255,255,.14); position:relative; flex:0 0 auto; transition:.25s; }
+  .cascade .sw::after{ content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#fff; transition:.25s var(--ease); }
+  .cascade input:checked + .sw{ background:var(--accent); }
+  .cascade input:checked + .sw::after{ transform:translateX(15px); }
+  .cascade .txt{ flex:1; } .cascade .txt b{ color:var(--txt); font-weight:600; }
+  .cascade .txt small{ display:block; color:var(--txt-faint); font-size:10px; margin-top:1px; }
+
+  /* Parameter rows */
+  .params.locked{ pointer-events:none; }
+  .params.locked .slider{ display:none; }
+  .factor{ margin-bottom:15px; }
+  .factor-head{ display:flex; align-items:baseline; gap:8px; margin-bottom:6px; }
+  .factor-ico{ font-size:13px; line-height:1; transform:translateY(1px); }
+  .factor-name{ font-size:12px; font-weight:600; color:var(--txt); }
+  .factor-badge{ font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:2px 5px; border-radius:5px;
+    color:var(--txt-dim); background:rgba(255,255,255,.06); border:1px solid var(--stroke); }
+  .factor-badge.live{ color:var(--c-low); border-color:rgba(52,211,153,.35); background:rgba(52,211,153,.08); }
+  .factor-badge.sim{ color:var(--accent); border-color:rgba(91,140,255,.35); background:rgba(91,140,255,.08); }
+  .factor-badge.na{ color:var(--txt-faint); }
+  .factor-badge.zero{ color:var(--txt-faint); }
+  .factor-val{ margin-left:auto; font-size:12px; font-weight:700; color:var(--txt); font-variant-numeric:tabular-nums; }
+  .factor-val.coupled{ color:var(--accent); }
+  .factor-val .unit{ font-size:9.5px; color:var(--txt-faint); font-weight:500; margin-left:2px; }
+  .slider{ position:relative; height:20px; display:flex; align-items:center; }
+  .slider .rail{ position:absolute; left:0; right:0; height:5px; border-radius:5px; background:rgba(255,255,255,.09); overflow:hidden; }
+  .slider .fill{ position:absolute; top:0; bottom:0; left:0; border-radius:5px 0 0 5px;
+    background:linear-gradient(90deg,var(--c-low),var(--fill-col,var(--accent))); transition:width .18s var(--ease); }
+  .slider .coupled-fill{ position:absolute; top:0; bottom:0;
+    background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 4px,rgba(91,140,255,.5) 4px,rgba(91,140,255,.5) 8px);
+    opacity:.9; transition:left .25s var(--ease), width .25s var(--ease); }
+  .slider input[type=range]{ -webkit-appearance:none; appearance:none; position:relative; z-index:2; width:100%; background:transparent; margin:0; height:20px; cursor:pointer; }
+  .slider input[type=range]:disabled{ cursor:default; }
+  .slider input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:#fff;
+    border:3px solid var(--fill-col,var(--accent)); box-shadow:0 2px 8px rgba(0,0,0,.5); transition:transform .15s, border-color .3s; }
+  .slider input[type=range]:active::-webkit-slider-thumb{ transform:scale(1.2); }
+  .slider input[type=range]::-webkit-slider-runnable-track{ height:20px; background:transparent; }
+  .slider input[type=range]::-moz-range-thumb{ width:15px; height:15px; border-radius:50%; background:#fff; border:3px solid var(--fill-col,var(--accent)); }
+  .factor-contrib{ display:flex; align-items:center; gap:8px; margin-top:5px; }
+  .factor-contrib .bar{ flex:1; height:3px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden; }
+  .factor-contrib .bar > i{ display:block; height:100%; background:var(--fill-col,var(--accent)); border-radius:3px; transition:width .3s var(--ease); }
+  .factor-contrib .lbl{ font-size:9px; color:var(--txt-faint); white-space:nowrap; }
+  .factor-note{ font-size:9.5px; color:var(--txt-faint); margin-top:4px; line-height:1.4; }
+  .factor-coupled-note{ color:var(--accent); }
+  .factor.zero-weight{ opacity:.62; }
+
+  /* Layers */
+  .layer-row{ display:flex; gap:7px; margin-bottom:10px; }
+  .baseLayerBtn{ flex:1; font-size:11px; font-weight:600; padding:8px 4px; border-radius:9px; cursor:pointer;
+    border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--txt-dim); transition:.2s; }
+  .baseLayerBtn:hover{ color:var(--txt); border-color:var(--stroke-strong); }
+  .baseLayerBtn.active{ background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 4px 14px rgba(91,140,255,.35); }
+  .chk{ display:flex; align-items:center; gap:9px; font-size:12px; color:var(--txt); padding:6px 0; cursor:pointer; }
+  .chk input{ accent-color:var(--accent); width:15px; height:15px; }
+  .chk.disabled{ color:var(--txt-faint); cursor:default; }
+  #infraTypes{ margin-left:24px; margin-top:2px; display:none; }
+  #infraTypes.open{ display:block; }
+  #infraTypes label.chk{ font-size:11px; color:var(--txt-dim); padding:4px 0; }
+
+  .status{ font-size:10.5px; color:var(--txt-faint); margin-top:6px; display:flex; align-items:center; gap:7px; }
+  .status .sdot{ width:7px; height:7px; border-radius:50%; background:var(--txt-faint); }
+  .status.ok .sdot{ background:var(--c-low); box-shadow:0 0 7px var(--c-low); }
+  .status.err .sdot{ background:var(--c-high); box-shadow:0 0 7px var(--c-high); }
+  .sim-link{ display:inline-flex; align-items:center; gap:6px; color:var(--accent); font-size:12px; text-decoration:none; margin-top:14px; font-weight:600; }
+  .sim-link:hover{ text-decoration:underline; }
+
+  /* Bottom-right legend, compact + collapsible */
+  #legend{ position:absolute; right:16px; bottom:16px; z-index:20; display:flex; flex-direction:column; align-items:stretch;
+    gap:7px; width:min(84vw,236px); max-height:calc(100vh - 32px); overflow-y:auto;
+    background:var(--glass); border:1px solid var(--stroke); border-radius:12px; padding:10px 12px 11px;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:var(--shadow);
+    transition:transform .3s var(--ease), opacity .3s var(--ease); transform-origin:bottom right; }
+  #legend.collapsed{ transform:scale(.92) translateY(8px); opacity:0; pointer-events:none; }
+  .legend-close{ position:absolute; top:6px; right:6px; width:18px; height:18px; border-radius:5px; border:0; cursor:pointer;
+    background:transparent; color:var(--txt-faint); display:flex; align-items:center; justify-content:center; }
+  .legend-close:hover{ color:var(--txt); background:rgba(255,255,255,.08); }
+  .legend-toggle{ position:absolute; right:16px; bottom:16px; z-index:19; display:none; align-items:center; gap:6px;
+    padding:8px 13px; border-radius:10px; cursor:pointer; font-size:11px; font-weight:600; letter-spacing:.02em;
+    background:var(--glass); border:1px solid var(--stroke-strong); color:var(--txt-dim);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:var(--shadow); }
+  .legend-toggle:hover{ color:var(--txt); }
+  #legend.collapsed ~ .legend-toggle{ display:flex; }
+  .legend-block{ padding:1px 2px 2px; display:flex; flex-direction:column; gap:5px; }
+  .legend-block + .legend-block{ border-top:1px solid var(--stroke); padding-top:8px; margin-top:1px; }
+  .legend-cap{ font-size:8.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--txt-faint); font-weight:700; }
+  .risk-scale{ position:relative; width:100%; }
+  .risk-scale .bar{ height:6px; border-radius:4px;
+    background:linear-gradient(90deg,var(--c-low) 0%,var(--c-low) 25%,var(--c-moderate) 25%,var(--c-moderate) 50%,var(--c-elevated) 50%,var(--c-elevated) 75%,var(--c-high) 75%,var(--c-high) 90%,var(--c-critical) 90%); }
+  .risk-scale .ticks{ display:flex; justify-content:space-between; margin-top:4px; }
+  .risk-scale .ticks span{ font-size:8px; color:var(--txt-dim); }
+  .risk-scale .marker{ position:absolute; top:-3px; width:2px; height:12px; border-radius:2px; background:#fff;
+    box-shadow:0 0 0 2px rgba(0,0,0,.5), 0 0 8px rgba(255,255,255,.8); left:0%; transition:left .7s var(--ease); opacity:0; }
+  .risk-scale .marker.on{ opacity:1; }
+  .risk-scale .marker::after{ content:attr(data-score); position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+    font-size:8px; font-weight:800; color:#fff; text-shadow:0 1px 3px #000; }
+  .suscept-scale{ width:100%; }
+  .suscept-scale .grad{ height:6px; border-radius:4px;
+    background:linear-gradient(to right,#1a9850 0%,#a6d96a 25%,#fee08b 50%,#fdae61 62.5%,#f46d43 75%,#d73027 90%,#a50026 100%); }
+  .suscept-scale .ticks{ display:flex; justify-content:space-between; margin-top:4px; }
+  .suscept-scale .ticks span{ font-size:8px; color:var(--txt-dim); }
+  .hotspot-key{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+  .hotspot-key .k{ display:flex; align-items:center; gap:5px; font-size:9.5px; color:var(--txt-dim); }
+  .hotspot-key .dot{ width:8px; height:8px; border-radius:50%; border:2px solid rgba(255,255,255,.85); flex:none; box-shadow:0 0 4px rgba(0,0,0,.6); }
+
+  /* Layers flyout: collapsed button, right-mid */
+  .layers-toggle{ position:absolute; right:16px; top:50%; transform:translateY(-50%); z-index:21; width:44px; height:44px;
+    border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    background:var(--glass); border:1px solid var(--stroke-strong); color:var(--txt-dim);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:var(--shadow); transition:.2s; }
+  .layers-toggle:hover, .layers-toggle.active{ color:var(--txt); background:rgba(30,36,48,0.85); }
+  .layers-toggle.active{ border-color:var(--accent); }
+  #layersFlyout{ position:absolute; right:70px; top:50%; transform:translateY(-50%) translateX(8px); z-index:20;
+    width:238px; max-height:calc(100vh - 32px); overflow-y:auto; padding:14px 16px 16px; border-radius:14px;
+    background:var(--glass); border:1px solid var(--stroke); box-shadow:var(--shadow);
+    backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%);
+    opacity:0; pointer-events:none; transition:opacity .22s var(--ease), transform .22s var(--ease); }
+  #layersFlyout.open{ opacity:1; pointer-events:auto; transform:translateY(-50%) translateX(0); }
+  #layersFlyout::-webkit-scrollbar{ width:7px; }
+  #layersFlyout::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.12); border-radius:8px; }
+
+  /* Entity popup */
+  #entityPopup{ display:none; position:absolute; z-index:26; max-width:320px; background:rgba(16,20,28,0.95); color:var(--txt);
+    padding:14px 16px; border-radius:12px; border:1px solid var(--stroke-strong); box-shadow:var(--shadow); font-size:12px; line-height:1.55;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  #entityPopupTitle{ font-weight:700; font-size:13px; margin-bottom:6px; padding-right:20px; }
+  #entityPopupBody a{ color:var(--accent); }
+  #entityPopupClose{ position:absolute; top:8px; right:10px; background:none; border:none; color:var(--txt-dim); font-size:17px; cursor:pointer; padding:0 4px; line-height:1; }
+  #entityPopupClose:hover{ color:var(--txt); }
+
+  /* Rainfall forecast chip on the rainfall factor row + breakdown modal */
+  .rain-extra{ margin-top:6px; font-size:10px; color:var(--txt-dim); line-height:1.5; display:flex; flex-wrap:wrap; align-items:center; gap:6px; pointer-events:auto; }
+  .rain-extra .rain-fc{ color:var(--c-elevated); font-weight:600; }
+  .rain-extra .rain-obs b, .rain-extra .rain-fc b{ font-weight:700; }
+  .rain-breakdown-btn{ border:1px solid var(--stroke); background:rgba(255,255,255,.05); color:var(--txt); font-size:10px; font-weight:600;
+    padding:3px 8px; border-radius:7px; cursor:pointer; transition:.2s; }
+  .rain-breakdown-btn:hover{ border-color:var(--accent); color:#fff; }
+
+  #rainModal{ display:none; position:absolute; inset:0; z-index:40; align-items:center; justify-content:center;
+    background:rgba(6,9,14,0.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+  #rainModal.open{ display:flex; }
+  .rain-card{ width:min(680px,94vw); max-height:92vh; overflow-y:auto; background:var(--glass); border:1px solid var(--stroke-strong);
+    border-radius:16px; box-shadow:var(--shadow); backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%);
+    padding:20px 22px 22px; }
+  .rain-card-head{ display:flex; align-items:flex-start; gap:12px; margin-bottom:4px; }
+  .rain-card-head h3{ margin:0; font-size:15px; font-weight:700; }
+  .rain-card-head .sub{ font-size:11px; color:var(--txt-dim); margin-top:3px; }
+  .rain-card-head .close{ margin-left:auto; width:30px; height:30px; border-radius:8px; border:1px solid var(--stroke); background:transparent;
+    color:var(--txt-dim); font-size:17px; cursor:pointer; line-height:1; flex:0 0 auto; }
+  .rain-card-head .close:hover{ color:var(--txt); border-color:var(--stroke-strong); }
+  .rain-totals{ display:flex; gap:10px; margin:14px 0 10px; }
+  .rain-tot{ flex:1; padding:10px 12px; border-radius:11px; border:1px solid var(--stroke); background:rgba(255,255,255,.03); }
+  .rain-tot .lbl{ font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--txt-faint); font-weight:700; }
+  .rain-tot .num{ font-size:20px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .rain-tot .num .u{ font-size:11px; color:var(--txt-faint); font-weight:600; margin-left:2px; }
+  .rain-tot.obs .num{ color:#38bdf8; } .rain-tot.fc .num{ color:var(--c-elevated); }
+  .rain-view-toggle{ display:inline-flex; background:rgba(255,255,255,.05); border:1px solid var(--stroke); border-radius:9px; padding:3px; margin:2px 0 6px; }
+  .rain-view-toggle button{ border:0; background:transparent; color:var(--txt-dim); cursor:pointer; font-size:11px; font-weight:600; padding:5px 12px; border-radius:6px; transition:.2s; }
+  .rain-view-toggle button.active{ background:var(--accent); color:#fff; }
+  #rainChartWrap{ width:100%; overflow-x:auto; }
+  #rainChart{ width:100%; height:auto; display:block; }
+  .rain-note{ font-size:10.5px; color:var(--txt-faint); margin-top:12px; line-height:1.5; }
+  .rain-note b{ color:var(--txt-dim); }
+
+  @media (max-width:900px){
+    #legend{ left:12px; right:12px; width:auto; bottom:12px; }
+    #legend.collapsed{ transform:translateY(8px); }
+    .legend-toggle{ right:12px; bottom:12px; }
+    .layers-toggle{ right:12px; }
+    #layersFlyout{ right:64px; width:min(72vw,238px); }
+  }
+</style>
+</head>
+<body class="panel-open">
+<div id="cesiumContainer"></div>
+
+<div id="entityPopup">
+  <button id="entityPopupClose" title="close">×</button>
+  <div id="entityPopupTitle"></div>
+  <div id="entityPopupBody"></div>
+</div>
+
+<div id="rainModal">
+  <div class="rain-card">
+    <div class="rain-card-head">
+      <div>
+        <h3>Rainfall — 7 days observed &amp; 7 days forecast</h3>
+        <div class="sub" id="rainModalSub"></div>
+      </div>
+      <button class="close" id="rainModalClose" title="close">×</button>
+    </div>
+    <div class="rain-totals">
+      <div class="rain-tot obs"><div class="lbl">Last 7 days · observed</div><div class="num" id="rainObsTotal">—<span class="u">mm</span></div></div>
+      <div class="rain-tot fc"><div class="lbl">Next 7 days · forecast</div><div class="num" id="rainFcTotal">—<span class="u">mm</span></div></div>
+    </div>
+    <div class="rain-view-toggle" id="rainViewToggle">
+      <button data-view="daily" class="active">Standalone (daily)</button>
+      <button data-view="cumulative">Accumulated</button>
+    </div>
+    <div id="rainChartWrap"></div>
+    <div class="rain-note" id="rainModalNote"></div>
+  </div>
+</div>
+
+<button id="panelToggle" class="panel-toggle" aria-label="Open panel" title="Open controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+  </svg>
+</button>
+
+<aside id="panel">
+  <div class="panel-head">
+    <div class="brand-mark">🛣️</div>
+    <div>
+      <div class="brand-title">Thakot–Dasu KKH</div>
+      <div class="brand-sub" id="corridorSub">loading corridor…</div>
+    </div>
+    <div class="head-spacer"></div>
+    <button id="panelClose" class="icon-btn" aria-label="Collapse panel" title="Collapse">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+  </div>
+
+  <div class="panel-body">
+    <!-- Selected segment hero -->
+    <section>
+      <div class="section-title">Selected segment<span class="hint" id="heroHint">click a segment</span></div>
+      <div class="risk-hero" id="riskHero">
+        <div class="hero-empty" id="heroEmpty">Click a segment to view hazard breakdown.</div>
+        <div class="gauge" id="heroGauge" style="display:none">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="9"/>
+            <circle class="val" id="gaugeVal" cx="50" cy="50" r="42" fill="none" stroke-width="9" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+          </svg>
+          <div class="gauge-center"><div class="gauge-score" id="riskScore">—</div><div class="gauge-of">/ 100</div></div>
+        </div>
+        <div class="risk-meta" id="heroMeta" style="display:none">
+          <div class="seg-code" id="segCode">—</div>
+          <div class="seg-chainage" id="segChainage"></div>
+          <span class="risk-level-pill" id="riskLevel"><span class="dot"></span><span id="riskLevelText">—</span></span>
+          <div class="risk-delta flat" id="riskDelta"></div>
+          <div class="risk-conf" id="riskConfidence"></div>
+          <div class="shadow-note" id="shadowScore"></div>
+        </div>
+      </div>
+      <div class="suscept-note" id="susceptNote" style="display:none"></div>
+      <div class="forecast-note" id="forecastNote" style="display:none"></div>
+      <a class="sim-link" id="open3dSlide" href="#" target="_blank" rel="noopener"
+         style="display:none;margin-top:8px;font-size:12px;">⛰ Run in 3D →</a>
+    </section>
+
+    <!-- Scenario -->
+    <section>
+      <div class="section-title">Scenario<span class="hint" id="modeHint">live sensor data</span></div>
+      <div class="mode-bar">
+        <div class="seg" id="modeSeg">
+          <button data-mode="live" class="active"><span class="live-dot"></span>Live</button>
+          <button data-mode="sim">Simulate</button>
+        </div>
+        <button id="resetSim" class="ghost-btn" disabled>Reset</button>
+      </div>
+      <label class="cascade">
+        <input type="checkbox" id="cascadeToggle"><span class="sw"></span>
+        <span class="txt"><b>Physical cascade</b></span>
+      </label>
+    </section>
+
+    <!-- Parameters -->
+    <section>
+      <div class="section-title">Hazard factors<span class="hint" id="paramHint">select a segment</span></div>
+      <div class="params locked" id="params"><div class="factor-note" style="padding:6px 2px;">No segment selected.</div></div>
+    </section>
+
+    <div class="status" id="status"><span class="sdot"></span><span id="statusText">connecting…</span></div>
+    <a class="sim-link" href="terrain3d.html?aoi=corridor:thakot_dasu_kkh">⛰ Open 3D simulator →</a>
+  </div>
+</aside>
+
+<!-- Layers flyout: collapsed button on right-mid, expands over the map -->
+<button id="layersToggle" class="layers-toggle" aria-label="Map layers" title="Base layer &amp; map layers">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+  </svg>
+</button>
+<div id="layersFlyout">
+  <div class="section-title">Base layer</div>
+  <div class="layer-row">
+    <button class="baseLayerBtn" data-layer="satellite">Satellite</button>
+    <button class="baseLayerBtn" data-layer="topo">Topographic</button>
+    <button class="baseLayerBtn" data-layer="streets">Streets</button>
+  </div>
+  <div class="section-title" style="margin-top:14px;">Map layers</div>
+  <label class="chk"><input type="checkbox" id="roadToggle" checked> Road centerline (KKH)</label>
+  <label class="chk"><input type="checkbox" id="riverToggle" checked> Rivers (OSM)</label>
+  <label class="chk"><input type="checkbox" id="historicalToggle"> Historical landslides (COOLR)</label>
+  <label class="chk"><input type="checkbox" id="faultToggle"> Active faults (GEM)</label>
+  <label class="chk" id="infraRow"><input type="checkbox" id="infraToggle"> Infrastructure</label>
+  <div id="infraTypes"></div>
+  <label class="chk"><input type="checkbox" id="hotspotToggle" checked> Hotspot markers (InSAR/NDVI/BSI)</label>
+  <label class="chk" id="susceptibilityRow"><input type="checkbox" id="susceptibilityToggle" checked> Susceptibility raster (per-pixel)</label>
+</div>
+
+<!-- Bottom-right legend (compact, collapsible) -->
+<button id="legendToggle" class="legend-toggle" title="Show/hide legend">Legend</button>
+<footer id="legend">
+  <button id="legendClose" class="legend-close" aria-label="Collapse legend" title="Collapse">
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <div class="legend-block">
+    <div class="legend-cap">Segment hazard level</div>
+    <div class="risk-scale">
+      <div class="bar"></div>
+      <div class="marker" id="legendMarker" data-score="0"></div>
+      <div class="ticks"><span>Low</span><span>Mod</span><span>Elev</span><span>High</span><span>Crit</span></div>
+    </div>
+  </div>
+  <div class="legend-block">
+    <div class="legend-cap">Per-pixel susceptibility</div>
+    <div class="suscept-scale">
+      <div class="grad"></div>
+      <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+    </div>
+  </div>
+  <div class="legend-block">
+    <div class="legend-cap">Hotspots</div>
+    <div class="hotspot-key">
+      <div class="k"><span class="dot" style="background:var(--insar)"></span>InSAR deformation</div>
+      <div class="k"><span class="dot" style="background:var(--ndvi)"></span>Vegetation loss</div>
+      <div class="k"><span class="dot" style="background:var(--bsi)"></span>Bare soil</div>
+      <div class="k"><span class="dot" style="background:var(--suscept)"></span>Susceptibility max</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    const layersBtn = document.getElementById("layersToggle");
+    const layersFlyout = document.getElementById("layersFlyout");
+    layersBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = layersFlyout.classList.toggle("open");
+      layersBtn.classList.toggle("active", open);
+    });
+    document.addEventListener("click", (ev) => {
+      if (!layersFlyout.classList.contains("open")) return;
+      if (layersFlyout.contains(ev.target) || layersBtn.contains(ev.target)) return;
+      layersFlyout.classList.remove("open");
+      layersBtn.classList.remove("active");
+    });
+
+    const legend = document.getElementById("legend");
+    const legendClose = document.getElementById("legendClose");
+    const legendToggle = document.getElementById("legendToggle");
+    legendClose.addEventListener("click", () => legend.classList.add("collapsed"));
+    legendToggle.addEventListener("click", () => legend.classList.remove("collapsed"));
+  })();
+</script>
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Cesium.js"></script>
+<script src="config.js"></script>
+<script src="config.local.js"></script>
+<script src="corridor.js"></script>
+</body>
+</html>
