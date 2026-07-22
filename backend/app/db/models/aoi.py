@@ -7,7 +7,7 @@ from app.db.base import Base, CreatedAtMixin, UUIDPKMixin
 
 
 class AOI(Base, UUIDPKMixin, CreatedAtMixin):
-    """An Area of Interest — one configured glacial lake. Shisper Lake is the first
+    """An Area of Interest — one configured glacial lake. Badsawat Lake is the first
     row in this table, not a special case in code; a second lake is onboarded by
     inserting a second row from its own config YAML."""
 

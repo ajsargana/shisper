@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D Terrain — Landslide / GLOF Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: system-ui, sans-serif; background: #0c0f14; }
+  #canvasHost { position: absolute; inset: 0; }
+  #canvasHost canvas { display: block; }
+  #canvasHost.armed { cursor: crosshair; }
+
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateX(-18px) scale(.98); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  #panel {
+    position: absolute; top: 12px; left: 12px; z-index: 10;
+    background: linear-gradient(165deg, rgba(28,32,40,0.72), rgba(16,19,25,0.72));
+    color: #eee; padding: 15px 17px; border-radius: 14px; width: 320px;
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+    max-height: calc(100vh - 40px); overflow-y: auto;
+    animation: panelIn .5s cubic-bezier(.22,.61,.36,1) both;
+    transition: box-shadow .3s ease;
+  }
+  #panel::-webkit-scrollbar { width: 7px; }
+  #panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 8px; }
+  #panel > * { animation: rowIn .45s cubic-bezier(.22,.61,.36,1) both; }
+  #panel > *:nth-child(1) { animation-delay: .02s; }
+  #panel > *:nth-child(2) { animation-delay: .06s; }
+  #panel > *:nth-child(3) { animation-delay: .10s; }
+  #panel > *:nth-child(4) { animation-delay: .14s; }
+  #panel > *:nth-child(5) { animation-delay: .18s; }
+  #panel > *:nth-child(6) { animation-delay: .22s; }
+  #panel > *:nth-child(7) { animation-delay: .26s; }
+  #panel > *:nth-child(8) { animation-delay: .30s; }
+  #panel h1 { font-size: 15px; margin: 0 0 2px; font-weight: 700; letter-spacing: .1px; }
+  #panel .sub { font-size: 11px; color: #8fa0b5; margin-bottom: 8px; }
+  #panel label { display: block; font-size: 11px; color: #aaa; margin-top: 10px; }
+  #panel input[type="range"] { width: 100%; accent-color: #4d8dff; }
+  #panel select {
+    width: 100%; margin-top: 4px; background: rgba(255,255,255,0.05); color: #ddd;
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 6px 7px; font-size: 12px;
+    transition: border-color .2s, background .2s;
+  }
+  #panel select:hover, #panel select:focus { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); }
+  .valRead { float: right; color: #ddd; font-variant-numeric: tabular-nums; transition: color .2s; }
+  .btnRow { display: flex; gap: 6px; margin-top: 10px; }
+  .btnRow button {
+    flex: 1; font-size: 12px; padding: 7px 4px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06); color: #ddd; cursor: pointer; transition: background .2s, transform .12s, border-color .2s;
+  }
+  .btnRow button:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.32); }
+  .btnRow button:active { transform: scale(.96); }
+  .btnRow button.primary { background: #2f6fed; border-color: #2f6fed; color: #fff; }
+  .btnRow button.armed { background: #d9534f; border-color: #d9534f; color: #fff; animation: armPulse 1.4s ease-in-out infinite; }
+  .btnRow button:disabled { opacity: 0.45; cursor: default; }
+  @keyframes armPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(217,83,79,.55); } 50% { box-shadow: 0 0 0 7px rgba(217,83,79,0); } }
+
+  .scenarioRow { display: flex; gap: 6px; margin-top: 4px; }
+  .scenarioRow button {
+    flex: 1; font-size: 11px; padding: 6px 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06); color: #ddd; cursor: pointer; transition: background .2s, border-color .2s, transform .15s;
+  }
+  .scenarioRow button:hover { background: rgba(255,255,255,0.12); }
+  .scenarioRow button.active { background: #2f6fed; border-color: #2f6fed; color: #fff; box-shadow: 0 4px 14px rgba(47,111,237,.4); }
+
+  #status { font-size: 11px; color: #888; margin-top: 10px; min-height: 14px; }
+  a.backlink { color: #6ea8ff; font-size: 11px; text-decoration: none; }
+  a.backlink:hover { text-decoration: underline; }
+
+  @keyframes flashStat {
+    0%   { color: #7ec8ff; text-shadow: 0 0 10px rgba(126,200,255,.7); }
+    100% { color: #fff; text-shadow: none; }
+  }
+  @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* Stats flyout: collapsed button stacked above the map-options gear, right-mid */
+  .stats-toggle {
+    position: absolute; right: 16px; top: calc(50% - 54px); z-index: 13;
+    width: 42px; height: 42px; border-radius: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    background: rgba(20, 22, 26, 0.88); border: 1px solid rgba(255,255,255,0.18); color: #ccc;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4); transition: .2s;
+  }
+  .stats-toggle:hover, .stats-toggle.active { color: #fff; background: rgba(35, 39, 46, 0.92); }
+  .stats-toggle.active { border-color: #4d8dff; }
+  #statsFlyout {
+    position: absolute; right: 66px; top: calc(50% - 54px); z-index: 12; width: 216px;
+    background: linear-gradient(165deg, rgba(28,32,40,0.92), rgba(16,19,25,0.92));
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 13px 15px 14px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.5); backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    opacity: 0; pointer-events: none; transform: translateX(8px); transition: opacity .2s ease, transform .2s ease;
+    color: #eee;
+  }
+  #statsFlyout.open { opacity: 1; pointer-events: auto; transform: translateX(0); }
+  #statsFlyout .cap {
+    display: flex; align-items: center; gap: 7px; font-size: 10px; text-transform: uppercase;
+    letter-spacing: .09em; color: #8fa0b5; font-weight: 700; margin-bottom: 10px;
+  }
+  #statsFlyout .cap .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399;
+    animation: livePulse 1.6s ease-in-out infinite;
+  }
+  #statsBox {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px;
+    font-size: 11.5px; color: #9aa7b8;
+  }
+  #statsBox .stat { display: flex; flex-direction: column; gap: 2px; }
+  #statsBox b { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 13px; }
+  #statsBox b.flash { animation: flashStat .8s ease-out; }
+
+  /* Buildings donut: small, always-visible, live-updating */
+  #bldCard {
+    position: absolute; top: 12px; right: 16px; z-index: 10; width: 152px;
+    background: linear-gradient(165deg, rgba(28,32,40,0.62), rgba(16,19,25,0.62));
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 13px; padding: 10px 12px 11px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    display: flex; align-items: center; gap: 10px; color: #eee;
+    animation: rowIn .5s cubic-bezier(.22,.61,.36,1) both;
+  }
+  #bldCard .ring { position: relative; width: 52px; height: 52px; flex: 0 0 auto; }
+  #bldCard .ring svg { width: 52px; height: 52px; transform: rotate(-90deg); }
+  #bldCard .ring circle { transition: stroke-dasharray .5s cubic-bezier(.22,.61,.36,1); }
+  #bldCard .ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #bldCard .ring .center b { font-size: 12px; font-weight: 800; line-height: 1; transition: color .2s; }
+  #bldCard .ring .center b.flash { animation: flashStat .8s ease-out; }
+  #bldCard .ring .center span { font-size: 7px; color: #8fa0b5; margin-top: 1px; }
+  #bldCard .info { min-width: 0; flex: 1; }
+  #bldCard .info .cap { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: #8fa0b5; font-weight: 700; margin-bottom: 4px; }
+  #bldCard .info .worst { font-size: 11px; font-weight: 700; color: #fff; transition: color .2s; }
+  #bldCard .info .worst.flash { animation: flashStat .8s ease-out; }
+  #bldCard .info .sub { font-size: 9.5px; color: #9aa7b8; margin-top: 2px; transition: color .2s; }
+  #bldCard .info .sub.flash { color: #7ec8ff; }
+
+  /* Bottom-right legend, compact + collapsible */
+  #legend {
+    position: absolute; right: 16px; bottom: 16px; z-index: 12; width: min(78vw, 190px);
+    background: rgba(20, 22, 26, 0.88); padding: 9px 11px 10px; border-radius: 9px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4); font-size: 9.5px; color: #9aa7b8;
+    transition: transform .25s ease, opacity .25s ease; transform-origin: bottom right;
+  }
+  #legend.collapsed { transform: scale(.92) translateY(8px); opacity: 0; pointer-events: none; }
+  .legend-close {
+    position: absolute; top: 5px; right: 5px; width: 16px; height: 16px; border-radius: 4px; border: 0;
+    cursor: pointer; background: transparent; color: #7c8899; display: flex; align-items: center; justify-content: center;
+  }
+  .legend-close:hover { color: #eee; background: rgba(255,255,255,.08); }
+  .legend-toggle {
+    position: absolute; right: 16px; bottom: 16px; z-index: 11; display: none; align-items: center;
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600;
+    background: rgba(20, 22, 26, 0.88); border: 1px solid rgba(255,255,255,0.18); color: #ccc;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  .legend-toggle:hover { color: #fff; }
+  #legend.collapsed ~ .legend-toggle { display: flex; }
+  #legend .bar { height: 7px; border-radius: 4px; margin: 3px 0 1px; }
+  #legend .labels { display: flex; justify-content: space-between; }
+
+  /* Map options flyout: collapsed button, right-mid */
+  .options-toggle {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%); z-index: 13;
+    width: 42px; height: 42px; border-radius: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    background: rgba(20, 22, 26, 0.88); border: 1px solid rgba(255,255,255,0.18); color: #ccc;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4); transition: .2s;
+  }
+  .options-toggle:hover, .options-toggle.active { color: #fff; background: rgba(35, 39, 46, 0.92); }
+  .options-toggle.active { border-color: #2f6fed; }
+  #optionsFlyout {
+    position: absolute; right: 66px; top: 50%; transform: translateY(-50%) translateX(8px); z-index: 12;
+    width: 230px; padding: 14px 15px; border-radius: 10px;
+    background: rgba(20, 22, 26, 0.92); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+  }
+  #optionsFlyout.open { opacity: 1; pointer-events: auto; transform: translateY(-50%) translateX(0); }
+  #optionsFlyout label { display: block; font-size: 11px; color: #aaa; margin-top: 10px; }
+  #optionsFlyout label:first-child { margin-top: 0; }
+  #optionsFlyout input[type="range"] { width: 100%; }
+  #optionsFlyout .valRead { float: right; color: #ddd; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 900px) {
+    #legend { left: 12px; right: 12px; width: auto; bottom: 12px; }
+    .legend-toggle { right: 12px; bottom: 12px; }
+    .options-toggle, .stats-toggle { right: 12px; }
+    #optionsFlyout, #statsFlyout { right: 60px; }
+    #optionsFlyout { width: min(70vw, 230px); }
+    #statsFlyout { width: min(70vw, 216px); }
+  }
+  @media (max-width: 620px) {
+    #bldCard { position: static; width: auto; margin: 10px 12px 0; animation: none; }
+    #panel { position: static; width: auto; margin: 12px; }
+    body { overflow-y: auto; }
+  }
+
+  #loadOverlay {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(ellipse at center, #16202e 0%, #0a0e14 100%); color: #cfe0f5;
+    font-size: 14px; transition: opacity 0.6s; pointer-events: none;
+  }
+  #loadOverlay .spin {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.15); border-top-color: #4d8dff;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="canvasHost"></div>
+
+<div id="loadOverlay"><div class="spin"></div><div id="loadMsg">Loading terrain…</div></div>
+
+<div id="panel">
+  <h1 id="aoiTitle">3D Terrain Simulator</h1>
+  <div class="sub"><a class="backlink" href="index.html">&larr; 2D twin</a></div>
+
+  <label>Area of interest</label>
+  <select id="aoiSelect"></select>
+
+  <label style="margin-top:12px;">Scenario</label>
+  <div class="scenarioRow">
+    <button id="scnLandslide" class="active">Landslide</button>
+    <button id="scnMudflow">Mudflow</button>
+    <button id="scnGlof">GLOF flood</button>
+  </div>
+
+  <div id="slideParams">
+    <label>Release volume <span class="valRead" id="volRead"></span></label>
+    <input type="range" id="volume" min="0" max="100" value="55">
+    <label>Friction φ <span class="valRead" id="phiRead"></span></label>
+    <input type="range" id="phi" min="25" max="42" value="33" step="0.5">
+    <label>Saturation <span class="valRead" id="wetRead"></span></label>
+    <input type="range" id="wet" min="0" max="85" value="40">
+    <div id="muRead" style="font-size:10px;color:#8fa0b5;margin-top:3px;"></div>
+    <div class="btnRow"><button id="riskBtn">⚡ Top risk zones</button></div>
+    <label>Hotspots <span class="valRead" id="nRiskRead">3</span></label>
+    <input type="range" id="nRisk" min="1" max="8" value="3">
+  </div>
+  <div id="glofParams" style="display:none;">
+    <label>Lake depth <span class="valRead" id="ldRead"></span></label>
+    <input type="range" id="lakeDepth" min="5" max="60" value="20">
+    <label>Breach depth <span class="valRead" id="bdRead"></span></label>
+    <input type="range" id="breachDepth" min="5" max="40" value="15">
+    <label>Breach time <span class="valRead" id="durRead"></span></label>
+    <input type="range" id="duration" min="2" max="60" value="15">
+  </div>
+
+  <div class="btnRow">
+    <button id="armBtn" class="primary">🎯 Click to trigger</button>
+  </div>
+  <div class="btnRow">
+    <button id="pauseBtn">⏸ Pause</button>
+    <button id="resetBtn">↺ Reset flow</button>
+    <button id="shotBtn">📷 PNG</button>
+  </div>
+
+  <div id="status">initializing…</div>
+</div>
+
+<!-- Buildings donut: small, always-visible, live-updating -->
+<div id="bldCard">
+  <div class="ring">
+    <svg viewBox="0 0 52 52">
+      <circle cx="26" cy="26" r="21" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+      <circle id="bldMinor" cx="26" cy="26" r="21" fill="none" stroke="#edd64f" stroke-width="7" stroke-dasharray="0 132"/>
+      <circle id="bldModerate" cx="26" cy="26" r="21" fill="none" stroke="#ed9947" stroke-width="7" stroke-dasharray="0 132"/>
+      <circle id="bldSevere" cx="26" cy="26" r="21" fill="none" stroke="#db5145" stroke-width="7" stroke-dasharray="0 132"/>
+      <circle id="bldDestroyed" cx="26" cy="26" r="21" fill="none" stroke="#851a1a" stroke-width="7" stroke-dasharray="0 132"/>
+    </svg>
+    <div class="center"><b id="bldPct">0%</b><span>hit</span></div>
+  </div>
+  <div class="info">
+    <div class="cap">Buildings</div>
+    <div class="worst" id="stDestr">—</div>
+    <div class="sub" id="stBld">— / —</div>
+  </div>
+</div>
+
+<!-- Stats flyout: collapsed button stacked above map options, right-mid -->
+<button id="statsToggle" class="stats-toggle" aria-label="Simulation stats" title="Simulation stats">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+  </svg>
+</button>
+<div id="statsFlyout">
+  <div class="cap"><span class="live-dot"></span>Live stats</div>
+  <div id="statsBox">
+    <div class="stat"><span>Sim time</span><b id="stTime">0 s</b></div>
+    <div class="stat"><span>Mobilized</span><b id="stVol">0 m³</b></div>
+    <div class="stat"><span>Inundated</span><b id="stArea">0 ha</b></div>
+    <div class="stat"><span>Max depth</span><b id="stDepth">0 m</b></div>
+    <div class="stat"><span>Peak speed</span><b id="stSpeed">0 m/s</b></div>
+    <div class="stat"><span>Runout</span><b id="stRunout">0 m</b></div>
+    <div class="stat"><span>H/L reach</span><b id="stHL">—</b></div>
+    <div class="stat"><span>Breach Q</span><b id="stQ">—</b></div>
+    <div class="stat" style="grid-column:1 / -1;"><span>Terrain eroded</span><b id="stEro">0 m³</b></div>
+  </div>
+</div>
+
+<!-- Map options flyout: collapsed button, right-mid -->
+<button id="optionsToggle" class="options-toggle" aria-label="Map options" title="Map options">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+<div id="optionsFlyout">
+  <label>Bed erosion / entrainment <span class="valRead"><input type="checkbox" id="erosion" checked style="vertical-align:middle;"></span></label>
+  <label>3D buildings + damage (GlobalBuildingAtlas) <span class="valRead"><input type="checkbox" id="bldToggle" checked style="vertical-align:middle;"></span></label>
+  <label>Simulation speed <span class="valRead" id="speedRead">4×</span></label>
+  <input type="range" id="simSpeed" min="1" max="12" value="4">
+  <label>Vertical exaggeration <span class="valRead" id="exagRead">1.3×</span></label>
+  <input type="range" id="exag" min="10" max="30" value="13">
+</div>
+
+<!-- Bottom-right legend, compact + collapsible -->
+<button id="legendToggle" class="legend-toggle" title="Show/hide legend">Legend</button>
+<div id="legend">
+  <button id="legendClose" class="legend-close" aria-label="Collapse legend" title="Collapse">
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  Flow depth &amp; state
+  <div class="bar" id="legendBar"></div>
+  <div class="labels"><span id="legendLo">shallow / stopped</span><span id="legendHi">deep / fast</span></div>
+  <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;align-items:center;">
+    <span>Buildings:</span>
+    <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#dbd4c2;margin-right:2px;"></i>intact</span>
+    <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#edd64f;margin-right:2px;"></i>minor</span>
+    <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#ed9947;margin-right:2px;"></i>moderate</span>
+    <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#db5145;margin-right:2px;"></i>severe</span>
+    <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#851a1a;margin-right:2px;"></i>destroyed</span>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const optBtn = document.getElementById("optionsToggle");
+    const optFlyout = document.getElementById("optionsFlyout");
+    optBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = optFlyout.classList.toggle("open");
+      optBtn.classList.toggle("active", open);
+    });
+    document.addEventListener("click", (ev) => {
+      if (!optFlyout.classList.contains("open")) return;
+      if (optFlyout.contains(ev.target) || optBtn.contains(ev.target)) return;
+      optFlyout.classList.remove("open");
+      optBtn.classList.remove("active");
+    });
+
+    const statsBtn = document.getElementById("statsToggle");
+    const statsFlyout = document.getElementById("statsFlyout");
+    statsBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = statsFlyout.classList.toggle("open");
+      statsBtn.classList.toggle("active", open);
+    });
+    document.addEventListener("click", (ev) => {
+      if (!statsFlyout.classList.contains("open")) return;
+      if (statsFlyout.contains(ev.target) || statsBtn.contains(ev.target)) return;
+      statsFlyout.classList.remove("open");
+      statsBtn.classList.remove("active");
+    });
+
+    const legend = document.getElementById("legend");
+    const legendClose = document.getElementById("legendClose");
+    const legendToggle = document.getElementById("legendToggle");
+    legendClose.addEventListener("click", () => legend.classList.add("collapsed"));
+    legendToggle.addEventListener("click", () => legend.classList.remove("collapsed"));
+  })();
+</script>
+<script src="config.js"></script>
+<script src="config.local.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="terrain3d.js"></script>
+</body>
+</html>

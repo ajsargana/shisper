@@ -46,10 +46,10 @@ class FakeSession:
 def _fake_aoi() -> AOI:
     return AOI(
         id=uuid.uuid4(),
-        code="shisper_lake",
-        name="Shisper Lake",
+        code="badsawat_lake",
+        name="Badsawat Lake",
         config_snapshot={
-            "lake_seed_point": {"lat": 36.355, "lon": 74.625},
+            "lake_seed_point": {"lat": 36.5455, "lon": 74.0327},
             "data_sources": {"usgs_earthquake": {"search_radius_km": 150, "min_magnitude": 3.0}},
         },
     )
@@ -75,8 +75,8 @@ async def test_ingest_usgs_earthquakes_creates_events_and_relevance():
                 "features": [
                     {
                         "id": "us700abcd",
-                        "properties": {"mag": 4.3, "time": now_ms, "place": "Hunza Valley region"},
-                        "geometry": {"type": "Point", "coordinates": [74.7, 36.4, 10.0]},
+                        "properties": {"mag": 4.3, "time": now_ms, "place": "Ghizer District region"},
+                        "geometry": {"type": "Point", "coordinates": [74.1077, 36.5905, 10.0]},
                     }
                 ]
             },
@@ -98,5 +98,5 @@ async def test_ingest_usgs_earthquakes_creates_events_and_relevance():
 
 def test_distance_km_is_roughly_correct():
     # Roughly 1 degree of longitude at this latitude is ~89 km.
-    d = usgs_earthquake._distance_km(36.355, 74.625, 36.355, 75.625)
+    d = usgs_earthquake._distance_km(36.5455, 74.0327, 36.5455, 75.0327)
     assert 80 < d < 95

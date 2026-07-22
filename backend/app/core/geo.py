@@ -1,12 +1,13 @@
 """CRS reprojection helpers. Rasters are stored in their native CRS (typically
 EPSG:4326 for downloaded DEM/satellite products); slope, area, and hydrology
 math need equal-area, equal-distance pixels, so plugins reproject into the
-AOI's local projected CRS (e.g. EPSG:32643 for Shisper Lake) before computing."""
+AOI's local projected CRS (e.g. EPSG:32643 for Badsawat Lake) before computing."""
 
 import math
 
 import numpy as np
 import rasterio
+from geoalchemy2.shape import to_shape
 from rasterio.warp import Resampling, calculate_default_transform, reproject
 
 
@@ -52,6 +53,23 @@ def point_radius_bbox(lon: float, lat: float, radius_m: float) -> tuple[float, f
     lat_deg = radius_m / 111_000.0
     lon_deg = radius_m / (111_000.0 * math.cos(math.radians(lat)))
     return (lon - lon_deg, lat - lat_deg, lon + lon_deg, lat + lat_deg)
+
+
+def aoi_representative_point(aoi) -> tuple[float, float]:
+    """A single (lat, lon) for an AOI, used by point-based ingestion sources
+    (weather, seismic, rainfall). Lakes configure an explicit
+    `lake_seed_point` (kept exact, unchanged behavior); AOI types with no
+    single named point (e.g. a linear corridor segment) fall back to the
+    AOI's centroid, which every AOI already has. `aoi` is duck-typed (needs
+    `.config_snapshot` and `.centroid`) to avoid a hard SQLAlchemy dependency
+    from this low-level module."""
+    seed = aoi.config_snapshot.get("lake_seed_point")
+    if seed is not None:
+        return seed["lat"], seed["lon"]
+    if aoi.centroid is None:
+        raise ValueError(f"AOI '{aoi.code}' has no lake_seed_point and no centroid to fall back to")
+    centroid = to_shape(aoi.centroid)
+    return centroid.y, centroid.x
 
 
 def lake_window_bbox(aoi) -> tuple[float, float, float, float]:

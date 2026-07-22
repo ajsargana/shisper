@@ -1,25 +1,28 @@
-# AOI onboarding config — Shisper Lake is the first configured instance of this
+# AOI onboarding config — Badsawat Lake is the first configured instance of this
 # platform, not a hardcoded special case. Onboarding a second lake means adding a
 # sibling YAML + boundary GeoJSON here and reloading via POST /admin/aois/reload.
 
-code: shisper_lake
-name: "Shisper Lake (Hassanabad, Hunza Valley)"
+code: badsawat_lake
+name: "Badsawat Lake (Immit Valley, Ishkoman, Ghizer District)"
 active: true
 
-boundary_geojson: shisper_lake_boundary.geojson
+boundary_geojson: badsawat_lake_boundary.geojson
 lake_seed_point:
-  lon: 74.625
-  lat: 36.355
+  lon: 74.0327
+  lat: 36.5455
 
 # Radius around lake_seed_point used to window cloud_mask/water_segmentation
-# reads. Deliberately small: the full AOI boundary spans the Hunza valley
-# including the river, and a valley-wide NDWI/Otsu pass merges the lake with
-# the river into one connected water body. A tight window keeps the segmented
-# polygon to just the lake itself.
+# reads. Deliberately small: the full AOI boundary spans the Immit/Ishkoman
+# valley including the river, and a valley-wide NDWI/Otsu pass merges the lake
+# with the river into one connected water body. A tight window keeps the
+# segmented polygon to just the lake itself. Carried over from the Shisper
+# Lake v1 tuning — this value has not yet been re-validated against real
+# Badsawat Lake imagery; the lake formed at ~1140m x 750m in the 2018 GLOF
+# event, so revisit this if segmentation merges it with the Ishkoman River.
 lake_window_radius_m: 1200
 
 # EPSG code used for area/perimeter/slope math (projected, metres). 32643 = UTM zone 43N,
-# appropriate for the Hunza Valley / Gilgit-Baltistan region.
+# appropriate for the Immit Valley / Ghizer District / Gilgit-Baltistan region.
 crs_projected: "EPSG:32643"
 
 data_sources:

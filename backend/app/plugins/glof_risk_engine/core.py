@@ -9,6 +9,7 @@ comes with "on 55% of the intended factors" rather than pretending
 completeness."""
 
 from dataclasses import dataclass
+from datetime import datetime
 
 
 @dataclass
@@ -21,6 +22,12 @@ class FactorInput:
     low: float = 0.0
     high: float = 1.0
     notes: str | None = None
+    # Timestamp of the underlying observation/measurement this factor's
+    # raw_value was read from -- None for factors that are themselves live
+    # aggregates over a rolling window (e.g. 30-day seismic decay) or static
+    # reference layers (e.g. fault distance), where a single "as of" instant
+    # isn't a meaningful concept, rather than unavailable data.
+    as_of: datetime | None = None
 
 
 @dataclass
@@ -33,6 +40,7 @@ class FactorContribution:
     weighted_contribution: float | None
     data_source: str
     notes: str | None
+    as_of: datetime | None = None
 
 
 @dataclass
@@ -76,11 +84,13 @@ def compute_risk_score(factors: list[FactorInput], risk_level_cutoffs: dict[str,
             weighted_sum += weighted
             available_weight += f.weight
             contributions.append(
-                FactorContribution(f.name, True, f.raw_value, normalized, f.weight, weighted, f.data_source, f.notes)
+                FactorContribution(
+                    f.name, True, f.raw_value, normalized, f.weight, weighted, f.data_source, f.notes, f.as_of
+                )
             )
         else:
             contributions.append(
-                FactorContribution(f.name, False, None, None, f.weight, None, f.data_source, f.notes)
+                FactorContribution(f.name, False, None, None, f.weight, None, f.data_source, f.notes, f.as_of)
             )
 
     overall_score = 100.0 * weighted_sum / available_weight if available_weight > 0 else 0.0

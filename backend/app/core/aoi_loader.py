@@ -1,6 +1,6 @@
 """Loads per-AOI YAML config + boundary GeoJSON from disk into pydantic models
-and upserts the corresponding `aois` row. Shisper Lake is loaded through this
-exact path as the first configured AOI — nothing here is Shisper-specific."""
+and upserts the corresponding `aois` row. Badsawat Lake is loaded through this
+exact path as the first configured AOI — nothing here is Badsawat-specific."""
 
 import json
 from pathlib import Path

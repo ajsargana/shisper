@@ -40,9 +40,9 @@ def _fake_aoi() -> AOI:
 
     return AOI(
         id=uuid.uuid4(),
-        code="shisper_lake",
-        name="Shisper Lake",
-        boundary=from_shape(box(74.58, 36.32, 74.68, 36.39), srid=4326),
+        code="badsawat_lake",
+        name="Badsawat Lake",
+        boundary=from_shape(box(73.98, 36.51, 74.08, 36.58), srid=4326),
         config_snapshot={"data_sources": {"earthdata": {"collections": ["HLSL30"]}}},
     )
 
@@ -71,7 +71,13 @@ async def test_has_credentials_false_by_default(monkeypatch):
 
 @pytest.mark.asyncio
 @respx.mock
-async def test_ingest_earthdata_registers_granules_as_pending_credentials():
+async def test_ingest_earthdata_registers_granules_as_pending_credentials(monkeypatch):
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("EARTHDATA_USERNAME", "")
+    monkeypatch.setenv("EARTHDATA_PASSWORD", "")
+
     respx.get(earthdata.CMR_GRANULES_URL).mock(
         return_value=Response(
             200,
@@ -102,3 +108,4 @@ async def test_ingest_earthdata_registers_granules_as_pending_credentials():
     scene = next(o for o in session.added if isinstance(o, SatelliteScene))
     assert scene.status == "pending_credentials"
     assert scene.source == "earthdata"
+    get_settings.cache_clear()

@@ -6,7 +6,7 @@ works transparently on both local paths and https:// URLs."""
 import numpy as np
 import rasterio
 from rasterio.warp import Resampling, reproject, transform_bounds
-from rasterio.windows import Window, from_bounds
+from rasterio.windows import from_bounds
 
 
 def read_window(url_or_path: str, bbox_4326: tuple[float, float, float, float]) -> tuple[np.ndarray, object, str]:

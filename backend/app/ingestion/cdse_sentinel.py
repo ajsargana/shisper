@@ -1,7 +1,8 @@
 """Copernicus Data Space Ecosystem adapter — secondary/future Sentinel-1/2
 source, coded against the real CDSE OData catalog + OAuth2 token APIs.
 Catalog search works without credentials (confirmed live against real
-Shisper Lake products); actual band access requires an authenticated
+Shisper Lake products, the platform's original AOI — not yet re-verified
+over Badsawat Lake); actual band access requires an authenticated
 download of the full .SAFE product, which needs CDSE_CLIENT_ID/SECRET.
 
 Without credentials, discovered scenes are registered with
@@ -11,6 +12,7 @@ expecting COG asset hrefs this source doesn't provide without auth. Once the
 user supplies CDSE_CLIENT_ID/CDSE_CLIENT_SECRET, wiring up the actual
 authenticated download + band extraction is future work (see plan M11)."""
 
+import logging
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -28,12 +30,20 @@ from app.ingestion.common import active_aois_for_source
 CATALOG_URL = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
 TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
 
+logger = logging.getLogger(__name__)
+
+# CDSE's OData catalog can be slow to respond over a degraded connection;
+# a tight 30s read timeout made a single slow search abort the whole batch.
+# Generous read budget, still-tight connect budget so a genuinely dead host
+# fails fast rather than hanging the poll.
+_HTTP_TIMEOUT = httpx.Timeout(90.0, connect=15.0)
+
 
 async def get_access_token() -> str | None:
     settings = get_settings()
     if not settings.cdse_client_id or not settings.cdse_client_secret:
         return None
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(timeout=_HTTP_TIMEOUT) as client:
         resp = await client.post(
             TOKEN_URL,
             data={
@@ -59,7 +69,7 @@ async def search_products(
         f"OData.CSC.Intersects(area=geography'SRID=4326;{wkt}') and "
         f"ContentDate/Start gt {since.strftime('%Y-%m-%dT%H:%M:%S.000Z')}"
     )
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(timeout=_HTTP_TIMEOUT) as client:
         resp = await client.get(CATALOG_URL, params={"$filter": filter_str, "$top": top, "$orderby": "ContentDate/Start desc"})
         resp.raise_for_status()
         return resp.json().get("value", [])
@@ -83,7 +93,9 @@ async def ingest_cdse_for_aoi(db: AsyncSession, aoi: AOI, since: datetime) -> di
         products = await search_products(bbox, collection, since)
         for product in products:
             scene_id = f"cdse:{product['Id']}"
-            existing = await db.execute(select(SatelliteScene).where(SatelliteScene.scene_id == scene_id))
+            existing = await db.execute(
+                select(SatelliteScene).where(SatelliteScene.scene_id == scene_id, SatelliteScene.aoi_id == aoi.id)
+            )
             if existing.scalar_one_or_none() is not None:
                 continue
 
@@ -121,7 +133,16 @@ async def ingest_cdse_for_all_active_aois() -> dict[str, dict]:
     results: dict[str, dict] = {}
     async with sessionmaker() as db:
         for aoi in await active_aois_for_source(db, "cdse_sentinel"):
-            results[aoi.code] = await ingest_cdse_for_aoi(db, aoi, since)
+            # Isolate per-AOI failures (a CDSE catalog ReadTimeout on one AOI
+            # must not abort the whole corridor batch and lose the AOIs after
+            # it). Each ingest_cdse_for_aoi commits its own scenes, so work
+            # done before a failure is already persisted.
+            try:
+                results[aoi.code] = await ingest_cdse_for_aoi(db, aoi, since)
+            except Exception as exc:  # noqa: BLE001 -- isolate per-AOI failures
+                logger.warning("CDSE ingest failed for %s (%s)", aoi.code, exc)
+                await db.rollback()
+                results[aoi.code] = {"error": f"{type(exc).__name__}: {exc}"}
     return results
 
 

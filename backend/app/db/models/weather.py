@@ -24,6 +24,10 @@ class WeatherObservation(Base, UUIDPKMixin):
     wind_speed_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
     relative_humidity_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
     shortwave_radiation_wm2: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Real FAO-56 Penman-Monteith reference evapotranspiration, computed by
+    # Open-Meteo itself (not derived here) -- verified live via the
+    # `et0_fao_evapotranspiration` hourly variable.
+    evapotranspiration_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
     raw: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
 
 

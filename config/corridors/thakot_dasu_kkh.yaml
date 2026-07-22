@@ -1,0 +1,348 @@
+# Corridor onboarding config — Thakot-Dasu (Roghly) KKH corridor is the first
+# configured corridor on this platform, not a hardcoded special case. Mirrors
+# the config/aois/*.yaml onboarding pattern, but a corridor is loaded via
+# core/corridor_loader.py (not core/aoi_loader.py), since a corridor's
+# centerline is fetched live from OpenStreetMap rather than supplied as a
+# static boundary GeoJSON.
+
+code: thakot_dasu_kkh
+name: "Thakot-Dasu (Roghly) KKH Corridor, Kohistan, Khyber Pakhtunkhwa"
+active: true
+
+# Real place names used to geocode (via Nominatim) the two corridor
+# endpoints, then fetch the actual KKH (N-35 / Karakoram Highway) road
+# network between them via the Overpass API. Both are real settlements on
+# the highway: Thakot (Battagram District) is the highway's traditional
+# starting point where it leaves the Hazara plains and follows the Indus
+# north; Dasu (Kohistan Upper District) is the district HQ and site of the
+# Dasu Hydropower Project. The district qualifier is required, not
+# decorative -- verified live that "Dasu" alone is ambiguous in OSM/Nominatim
+# (a second, unrelated village named Dasu exists in Shigar District,
+# Baltistan, ~80km away, and Nominatim's top match without the qualifier
+# picked that one). The loader resolves these to real coordinates at fetch
+# time and records exactly what it matched in `source_metadata` -- no
+# coordinates are hand-entered here.
+start_place: "Thakot, Battagram"
+end_place: "Dasu, Kohistan Upper"
+
+# Extends the routed centerline 2 real km past end_place's (Dasu's) network
+# node, via extend_centerline_past_end() -- walks the real road graph
+# continuing in the same direction of travel rather than re-geocoding a
+# farther end_place, so the existing ~102 segments' chainage/boundaries stay
+# byte-identical (see extend_centerline_past_end's docstring in
+# corridor_loader.py for why re-routing the whole path is unsafe here).
+extend_km_from_end: 2.0
+
+# ~90km corridor / 1km segments -> ~90 segments (the real fetched length will
+# rarely divide evenly; the last segment is shorter and this is recorded, not
+# hidden, in `source_metadata`).
+segment_length_km: 1.0
+
+# How far each segment's polygon extends from the centerline on each side, to
+# capture the adjacent slopes that are the actual landslide hazard surface
+# (the highway itself is rarely the failure surface). Widened from the v1
+# 750m default to 1200m on 2026-07-07 after live Cesium inspection showed
+# the original buffer didn't reach the nearest ridgelines, even though real
+# relative relief within 750m already averaged ~2440m (this is genuinely
+# steep terrain -- 1200m still doesn't reach every ridge crest on a corridor
+# this rugged, but is a deliberate, user-chosen middle ground over redoing
+# every segment as a custom hand-drawn polygon).
+corridor_buffer_m: 1200
+
+# EPSG:32643 = UTM zone 43N (72E-78E), correct for this corridor's ~73E
+# longitude -- same zone already used for Badsawat Lake (~74E). Confirm
+# against the real fetched centerline's longitude range at load time.
+crs_projected: "EPSG:32643"
+
+# Highest-resolution free/open DEM available for this region: Copernicus
+# DEM GLO-30 (~30m, TanDEM-X-derived, void-filled, generally the best current
+# global open DEM for steep terrain -- outperforms SRTM's older voided data in
+# mountainous areas). ALOS AW3D30 (JAXA, also ~30m) is a candidate v2
+# cross-validation source; not swapped in for v1 without a side-by-side
+# comparison against real Copernicus DEM output for this exact corridor.
+dem_source: "copernicus_glo30"
+
+data_sources:
+  copernicus_dem:
+    enabled: true
+    product: "glo30"
+    buffer_km: 2
+  sentinel_stac:
+    enabled: true
+    collections: ["sentinel-2-l2a", "sentinel-1-grd"]
+    max_cloud_cover_pct: 40
+    poll_interval_hours: 6
+  open_meteo:
+    enabled: true
+    poll_interval_hours: 1
+  usgs_earthquake:
+    enabled: true
+    poll_interval_minutes: 15
+    search_radius_km: 150
+    min_magnitude: 3.0
+  cdse_sentinel:
+    enabled: true  # CDSE_CLIENT_ID/SECRET supplied & verified live 2026-07-21
+    collections: ["SENTINEL-2", "SENTINEL-1"]
+  earthdata:
+    enabled: true  # EARTHDATA_USERNAME/PASSWORD verified live 2026-07-06
+    collections: ["MOD10A1"]  # generic CMR metadata-only search (earthdata.py); HLSL30
+                               # moved to its own dedicated landsat_hls.py module below,
+                               # which does real per-band asset download + processing
+                               # (earthdata.py never did more than register HLSL30
+                               # granules as metadata, no real bands/event)
+  soilgrids:
+    enabled: true
+  gpm:
+    enabled: true  # GES DISC EULA accepted 2026-07-06; uses GPM_3IMERGDE (Early Run)
+  era5:
+    enabled: true  # CDS licence accepted 2026-07-06
+  smap:
+    enabled: true  # uses SPL3SMP_E 9km daily; lazy remote-read, no full download
+  land_cover:
+    enabled: true  # ESA WorldCover 10m v200 2021, via Planetary Computer STAC + SAS signing
+  landsat_hls:
+    enabled: true  # real HLSL30 (Landsat 8/9), supplements sentinel_stac's
+                   # optical coverage for vegetation_index/bare_soil_index --
+                   # publishes its own SCENE_LANDSAT_INGESTED event, not
+                   # SCENE_SENTINEL2_INGESTED (Fmask isn't SCL-compatible,
+                   # so cloud_mask/water_segmentation/snow_segmentation
+                   # deliberately never see Landsat scenes)
+  forest_loss:
+    enabled: true  # Hansen Global Forest Change -- see ingestion/forest_loss.py
+    lookback_years: 10
+  lithology:
+    enabled: true  # GLiM (disclosed coarse ~50km grid) -- OneGeology live-
+                   # verified to have no real WMS coverage for Pakistan as of
+                   # 2026-07-11, see ingestion/lithology.py's module docstring
+
+# Landslide hazard engine (M8) factor config -- mirrors config/aois/*.yaml's
+# risk_thresholds/risk_weights/risk_level_cutoffs pattern for glof_risk_engine
+# exactly (see app/plugins/glof_risk_engine/core.py's weighted-normalization
+# formula), propagated into each segment AOI's config_snapshot by
+# corridor_loader.py so landslide_hazard_engine reads it the same way GLOF's
+# engine reads a lake AOI's config. Thresholds are disclosed v1 heuristics
+# (typical/plausible ranges for this terrain), not fitted to real historical
+# events -- revisit once enough real assessments accumulate to calibrate
+# against. All 15 original factors are real and instrumented, including
+# `distance_to_fault_km` (real GEM Global Active Faults traces) and
+# `historical_landslide_density` (M7, NASA COOLR).
+#
+# `freeze_thaw_frequency` (16th factor, added after the historical backtest
+# -- see backend/app/plugins/landslide_hazard_engine/backtest.py) is real
+# ERA5 freeze-thaw-day data that already existed in this codebase but was
+# never wired into the hazard engine. Two real segment-065 landslides
+# (2014-03-09, 2017-02-12) both happened during genuinely low/below-normal
+# rainfall, in Feb/March -- freeze-thaw weathering season at this elevation
+# -- and no other factor could explain either miss. Weight 0.05 added on top
+# of the existing 15 (which still sum to 1.00) rather than renormalizing
+# everything else -- weights here are disclosed v1 priors, not a fitted
+# probability partition, so a total of 1.05 is a disclosed choice, not a bug.
+#
+# UPDATE: the factor's *computation* was later replaced (same name/slot/
+# weight, no config change) with a physically-grounded active-layer
+# thaw-depth model (simplified Stefan equation) instead of the original
+# surface freeze-thaw-cycle count -- see this file's `freeze_thaw_frequency`
+# threshold entry below and backtest.py's `_historical_thaw_depth`. The
+# discovery narrative above (why this factor exists at all) still holds;
+# only the raw-value units and computation changed (days/30d -> meters).
+#
+# Four more factors added afterward (17th-20th), following the same
+# disclosed-not-renormalized convention -- weight sum goes to 1.20:
+#   - `twi` (Topographic Wetness Index): free, derived from data already
+#     fetched for the other terrain factors -- no new ingestion needed.
+#   - `deforestation_history`: Hansen Global Forest Change tree-cover-loss
+#     history (backend/app/ingestion/forest_loss.py).
+#   - `lithology_susceptibility`: GLiM, explicitly disclosed as a coarse
+#     ~50km-grid signal, not a per-segment one -- OneGeology was live-
+#     verified (2026-07-11) to have no real WMS service registered for
+#     Pakistan, so there is no finer regional source to use instead (see
+#     backend/app/ingestion/lithology.py's module docstring).
+#   - `road_proximity_km`: OSM roads (backend/app/ingestion/osm_roads.py) --
+#     disclosed near-constant for corridor segments themselves (every
+#     segment centers on the road it monitors), included mainly because the
+#     offline regional weight-calibration pipeline
+#     (backend/scripts/landslide_training/) needs it for training points
+#     where it genuinely varies.
+#
+# These four factors' weights (like freeze_thaw_frequency's) are disclosed
+# v1 priors pending calibration -- see the offline training pipeline in
+# backend/scripts/landslide_training/ and
+# docs/research/landslide_hazard_factors_literature_review.md's "Additional
+# Research" section for the calibration methodology. Its output is a
+# recommendation report only; nothing in this file is auto-updated by it.
+landslide_hazard_thresholds:
+  slope:
+    unit: "deg"
+    low: 0
+    high: 45
+  curvature:
+    unit: "1_per_m_profile_curvature"
+    low: 0.01
+    high: -0.01  # inverted: concave (water-accumulating) slopes are riskier than convex ones
+  terrain_roughness:
+    unit: "m_tri"
+    low: 0
+    high: 15
+  relative_relief:
+    unit: "m"
+    low: 0
+    high: 300
+  rainfall_7d:
+    unit: "mm"
+    low: 0
+    high: 200
+  monthly_rainfall_anomaly:
+    unit: "pct"
+    low: -30
+    high: 100
+  soil_moisture:
+    unit: "m3_per_m3"
+    low: 0.05
+    high: 0.45
+  vegetation_loss:
+    unit: "mean_ndvi_change"
+    low: 0
+    high: -0.3  # inverted: more negative change = more loss = more hazard
+  bare_soil_index:
+    unit: "bsi_unitless"
+    low: -0.2
+    high: 0.3
+  insar_deformation:
+    unit: "abs_mm_over_observed_baseline"
+    low: 0
+    high: 30
+  drainage_density:
+    unit: "km_per_km2"
+    low: 0
+    high: 5
+  toe_erosion_proxy:
+    unit: "unitless_0_1"
+    low: 0
+    high: 1
+  seismic_activity:
+    unit: "magnitude_distance_decayed_score"
+    low: 0
+    high: 1
+  distance_to_fault_km:
+    unit: "km"
+    low: 20
+    high: 0  # inverted: closer to a fault = more hazard; real GEM fault traces
+  historical_landslide_density:
+    unit: "nearest_segment_event_count"
+    low: 0
+    high: 3
+  freeze_thaw_frequency:
+    # Same factor slot, new physical model: active-layer thaw depth (m) via
+    # a simplified Stefan equation, replacing the old surface freeze-thaw
+    # cycle-count proxy -- see backend/app/plugins/landslide_hazard_engine
+    # /backtest.py's _historical_thaw_depth and hydrology_analysis/core.py's
+    # active_layer_thaw_depth_m docstrings for the physics/derivation.
+    # 0-3m is a disclosed PLACEHOLDER range (plausible active-layer depth
+    # for this region), not fitted -- validate against real computed output
+    # once a backtest/calibration run with this model completes; a
+    # degenerate near-zero-everywhere output would indicate a units
+    # regression (see the ×86400 degree-days->degree-seconds conversion
+    # this model depends on).
+    unit: "active_layer_thaw_depth_m"
+    low: 0
+    high: 3
+  twi:
+    unit: "twi_unitless"
+    low: 3
+    high: 12  # higher TWI = more water accumulation = more hazard
+  deforestation_history:
+    unit: "pct_area_lost_within_lookback"
+    low: 0
+    high: 40
+  lithology_susceptibility:
+    unit: "unitless_0_1"
+    low: 0
+    high: 1  # already hazard-oriented (0=competent rock, 1=weak/unconsolidated) -- see ingestion/lithology.py's lookup table
+  road_proximity_km:
+    unit: "km"
+    low: 5
+    high: 0  # inverted: closer to a road (cut-slope disturbance) = more hazard
+  slope_stability_factor:
+    # Real infinite-slope factor of safety (slope + active-layer thaw depth
+    # as failure-plane depth + moisture + real per-point SoilGrids texture
+    # where available) -- see backend/app/plugins/landslide_hazard_engine
+    # /thaw_depth.py's historical_slope_stability_factor and
+    # hydrology_analysis/core.py's infinite_slope_factor_of_safety.
+    # Live as of 2026-07-19: gather_factors() now computes this per real
+    # segment (via _slope_stability_factor, reusing the segment's live slope
+    # and freeze_thaw_frequency depth) -- previously the weight below was
+    # inert (never included in compute_risk_score's `factors` list at all),
+    # a real live-verified gap found and fixed while wiring up the shadow
+    # Gradient Boosting score; see DATASET_README.md.
+    unit: "factor_of_safety_unitless"
+    low: 4.0
+    high: 1.0  # inverted: FS=1.0 is the classic engineering failure threshold, FS>=~3-4 is a conventional "safe" design margin
+
+landslide_hazard_weights:
+  # Calibrated from run `kkh172patch4` (2026-07-19), n=157 real COOLR
+  # positives + generated pseudo-absence negatives, 5-fold spatially-blocked
+  # CV: AUC 0.921 (std 0.039), recall 0.753. Supersedes `kkh172patch3`
+  # (AUC 0.896, recall 0.716) -- same 157-point dataset, refit after three
+  # real fixes landed that patch3 predates: `toe_erosion_proxy`'s river-
+  # ingestion timing bug (was 0% available at patch3 time, hence its 0.0
+  # weight then; now 100% available and the single strongest factor after
+  # rainfall_7d, weight 0.201), `soil_moisture`'s ERA5-Land fallback (23% ->
+  # 100% availability), and `slope_stability_factor` going from
+  # calibration-only to actually live-wired in gather_factors(). See
+  # backend/scripts/landslide_training/output/kkh172patch4.md for the full
+  # report and DATASET_README.md's "Reading the calibration results"
+  # section for why road_proximity_km stays excluded (0.0, near-total
+  # positive/negative distributional separation traced to how the two
+  # classes were sampled, not a trusted graded hazard signal) and why
+  # terrain_roughness/relative_relief/insar_deformation stay near-zero
+  # (confirmed multicollinearity, thin real-data availability, or genuine
+  # lack of separation in this specific corridor's sample -- not
+  # calibration errors, and reconfirmed by this refit, not just carried
+  # over from patch3).
+  slope: 0.017
+  curvature: 0.010
+  terrain_roughness: 0.0
+  relative_relief: 0.0
+  rainfall_7d: 0.212
+  monthly_rainfall_anomaly: 0.116
+  soil_moisture: 0.052
+  vegetation_loss: 0.028
+  bare_soil_index: 0.010
+  insar_deformation: 0.0
+  drainage_density: 0.088
+  toe_erosion_proxy: 0.201
+  seismic_activity: 0.039
+  distance_to_fault_km: 0.149
+  historical_landslide_density: 0.168
+  freeze_thaw_frequency: 0.023
+  twi: 0.014
+  deforestation_history: 0.005
+  lithology_susceptibility: 0.015
+  road_proximity_km: 0.0  # excluded from fitting -- see comment above, not a model-computed near-zero
+  slope_stability_factor: 0.052
+
+landslide_hazard_level_cutoffs:
+  low: 0
+  moderate: 25
+  elevated: 50
+  high: 75
+  critical: 90
+
+# Per-pixel (30m DEM-native, the maximum real resolution of the terrain
+# factors) susceptibility rasters -- plugins/susceptibility_mapping. Opt-in
+# and range-bounded: per-pixel processing over the full 104-segment corridor
+# is a real compute cost, so full-resolution mapping starts with the Dasu
+# half (segments 55-104, the ~50 segments nearest the Dasu Hydropower
+# Project site) rather than the Thakot approach. Widening the range later is
+# a one-line config change + /admin/ingest/susceptibility/run-now.
+susceptibility_mapping:
+  enabled: true
+  segment_index_start: 55
+  segment_index_end: 104
+  # NASA High Mountain Asia 8m DEM mosaics (real ~8m stereo-derived content;
+  # coverage over this corridor live-verified via CMR 2026-07-12) with
+  # per-pixel GLO-30 fallback in voids -- see ingestion/hma_dem.py for why
+  # ALOS PALSAR's "12.5m" DEM was rejected (SRTM 30m oversampled, per NASA's
+  # own disclaimer). Requires EARTHDATA_USERNAME/PASSWORD (already set).
+  # Remove this key to fall back to the GLO-30-derived 30m rasters.
+  dem_source: hma_8m

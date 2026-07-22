@@ -1,7 +1,8 @@
 """NASA Earthdata adapter (Landsat via HLS, MODIS snow cover) — secondary/
 future source, coded against the real public CMR (Common Metadata Repository)
 granule search API. Granule *search* works without credentials (confirmed
-live against real HLS Landsat and MOD10A1 granules over Shisper Lake);
+live against real HLS Landsat and MOD10A1 granules over Shisper Lake, the
+platform's original AOI — not yet re-verified over Badsawat Lake);
 downloading the actual .tif/.hdf assets from LP DAAC requires an Earthdata
 Login (EARTHDATA_USERNAME/PASSWORD) via `earthaccess`.
 
@@ -22,7 +23,7 @@ from app.config import get_settings
 from app.db.models.aoi import AOI
 from app.db.models.scenes import SatelliteScene
 from app.db.session import get_sessionmaker
-from app.ingestion.common import active_aois_for_source
+from app.ingestion.common import run_for_active_aois
 
 CMR_GRANULES_URL = "https://cmr.earthdata.nasa.gov/search/granules.json"
 
@@ -68,7 +69,9 @@ async def ingest_earthdata_for_aoi(db: AsyncSession, aoi: AOI, since: datetime) 
         granules = await search_granules(bbox, short_name, since)
         for entry in granules:
             scene_id = f"earthdata:{entry['id']}"
-            existing = await db.execute(select(SatelliteScene).where(SatelliteScene.scene_id == scene_id))
+            existing = await db.execute(
+                select(SatelliteScene).where(SatelliteScene.scene_id == scene_id, SatelliteScene.aoi_id == aoi.id)
+            )
             if existing.scalar_one_or_none() is not None:
                 continue
 
@@ -107,11 +110,8 @@ def _aoi_bbox(aoi: AOI) -> tuple[float, float, float, float]:
 async def ingest_earthdata_for_all_active_aois() -> dict[str, dict]:
     sessionmaker = get_sessionmaker()
     since = datetime.now(timezone.utc) - timedelta(days=30)
-    results: dict[str, dict] = {}
     async with sessionmaker() as db:
-        for aoi in await active_aois_for_source(db, "earthdata"):
-            results[aoi.code] = await ingest_earthdata_for_aoi(db, aoi, since)
-    return results
+        return await run_for_active_aois(db, "earthdata", lambda db, aoi: ingest_earthdata_for_aoi(db, aoi, since))
 
 
 async def poll_earthdata(ctx) -> dict[str, dict]:

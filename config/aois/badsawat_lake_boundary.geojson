@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Badsawat Lake AOI (approximate)",
+        "note": "Placeholder bounding polygon around the Badsawat (also spelled Badswat) Glacier lake area, Immit Valley, Ishkoman, Ghizer District, Gilgit-Baltistan, Pakistan — the debris-dammed lake formed by the 17 July 2018 GLOF event that blocked the Ishkoman River. Not surveyed — refine via manual digitization against a real Sentinel-2 scene before production use."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [73.98, 36.51],
+            [74.08, 36.51],
+            [74.08, 36.58],
+            [73.98, 36.58],
+            [73.98, 36.51]
+          ]
+        ]
+      }
+    }
+  ]
+}

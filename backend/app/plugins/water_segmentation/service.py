@@ -28,8 +28,10 @@ PLUGIN_VERSION = "0.1.0"
 # fragment the water polygon into slivers rather than the true lake extent —
 # confirmed empirically (two real Shisper Lake scenes with >13% cloud cover in
 # the lake window produced a 0.0003-0.18 km^2 "lake", vs 2.9-4.1 km^2 for
-# near-cloud-free scenes of the same lake weeks apart). Better to skip the
-# reading than feed a fragment into lake_metrics' change-rate calculations.
+# near-cloud-free scenes of the same lake weeks apart — Shisper Lake was the
+# platform's original AOI; these figures are pending re-measurement against
+# Badsawat Lake). Better to skip the reading than feed a fragment into
+# lake_metrics' change-rate calculations.
 MAX_CLOUD_FRACTION_FOR_LAKE = 0.10
 MIN_PLAUSIBLE_LAKE_AREA_M2 = 20_000
 
@@ -143,7 +145,9 @@ async def handle_cloud_mask_completed(ctx, event_id: str, aoi_id: str, occurred_
     async with sessionmaker() as db:
         aoi = (await db.execute(select(AOI).where(AOI.id == aoi_id))).scalar_one()
         scene = (
-            await db.execute(select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"]))
+            await db.execute(
+                select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"], SatelliteScene.aoi_id == aoi_id)
+            )
         ).scalar_one()
         cloud_mask_raster = (
             await db.execute(select(RasterProduct).where(RasterProduct.id == data["cloud_mask_raster_id"]))

@@ -1,0 +1,7 @@
+// Copy this file to config.local.js (gitignored, never committed) and fill
+// in a real token from https://cesium.com/ion -> Access Tokens.
+// Loaded before corridor.js/app.js so window.CESIUM_ION_TOKEN is set before
+// either viewer initializes; if config.local.js doesn't exist, the <script>
+// tag just 404s harmlessly and both viewers fall back to the free/no-token
+// Esri terrain provider.
+window.CESIUM_ION_TOKEN = "";

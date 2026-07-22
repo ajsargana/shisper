@@ -6,9 +6,9 @@ build-backend = "setuptools.build_meta"
 include = ["app*"]
 
 [project]
-name = "shisper-backend"
+name = "badsawat-backend"
 version = "0.1.0"
-description = "Shisper Lake GLOF early-warning digital twin backend"
+description = "Badsawat Lake GLOF early-warning digital twin backend"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
@@ -32,8 +32,29 @@ dependencies = [
     "pystac-client>=0.8",
     "boto3>=1.35",
     "earthaccess>=0.12",
+    "cdsapi>=0.7",
+    "h5py>=3.11",
+    "planetary-computer>=1.0",
+    "asf_search>=12.2",
+    "hyp3_sdk>=7.7",
     "PyYAML>=6.0",
     "python-multipart>=0.0.12",
+    # scikit-learn: offline landslide-hazard weight calibration
+    # (backend/scripts/landslide_training/), and, since the shadow Gradient
+    # Boosting score (landslide_hazard_engine/shadow_model.py), also a real
+    # live inference-path dependency -- loads a joblib-persisted
+    # GradientBoostingClassifier + PCA transform per corridor recalculation,
+    # not just the offline calibration scripts anymore. joblib itself isn't
+    # listed separately -- it's already a hard scikit-learn dependency, and
+    # shadow_model.py imports it directly for that reason (not a new,
+    # separately-tracked dependency in practice).
+    # pandas: offline calibration only, not used by the live inference path
+    # above (shadow_model.py is written against plain numpy so the live
+    # request path doesn't pull pandas in). Previously only a transitive dep
+    # via geopandas; declared explicitly since the training scripts import
+    # it directly.
+    "scikit-learn>=1.5",
+    "pandas>=2.2",
 ]
 
 [project.optional-dependencies]
@@ -46,6 +67,11 @@ dev = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# "." (backend/, where pyproject.toml lives): the editable install only
+# exposes `app*` (see [tool.setuptools.packages.find]), not `scripts/` --
+# needed so tests can `import scripts.landslide_training...` regardless of
+# whether pytest is invoked as `pytest` or `python -m pytest`.
+pythonpath = ["."]
 markers = [
     "integration: requires docker-compose services",
     "live: hits real external APIs",

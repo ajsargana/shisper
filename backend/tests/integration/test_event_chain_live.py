@@ -39,8 +39,8 @@ async def test_aoi_loader_and_open_meteo_ingestion_write_real_rows():
     sessionmaker = get_sessionmaker()
 
     async with sessionmaker() as db:
-        aoi = await upsert_aoi(db, settings.aoi_config_dir, "shisper_lake")
-        assert aoi.code == "shisper_lake"
+        aoi = await upsert_aoi(db, settings.aoi_config_dir, "badsawat_lake")
+        assert aoi.code == "badsawat_lake"
 
         before = (
             await db.execute(select(WeatherObservation).where(WeatherObservation.aoi_id == aoi.id))
@@ -66,13 +66,13 @@ async def test_reloading_aoi_config_is_idempotent():
     sessionmaker = get_sessionmaker()
 
     async with sessionmaker() as db:
-        first = await upsert_aoi(db, settings.aoi_config_dir, "shisper_lake")
+        first = await upsert_aoi(db, settings.aoi_config_dir, "badsawat_lake")
         first_version = first.config_version
 
     async with sessionmaker() as db:
-        second = await upsert_aoi(db, settings.aoi_config_dir, "shisper_lake")
+        second = await upsert_aoi(db, settings.aoi_config_dir, "badsawat_lake")
 
-        result = await db.execute(select(AOI).where(AOI.code == "shisper_lake"))
+        result = await db.execute(select(AOI).where(AOI.code == "badsawat_lake"))
         rows = result.scalars().all()
 
         assert len(rows) == 1  # upsert, not a duplicate insert

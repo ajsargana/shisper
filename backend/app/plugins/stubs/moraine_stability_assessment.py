@@ -1,7 +1,7 @@
 """Stub: moraine dam stability assessment (internal erosion/seepage, ice-core
 degradation, geometric freeboard analysis) needs either ground-truth
 geotechnical surveys or a validated proxy model correlating InSAR deformation
-with dam condition — neither exists for Shisper Lake's moraine in v1."""
+with dam condition — neither exists for Badsawat Lake's moraine in v1."""
 
 from app.plugins.base import AnalysisPlugin, PluginContext, PluginResult, PluginStatus
 from app.plugins.registry import register_plugin

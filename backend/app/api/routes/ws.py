@@ -45,7 +45,7 @@ async def _watch_for_client_disconnect(websocket: WebSocket) -> None:
 async def ws_alerts(websocket: WebSocket, aoi_code: str | None = None) -> None:
     """Streams alert-worthy events (GLOF risk tier changes, new seismic
     events) as they're published to the `ws:alerts` Redis channel by
-    `events.bus.publish_event`. Pass `?aoi_code=shisper_lake` to filter to one
+    `events.bus.publish_event`. Pass `?aoi_code=badsawat_lake` to filter to one
     AOI; omit it to receive alerts for every AOI."""
     await websocket.accept()
 

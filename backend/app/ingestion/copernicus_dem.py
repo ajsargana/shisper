@@ -16,11 +16,13 @@ from rasterio.merge import merge as rasterio_merge
 from shapely.geometry import box, mapping
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sqlalchemy import select
+
 from app.config import get_settings
 from app.db.models.aoi import AOI
 from app.db.models.dem import DEMTile
 from app.db.session import get_sessionmaker
-from app.ingestion.common import active_aois_for_source
+from app.ingestion.common import run_for_active_aois
 
 TILE_URL_TEMPLATE = (
     "https://copernicus-dem-30m.s3.amazonaws.com/"
@@ -78,7 +80,12 @@ async def fetch_dem_for_aoi(db: AsyncSession, aoi: AOI) -> DEMTile:
     bbox = _buffered_bbox(aoi, dem_cfg["buffer_km"])
 
     tile_urls = tiles_covering_bbox(*bbox)
-    raw_dir = Path(settings.data_dir) / aoi.code / "dem" / "raw"
+    # Shared across every AOI, not per-AOI: many AOIs (e.g. 100+ corridor
+    # segments) commonly fall in the same real 1-degree tile, and each tile
+    # is tens of MB -- downloading it once and reusing it avoids redundant
+    # real downloads (verified live: without this, 102 segments each pulled
+    # their own 41MB copy of the identical tile).
+    raw_dir = Path(settings.data_dir) / "_dem_tile_cache" / "raw"
     downloaded_paths = []
     for url in tile_urls:
         dest = raw_dir / Path(url).name
@@ -137,11 +144,19 @@ async def fetch_dem_for_aoi(db: AsyncSession, aoi: AOI) -> DEMTile:
 async def fetch_dem_for_all_active_aois() -> dict[str, str]:
     """Entry point shared by the admin run-now endpoint and AOI onboarding.
     DEM tiles don't change for a fixed AOI boundary, so this isn't cron-polled —
-    re-run manually if the AOI boundary or DEM source config changes."""
+    re-run manually if the AOI boundary or DEM source config changes. Skips
+    any AOI that already has a DEMTile row, so a retried batch run (e.g.
+    after a transient network failure partway through 100+ AOIs) resumes
+    instead of re-processing everything from the start."""
+    async def _one(db, aoi):
+        existing = (
+            await db.execute(select(DEMTile).where(DEMTile.aoi_id == aoi.id).order_by(DEMTile.downloaded_at.desc()).limit(1))
+        ).scalar_one_or_none()
+        if existing is not None:
+            return existing.file_path
+        dem_tile = await fetch_dem_for_aoi(db, aoi)
+        return dem_tile.file_path
+
     sessionmaker = get_sessionmaker()
-    results: dict[str, str] = {}
     async with sessionmaker() as db:
-        for aoi in await active_aois_for_source(db, "copernicus_dem"):
-            dem_tile = await fetch_dem_for_aoi(db, aoi)
-            results[aoi.code] = dem_tile.file_path
-    return results
+        return await run_for_active_aois(db, "copernicus_dem", _one)

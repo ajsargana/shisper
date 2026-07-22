@@ -45,9 +45,9 @@ class FakeSession:
 def _fake_aoi() -> AOI:
     return AOI(
         id=uuid.uuid4(),
-        code="shisper_lake",
-        name="Shisper Lake",
-        config_snapshot={"lake_seed_point": {"lat": 36.355, "lon": 74.625}},
+        code="badsawat_lake",
+        name="Badsawat Lake",
+        config_snapshot={"lake_seed_point": {"lat": 36.5455, "lon": 74.0327}},
     )
 
 

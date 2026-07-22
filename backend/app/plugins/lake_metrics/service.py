@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from geoalchemy2.shape import from_shape, to_shape
 from sqlalchemy import select

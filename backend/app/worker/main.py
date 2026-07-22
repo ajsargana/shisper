@@ -8,10 +8,14 @@ from app.core.logging import configure_logging
 from app.events.registry import registered_handlers
 from app.ingestion.cdse_sentinel import poll_cdse
 from app.ingestion.earthdata import poll_earthdata
+from app.ingestion.era5 import poll_era5
+from app.ingestion.insar_hyp3 import poll_insar_jobs
 from app.ingestion.open_meteo import poll_open_meteo
 from app.ingestion.sentinel_stac import poll_sentinel_stac
+from app.ingestion.smap import poll_smap
 from app.ingestion.usgs_earthquake import poll_usgs_earthquakes
 from app.plugins.bootstrap import load_all_plugins
+from app.plugins.rainfall_analysis.service import poll_rainfall_analysis
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -37,7 +41,8 @@ async def noop(ctx) -> str:
 class WorkerSettings:
     functions = [
         noop, poll_open_meteo, poll_usgs_earthquakes, poll_sentinel_stac,
-        poll_cdse, poll_earthdata,
+        poll_cdse, poll_earthdata, poll_rainfall_analysis, poll_era5, poll_smap,
+        poll_insar_jobs,
         *registered_handlers(),
     ]
     redis_settings = RedisSettings.from_dsn(settings.redis_url)
@@ -50,4 +55,28 @@ class WorkerSettings:
         # these ticks are cheap no-ops in the meantime — no run_at_startup.
         cron(poll_cdse, hour=1),
         cron(poll_earthdata, hour=2),
+        # DB-only, no external call -- safe to re-derive every time fresh weather
+        # lands, shortly after the :00 open_meteo tick above.
+        cron(poll_rainfall_analysis, minute=5, run_at_startup=True),
+        # Real reanalysis/satellite fetches with per-day DB dedup baked in
+        # (re-running is a cheap no-op for days already ingested) -- daily
+        # cadence matches their own publication latency, no run_at_startup
+        # since these are slower than the lightweight sources above.
+        cron(poll_era5, hour=3),
+        cron(poll_smap, hour=4),
+        # InSAR jobs are submitted manually (HyP3 quota/cost), but once
+        # submitted nothing was polling them to completion. Checking is cheap:
+        # a no-op query when no jobs are pending, real HyP3 auth only happens
+        # if there's something to check. Every 6h matches typical GAMMA runtime.
+        # Real per-job work (downloading a ~150MB product, then rasterio-
+        # masking a 100+-segment corridor) can genuinely exceed arq's
+        # default 300s job timeout -- live-observed causing 12+ hours of
+        # this poll silently doing real work and then losing all of it on
+        # timeout (see the per-job `db.commit()` fix in
+        # `check_and_process_insar_jobs`). 1800s gives one real job's full
+        # download+extract cycle room to complete even under a degraded
+        # connection; the per-job commit means a batch that still runs long
+        # just makes steady progress across successive polls instead of
+        # redoing everything from zero each time.
+        cron(poll_insar_jobs, hour={1, 7, 13, 19}, minute=0, run_at_startup=True, timeout=1800),
     ]

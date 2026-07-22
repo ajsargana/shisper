@@ -1,5 +1,4 @@
 import uuid
-from datetime import datetime
 
 from geoalchemy2 import Geometry
 from sqlalchemy import CheckConstraint, ForeignKey, String, Text

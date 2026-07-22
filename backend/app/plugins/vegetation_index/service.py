@@ -60,7 +60,7 @@ async def run_vegetation_index(db: AsyncSession, aoi: AOI, scene: SatelliteScene
     return raster
 
 
-@on_event(EventType.SCENE_SENTINEL2_INGESTED)
+@on_event(EventType.SCENE_SENTINEL2_INGESTED, EventType.SCENE_LANDSAT_INGESTED)
 async def handle_scene_sentinel2_ingested_for_vegetation(
     ctx, event_id: str, aoi_id: str, occurred_at: str, data: dict
 ) -> None:
@@ -68,7 +68,9 @@ async def handle_scene_sentinel2_ingested_for_vegetation(
     async with sessionmaker() as db:
         aoi = (await db.execute(select(AOI).where(AOI.id == aoi_id))).scalar_one()
         scene = (
-            await db.execute(select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"]))
+            await db.execute(
+                select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"], SatelliteScene.aoi_id == aoi_id)
+            )
         ).scalar_one()
 
         raster = await run_vegetation_index(db, aoi, scene)

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import admin, aoi, metrics, plugins, rasters, risk, ws
+from app.api.routes import admin, aoi, corridors, metrics, plugins, rasters, risk, terrain, ws
 from app.config import get_settings
 from app.core.logging import configure_logging
 from app.plugins.bootstrap import load_all_plugins
@@ -11,7 +11,7 @@ configure_logging(settings.log_level)
 load_all_plugins()
 
 app = FastAPI(
-    title="Shisper Lake Platform API",
+    title="Badsawat Lake Platform API",
     description="Event-driven digital twin and GLOF early-warning backend.",
     version="0.1.0",
 )
@@ -27,11 +27,13 @@ app.add_middleware(
 )
 
 app.include_router(aoi.router)
+app.include_router(corridors.router)
 app.include_router(admin.router)
 app.include_router(plugins.router)
 app.include_router(risk.router)
 app.include_router(metrics.router)
 app.include_router(rasters.router)
+app.include_router(terrain.router)
 app.include_router(ws.router)
 
 

@@ -3,15 +3,15 @@ services:
     image: postgis/postgis:16-3.4
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-shisper}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shisper_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-shisper}
+      POSTGRES_USER: ${POSTGRES_USER:-badsawat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-badsawat_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-badsawat}
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
-      - shisper-net
+      - badsawat-net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shisper} -d ${POSTGRES_DB:-shisper}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-badsawat} -d ${POSTGRES_DB:-badsawat}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -23,7 +23,7 @@ services:
     volumes:
       - redisdata:/data
     networks:
-      - shisper-net
+      - badsawat-net
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -38,15 +38,32 @@ services:
   # echo`). Plain `docker run`/compose `up` on pre-built images works fine, so
   # this sidesteps the host bug entirely. Once `docker build` works again,
   # switch back to `build: ./backend` — the Dockerfile is kept for that.
+  # landslide-deps:py312 is a `docker commit` snapshot of a fully-installed
+  # worker container (python:3.12-slim + libexpat1 + the whole `.[dev]` dep
+  # set). On this host's very slow network the install-at-start took 30+
+  # minutes per container recreate; the import-check guard below skips the
+  # whole install when the snapshot already has the packages, so recreates
+  # come up in seconds. If deps change in pyproject.toml, the guard still
+  # imports fine (it only probes a sentinel set) -- run the install line
+  # manually via `docker compose exec backend uv pip install --system -e
+  # '.[dev]'`, then re-commit: `docker commit landslide-backend-1
+  # landslide-deps:py312`.
   backend:
-    image: python:3.12-slim
+    image: landslide-deps:py312
     restart: unless-stopped
     working_dir: /srv/app
     command: >
-      sh -c "apt-get update -qq && apt-get install -y -qq --no-install-recommends libexpat1 > /dev/null &&
+      sh -c "python -c 'import rasterio, fastapi, uvicorn, arq, geoalchemy2' 2>/dev/null ||
+             (apt-get update -qq && apt-get install -y -qq --no-install-recommends libexpat1 > /dev/null &&
              pip install --no-cache-dir --quiet uv &&
-             uv pip install --system --no-cache -e '.[dev]' &&
+             uv pip install --system --no-cache -e '.[dev]') &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    environment:
+      # uvicorn --reload's rust file watcher dies with "Input/output error
+      # (os error 5)" on Windows bind mounts, taking the whole server down
+      # (and every restart re-runs the full apt+pip install). Polling is
+      # marginally slower to notice edits but never crashes.
+      WATCHFILES_FORCE_POLLING: "true"
     env_file:
       - .env
     volumes:
@@ -61,7 +78,7 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - shisper-net
+      - badsawat-net
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
@@ -70,13 +87,14 @@ services:
       start_period: 30s
 
   worker:
-    image: python:3.12-slim
+    image: landslide-deps:py312
     restart: unless-stopped
     working_dir: /srv/app
     command: >
-      sh -c "apt-get update -qq && apt-get install -y -qq --no-install-recommends libexpat1 > /dev/null &&
+      sh -c "python -c 'import rasterio, fastapi, uvicorn, arq, geoalchemy2' 2>/dev/null ||
+             (apt-get update -qq && apt-get install -y -qq --no-install-recommends libexpat1 > /dev/null &&
              pip install --no-cache-dir --quiet uv &&
-             uv pip install --system --no-cache -e '.[dev]' &&
+             uv pip install --system --no-cache -e '.[dev]') &&
              arq app.worker.main.WorkerSettings"
     env_file:
       - .env
@@ -90,7 +108,7 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - shisper-net
+      - badsawat-net
 
   viewer:
     image: nginx:alpine
@@ -102,10 +120,10 @@ services:
     depends_on:
       - backend
     networks:
-      - shisper-net
+      - badsawat-net
 
 networks:
-  shisper-net:
+  badsawat-net:
     driver: bridge
 
 volumes:

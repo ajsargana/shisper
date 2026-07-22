@@ -6,7 +6,6 @@ against."""
 from datetime import datetime, timezone
 from pathlib import Path
 
-import numpy as np
 import rasterio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -89,7 +88,9 @@ async def handle_water_segmentation_completed_for_change(
     async with sessionmaker() as db:
         aoi = (await db.execute(select(AOI).where(AOI.id == aoi_id))).scalar_one()
         scene = (
-            await db.execute(select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"]))
+            await db.execute(
+                select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"], SatelliteScene.aoi_id == aoi_id)
+            )
         ).scalar_one()
         water_mask_raster = (
             await db.execute(select(RasterProduct).where(RasterProduct.id == data["water_mask_raster_id"]))

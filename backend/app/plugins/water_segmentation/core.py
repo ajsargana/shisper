@@ -28,9 +28,11 @@ def water_mask_otsu(ndwi: np.ndarray, valid_mask: np.ndarray) -> tuple[np.ndarra
     cutoff): over a small mountain-valley window Otsu can pick a negative
     threshold that also captures wet ground, shadow, and thin cloud residue,
     merging the lake with the surrounding terrain — confirmed empirically
-    against live Shisper Lake scenes, where an unfloored Otsu threshold
-    produced a single connected blob spanning the lake and the adjacent Hunza
-    river. Flooring at the literature default trades some scene-to-scene
+    against live Shisper Lake scenes (the platform's original AOI), where an
+    unfloored Otsu threshold produced a single connected blob spanning the
+    lake and the adjacent Hunza river; the same failure mode is expected at
+    Badsawat Lake against the Ishkoman river but hasn't been re-confirmed
+    there yet. Flooring at the literature default trades some scene-to-scene
     adaptivity for a segmentation that stays anchored to "the lake," not
     "the lake plus whatever else looked similarly damp this week.\""""
     valid_values = ndwi[valid_mask]

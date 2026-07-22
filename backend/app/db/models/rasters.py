@@ -11,6 +11,12 @@ from app.db.base import Base, UUIDPKMixin
 RASTER_PRODUCT_TYPES = (
     "cloud_mask", "ndwi", "ndsi", "ndvi", "water_mask", "snow_mask", "change_mask",
     "dem_slope", "dem_aspect", "dem_flow_accum", "dem_flow_direction", "dem_hillshade",
+    "dem_curvature", "dem_roughness", "dem_tpi", "dem_twi", "ndvi_change", "bsi",
+    "susceptibility",
+    # Per-pixel terrain factor rasters the susceptibility layer actually scored
+    # (real resolution of the run: 8m HMA or 30m GLO-30), persisted so the live
+    # what-if endpoint recomputes on the identical grid -- see 0013.
+    "susc_terrain_slope", "susc_terrain_curvature", "susc_terrain_roughness", "susc_terrain_twi",
 )
 
 

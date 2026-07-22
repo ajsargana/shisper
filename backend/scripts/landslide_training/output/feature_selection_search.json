@@ -1,0 +1,386 @@
+{
+  "L2 Logistic": [
+    {
+      "factor": "toe_erosion_proxy",
+      "auc": 0.7870129870129869,
+      "recall": 0.6866666666666666,
+      "ambiguous_pct": 84.07643312101911
+    },
+    {
+      "factor": "rainfall_7d",
+      "auc": 0.8795454545454544,
+      "recall": 0.6616666666666667,
+      "ambiguous_pct": 50.318471337579616
+    },
+    {
+      "factor": "historical_landslide_density",
+      "auc": 0.9050324675324675,
+      "recall": 0.7533333333333333,
+      "ambiguous_pct": 33.75796178343949
+    },
+    {
+      "factor": "drainage_density",
+      "auc": 0.9097402597402597,
+      "recall": 0.74,
+      "ambiguous_pct": 33.75796178343949
+    },
+    {
+      "factor": "slope_stability_factor",
+      "auc": 0.9107142857142857,
+      "recall": 0.7266666666666667,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "distance_to_fault_km",
+      "auc": 0.9123376623376623,
+      "recall": 0.7666666666666666,
+      "ambiguous_pct": 31.21019108280255
+    },
+    {
+      "factor": "monthly_rainfall_anomaly",
+      "auc": 0.9178571428571429,
+      "recall": 0.7533333333333333,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "twi",
+      "auc": 0.9180194805194806,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.75796178343949
+    },
+    {
+      "factor": "vegetation_loss",
+      "auc": 0.9185064935064935,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.75796178343949
+    },
+    {
+      "factor": "curvature",
+      "auc": 0.9186688311688311,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.75796178343949
+    },
+    {
+      "factor": "lithology_susceptibility",
+      "auc": 0.9189935064935065,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "insar_deformation",
+      "auc": 0.9189935064935065,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "deforestation_history",
+      "auc": 0.9189935064935065,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "bare_soil_index",
+      "auc": 0.9188311688311689,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "terrain_roughness",
+      "auc": 0.9185064935064935,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "relative_relief",
+      "auc": 0.9185064935064935,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "seismic_activity",
+      "auc": 0.9181818181818182,
+      "recall": 0.7658333333333334,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "slope",
+      "auc": 0.9162337662337662,
+      "recall": 0.7533333333333333,
+      "ambiguous_pct": 33.12101910828026
+    },
+    {
+      "factor": "freeze_thaw_cycle_count",
+      "auc": 0.9147727272727273,
+      "recall": 0.7533333333333333,
+      "ambiguous_pct": 31.84713375796178
+    },
+    {
+      "factor": "soil_moisture",
+      "auc": 0.9112012987012986,
+      "recall": 0.7533333333333333,
+      "ambiguous_pct": 31.21019108280255
+    },
+    {
+      "factor": "freeze_thaw_frequency",
+      "auc": 0.908603896103896,
+      "recall": 0.7533333333333333,
+      "ambiguous_pct": 31.21019108280255
+    }
+  ],
+  "Random Forest": [
+    {
+      "factor": "toe_erosion_proxy",
+      "auc": 0.7319805194805193,
+      "recall": 0.6875,
+      "ambiguous_pct": 29.29936305732484
+    },
+    {
+      "factor": "rainfall_7d",
+      "auc": 0.8544642857142857,
+      "recall": 0.7791666666666667,
+      "ambiguous_pct": 15.92356687898089
+    },
+    {
+      "factor": "historical_landslide_density",
+      "auc": 0.9055194805194805,
+      "recall": 0.7941666666666667,
+      "ambiguous_pct": 17.8343949044586
+    },
+    {
+      "factor": "slope",
+      "auc": 0.9155844155844156,
+      "recall": 0.8183333333333334,
+      "ambiguous_pct": 15.286624203821656
+    },
+    {
+      "factor": "distance_to_fault_km",
+      "auc": 0.9237012987012987,
+      "recall": 0.8825,
+      "ambiguous_pct": 17.197452229299362
+    },
+    {
+      "factor": "monthly_rainfall_anomaly",
+      "auc": 0.9336038961038962,
+      "recall": 0.8574999999999999,
+      "ambiguous_pct": 19.10828025477707
+    },
+    {
+      "factor": "seismic_activity",
+      "auc": 0.9430194805194805,
+      "recall": 0.845,
+      "ambiguous_pct": 19.745222929936304
+    },
+    {
+      "factor": "terrain_roughness",
+      "auc": 0.9452922077922077,
+      "recall": 0.8574999999999999,
+      "ambiguous_pct": 24.203821656050955
+    },
+    {
+      "factor": "relative_relief",
+      "auc": 0.9439935064935064,
+      "recall": 0.8833333333333334,
+      "ambiguous_pct": 20.38216560509554
+    },
+    {
+      "factor": "deforestation_history",
+      "auc": 0.9474025974025975,
+      "recall": 0.8583333333333334,
+      "ambiguous_pct": 22.929936305732483
+    },
+    {
+      "factor": "insar_deformation",
+      "auc": 0.9482142857142857,
+      "recall": 0.8574999999999999,
+      "ambiguous_pct": 22.929936305732483
+    },
+    {
+      "factor": "drainage_density",
+      "auc": 0.9426948051948052,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 24.840764331210192
+    },
+    {
+      "factor": "freeze_thaw_frequency",
+      "auc": 0.9474025974025975,
+      "recall": 0.8708333333333333,
+      "ambiguous_pct": 25.477707006369428
+    },
+    {
+      "factor": "twi",
+      "auc": 0.9430194805194805,
+      "recall": 0.8566666666666667,
+      "ambiguous_pct": 26.11464968152866
+    },
+    {
+      "factor": "bare_soil_index",
+      "auc": 0.9485389610389611,
+      "recall": 0.8316666666666667,
+      "ambiguous_pct": 27.388535031847134
+    },
+    {
+      "factor": "vegetation_loss",
+      "auc": 0.9425324675324676,
+      "recall": 0.8441666666666666,
+      "ambiguous_pct": 27.388535031847134
+    },
+    {
+      "factor": "curvature",
+      "auc": 0.9462662337662339,
+      "recall": 0.8566666666666667,
+      "ambiguous_pct": 26.11464968152866
+    },
+    {
+      "factor": "slope_stability_factor",
+      "auc": 0.9439935064935066,
+      "recall": 0.8308333333333333,
+      "ambiguous_pct": 31.84713375796178
+    },
+    {
+      "factor": "freeze_thaw_cycle_count",
+      "auc": 0.9373376623376624,
+      "recall": 0.8433333333333334,
+      "ambiguous_pct": 30.573248407643312
+    },
+    {
+      "factor": "lithology_susceptibility",
+      "auc": 0.9431818181818182,
+      "recall": 0.8316666666666667,
+      "ambiguous_pct": 31.21019108280255
+    },
+    {
+      "factor": "soil_moisture",
+      "auc": 0.9404220779220779,
+      "recall": 0.8316666666666667,
+      "ambiguous_pct": 29.29936305732484
+    }
+  ],
+  "Gradient Boosting": [
+    {
+      "factor": "toe_erosion_proxy",
+      "auc": 0.7309253246753247,
+      "recall": 0.7516666666666667,
+      "ambiguous_pct": 16.56050955414013
+    },
+    {
+      "factor": "rainfall_7d",
+      "auc": 0.8358766233766235,
+      "recall": 0.7416666666666667,
+      "ambiguous_pct": 7.006369426751593
+    },
+    {
+      "factor": "historical_landslide_density",
+      "auc": 0.9000811688311688,
+      "recall": 0.8316666666666667,
+      "ambiguous_pct": 3.1847133757961785
+    },
+    {
+      "factor": "seismic_activity",
+      "auc": 0.9170454545454545,
+      "recall": 0.8049999999999999,
+      "ambiguous_pct": 12.101910828025478
+    },
+    {
+      "factor": "slope_stability_factor",
+      "auc": 0.9298701298701298,
+      "recall": 0.8566666666666667,
+      "ambiguous_pct": 14.012738853503185
+    },
+    {
+      "factor": "slope",
+      "auc": 0.9355519480519481,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 11.464968152866241
+    },
+    {
+      "factor": "terrain_roughness",
+      "auc": 0.9358766233766234,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 11.464968152866241
+    },
+    {
+      "factor": "relative_relief",
+      "auc": 0.9362012987012986,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 11.464968152866241
+    },
+    {
+      "factor": "curvature",
+      "auc": 0.9358766233766234,
+      "recall": 0.8825,
+      "ambiguous_pct": 11.464968152866241
+    },
+    {
+      "factor": "insar_deformation",
+      "auc": 0.9375,
+      "recall": 0.8825,
+      "ambiguous_pct": 12.101910828025478
+    },
+    {
+      "factor": "deforestation_history",
+      "auc": 0.9366883116883117,
+      "recall": 0.8825,
+      "ambiguous_pct": 12.101910828025478
+    },
+    {
+      "factor": "vegetation_loss",
+      "auc": 0.9342532467532467,
+      "recall": 0.8825,
+      "ambiguous_pct": 14.64968152866242
+    },
+    {
+      "factor": "bare_soil_index",
+      "auc": 0.9349025974025974,
+      "recall": 0.8825,
+      "ambiguous_pct": 14.64968152866242
+    },
+    {
+      "factor": "monthly_rainfall_anomaly",
+      "auc": 0.9339285714285713,
+      "recall": 0.8683333333333334,
+      "ambiguous_pct": 10.19108280254777
+    },
+    {
+      "factor": "distance_to_fault_km",
+      "auc": 0.9456168831168831,
+      "recall": 0.8833333333333332,
+      "ambiguous_pct": 11.464968152866241
+    },
+    {
+      "factor": "drainage_density",
+      "auc": 0.950974025974026,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 10.19108280254777
+    },
+    {
+      "factor": "twi",
+      "auc": 0.9508116883116882,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 7.643312101910828
+    },
+    {
+      "factor": "freeze_thaw_cycle_count",
+      "auc": 0.9506493506493505,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 8.280254777070065
+    },
+    {
+      "factor": "lithology_susceptibility",
+      "auc": 0.9498376623376623,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 7.643312101910828
+    },
+    {
+      "factor": "soil_moisture",
+      "auc": 0.9475649350649351,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 7.643312101910828
+    },
+    {
+      "factor": "freeze_thaw_frequency",
+      "auc": 0.9412337662337663,
+      "recall": 0.8699999999999999,
+      "ambiguous_pct": 8.280254777070065
+    }
+  ]
+}

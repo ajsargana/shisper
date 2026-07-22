@@ -1,0 +1,151 @@
+{
+  "run_id": "kkh172patch2_excl_road",
+  "generated_at": "2026-07-18T10:17:02.308184+00:00",
+  "banner": "NOT AUTO-APPLIED. These proposed weights are a recommendation only. Applying them to any live corridor AOI's config_snapshot (landslide_hazard_weights in config/corridors/*.yaml, followed by /admin/corridors/reload) is a separate, deliberate human decision -- this script never does it.",
+  "metadata": {
+    "corridor_code": "thakot_dasu_kkh",
+    "source_rows_path": "scripts/landslide_training/output/kkh172patch2_rows.json",
+    "exclusion_reason": [
+      "road_proximity_km excluded: real positives (COOLR reports, documented because they threatened/blocked accessible infrastructure) and the uniformly-sampled negatives (drawn anywhere across a 75km-buffered bbox, mostly remote roadless high-mountain terrain) had almost non-overlapping road-distance distributions -- median positive 152m from a road vs median negative 2.28km, only 8/80 negatives closer than the median positive. kkh172patch2 proposed a ~9x weight increase (0.020 -> 0.188) for this factor that could not be trusted to reflect real graded hazard rather than which sampling process produced a given point. Excluded rather than road-distance-matched-and-refit (the more rigorous fix, deferred as a multi-hour full re-extraction) per explicit decision to recalibrate on existing data instead."
+    ]
+  },
+  "sample_size_caveat": "n=157 (77 real COOLR positives, 80 generated pseudo-absence negatives). Negatives are synthetic (random background points excluded near known positives), not confirmed 'nothing happened here' ground truth -- unlike backtest.py's recall-only metric, AUC/confusion-matrix ARE computable here because real negatives exist, but they inherit whatever bias the pseudo-absence sampling strategy has. Treat this as a genuine signal, not a substitute for a real confirmed-negative inventory.",
+  "n_samples": 157,
+  "n_positives": 77,
+  "n_negatives": 80,
+  "availability_pct": {
+    "slope": 100.0,
+    "curvature": 100.0,
+    "terrain_roughness": 100.0,
+    "relative_relief": 100.0,
+    "twi": 100.0,
+    "rainfall_7d": 100.0,
+    "monthly_rainfall_anomaly": 100.0,
+    "soil_moisture": 22.929936305732486,
+    "vegetation_loss": 3.821656050955414,
+    "bare_soil_index": 5.095541401273886,
+    "drainage_density": 100.0,
+    "toe_erosion_proxy": 0.0,
+    "insar_deformation": 19.745222929936308,
+    "freeze_thaw_frequency": 87.89808917197452,
+    "deforestation_history": 99.36305732484077,
+    "lithology_susceptibility": 89.80891719745223,
+    "seismic_activity": 100.0,
+    "distance_to_fault_km": 100.0,
+    "road_proximity_km": 100.0,
+    "historical_landslide_density": 100.0
+  },
+  "imputed_medians": {
+    "slope": 0.745030067555481,
+    "curvature": 0.5049737546156906,
+    "terrain_roughness": 1.0,
+    "relative_relief": 1.0,
+    "twi": 0.6272996535336353,
+    "rainfall_7d": 0.1295,
+    "monthly_rainfall_anomaly": 0.31936260408648653,
+    "soil_moisture": 0.5849690288305283,
+    "vegetation_loss": 0.061204893602123944,
+    "bare_soil_index": 0.40927614778882065,
+    "drainage_density": 0.8112717651004961,
+    "toe_erosion_proxy": 0.5,
+    "insar_deformation": 0.0,
+    "freeze_thaw_frequency": 0.4556853969076958,
+    "deforestation_history": 0.0,
+    "lithology_susceptibility": 0.5,
+    "seismic_activity": 0.0,
+    "distance_to_fault_km": 0.44688784256046493,
+    "historical_landslide_density": 0.0
+  },
+  "fold_metrics": [
+    {
+      "auc": 0.9066666666666667,
+      "recall": 0.8666666666666667,
+      "tn": 10,
+      "fp": 5,
+      "fn": 2,
+      "tp": 13
+    },
+    {
+      "auc": 0.8235294117647058,
+      "recall": 0.6,
+      "tn": 14,
+      "fp": 3,
+      "fn": 6,
+      "tp": 9
+    },
+    {
+      "auc": 0.87890625,
+      "recall": 0.5,
+      "tn": 14,
+      "fp": 2,
+      "fn": 8,
+      "tp": 8
+    },
+    {
+      "auc": 0.926470588235294,
+      "recall": 0.6875,
+      "tn": 16,
+      "fp": 1,
+      "fn": 5,
+      "tp": 11
+    },
+    {
+      "auc": 0.8977777777777778,
+      "recall": 0.6666666666666666,
+      "tn": 14,
+      "fp": 1,
+      "fn": 5,
+      "tp": 10
+    }
+  ],
+  "mean_auc": 0.8866701388888888,
+  "std_auc": 0.035083745311693046,
+  "mean_recall": 0.6641666666666667,
+  "current_weights": {
+    "slope": 0.15,
+    "curvature": 0.05,
+    "terrain_roughness": 0.03,
+    "relative_relief": 0.04,
+    "twi": 0.05,
+    "rainfall_7d": 0.12,
+    "monthly_rainfall_anomaly": 0.05,
+    "soil_moisture": 0.08,
+    "vegetation_loss": 0.06,
+    "bare_soil_index": 0.04,
+    "drainage_density": 0.03,
+    "toe_erosion_proxy": 0.06,
+    "insar_deformation": 0.15,
+    "freeze_thaw_frequency": 0.05,
+    "deforestation_history": 0.04,
+    "lithology_susceptibility": 0.04,
+    "seismic_activity": 0.08,
+    "distance_to_fault_km": 0.04,
+    "road_proximity_km": 0.02,
+    "historical_landslide_density": 0.02
+  },
+  "proposed_weights": {
+    "slope": 0.0313598710536419,
+    "curvature": 0.01394083702576563,
+    "terrain_roughness": 6.711437255284721e-05,
+    "relative_relief": 6.711437255284721e-05,
+    "twi": 0.03367517721913969,
+    "rainfall_7d": 0.2725115509858252,
+    "monthly_rainfall_anomaly": 0.12925736396799914,
+    "soil_moisture": 0.06369152862135537,
+    "vegetation_loss": 0.0355677314207051,
+    "bare_soil_index": 0.013808894471875088,
+    "drainage_density": 0.09136302586000539,
+    "toe_erosion_proxy": 3.3557186276423605e-05,
+    "insar_deformation": 6.106658989910957e-05,
+    "freeze_thaw_frequency": 0.026227250233413553,
+    "deforestation_history": 0.007169410238949442,
+    "lithology_susceptibility": 0.015875608386721668,
+    "seismic_activity": 0.05601841275664677,
+    "distance_to_fault_km": 0.1853223708536298,
+    "historical_landslide_density": 0.22398211438304488,
+    "road_proximity_km": 0.0
+  },
+  "excluded_factors": [
+    "road_proximity_km"
+  ]
+}

@@ -70,7 +70,17 @@ async def handle_scene_sentinel2_ingested(ctx, event_id: str, aoi_id: str, occur
     sessionmaker = get_sessionmaker()
     async with sessionmaker() as db:
         aoi = (await db.execute(select(AOI).where(AOI.id == aoi_id))).scalar_one()
-        scene = (await db.execute(select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"]))).scalar_one()
+        if "lake_seed_point" not in aoi.config_snapshot:
+            # Not a lake AOI (e.g. a corridor segment) -- cloud_mask's window
+            # is defined around a lake seed point, a concept this AOI type
+            # doesn't have. water_segmentation (which needs this raster) is
+            # GLOF-specific and not relevant to non-lake AOIs either.
+            return
+        scene = (
+            await db.execute(
+                select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"], SatelliteScene.aoi_id == aoi_id)
+            )
+        ).scalar_one()
 
         raster = await run_cloud_mask(db, aoi, scene)
 

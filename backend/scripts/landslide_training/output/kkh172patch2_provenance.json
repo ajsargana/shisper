@@ -1,0 +1,2760 @@
+{
+  "generated_at": "2026-07-18T09:01:31.668000+00:00",
+  "source_rows_path": "scripts/landslide_training/output/kkh172patch2_rows.json",
+  "raw_data_run_id": "kkh172v1",
+  "raw_data_run_id_note": "'kkh172v1' AOI rows no longer exist in the DB (purged by cleanup.py after that run) -- raw_dem_terrain_folder is matched via each folder's own raster bounds, not a DB lookup.",
+  "patch_run_id": "kkh172patch2",
+  "n_points": 157,
+  "n_raw_dem_folders_found_on_disk": 168,
+  "n_points_with_raw_dem_terrain_folder": 157,
+  "n_points_with_real_insar_deformation": 31,
+  "n_points_with_traced_insar_source": 31,
+  "n_points_with_insar_near_miss": 112,
+  "n_processed_insar_jobs": 29,
+  "points": [
+    {
+      "point_id": "coolr_9527",
+      "label": 1,
+      "reference_date": "2016-10-01T00:00:00+00:00",
+      "lat": 34.785000000000025,
+      "lon": 73.52060000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0005/",
+      "insar_deformation_value": 0.013252330012619495,
+      "insar_source": {
+        "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+        "product_folder": "./data/insar/5fd82d93-32de-4bed-b44b-bc8054286f3c/extracted/",
+        "reference_acquired_at": "2016-10-02T01:06:40+00:00",
+        "secondary_acquired_at": "2016-10-14T01:06:40+00:00",
+        "mean_los_displacement_mm": 0.013252330012619495,
+        "coherence_mean": 0.744870662689209,
+        "valid_pixel_fraction": 0.8571428571428571
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_7379",
+      "label": 1,
+      "reference_date": "2015-10-26T00:00:00+00:00",
+      "lat": 35.288200000000074,
+      "lon": 73.22420000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0000/",
+      "insar_deformation_value": 0.006335612386465073,
+      "insar_source": {
+        "hyp3_job_id": "b1130419-e147-4b2a-a49b-0b51dd6fcedb",
+        "product_folder": "./data/insar/b1130419-e147-4b2a-a49b-0b51dd6fcedb/extracted/",
+        "reference_acquired_at": "2015-10-19T13:04:49+00:00",
+        "secondary_acquired_at": "2015-11-12T13:04:44+00:00",
+        "mean_los_displacement_mm": 0.006335612386465073,
+        "coherence_mean": 0.5203853249549866,
+        "valid_pixel_fraction": 0.7295918367346939
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_4873",
+      "label": 1,
+      "reference_date": "2013-05-25T00:00:00+00:00",
+      "lat": 35.295900000000074,
+      "lon": 73.21000000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0007/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 512.5,
+        "mean_los_displacement_mm": 0.030643485486507416
+      }
+    },
+    {
+      "point_id": "coolr_6932",
+      "label": 1,
+      "reference_date": "2015-03-23T00:00:00+00:00",
+      "lat": 34.07960000000003,
+      "lon": 74.03570000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0003/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "4d762a5c-1883-4fbf-830a-0ac59104e4a2",
+        "distance_days_from_tolerance_window": 26.0,
+        "mean_los_displacement_mm": -0.09878639876842499
+      }
+    },
+    {
+      "point_id": "coolr_5966",
+      "label": 1,
+      "reference_date": "2014-03-19T00:00:00+00:00",
+      "lat": 34.342700000000036,
+      "lon": 73.43590000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0001/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 227.0,
+        "mean_los_displacement_mm": 0.025135759264230728
+      }
+    },
+    {
+      "point_id": "coolr_9902",
+      "label": 1,
+      "reference_date": "2017-06-29T00:00:00+00:00",
+      "lat": 34.78860947800007,
+      "lon": 73.51484236000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0004/",
+      "insar_deformation_value": -0.02068682760000229,
+      "insar_source": {
+        "hyp3_job_id": "e2d7d647-25bd-4912-ad50-db78f3ce34f6",
+        "product_folder": "./data/insar/e2d7d647-25bd-4912-ad50-db78f3ce34f6/extracted/",
+        "reference_acquired_at": "2017-06-22T13:04:52+00:00",
+        "secondary_acquired_at": "2017-07-16T13:04:53+00:00",
+        "mean_los_displacement_mm": -0.02068682760000229,
+        "coherence_mean": 0.5023035407066345,
+        "valid_pixel_fraction": 0.7346938775510204
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_4709",
+      "label": 1,
+      "reference_date": "2013-01-12T00:00:00+00:00",
+      "lat": 35.27460000000008,
+      "lon": 73.22350000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0009/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 645.5,
+        "mean_los_displacement_mm": 0.03612860292196274
+      }
+    },
+    {
+      "point_id": "coolr_5377",
+      "label": 1,
+      "reference_date": "2013-08-19T00:00:00+00:00",
+      "lat": 34.09420000000006,
+      "lon": 74.02260000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0006/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 439.0,
+        "mean_los_displacement_mm": 0.036660607904195786
+      }
+    },
+    {
+      "point_id": "coolr_10935",
+      "label": 1,
+      "reference_date": "2017-01-08T00:00:00+00:00",
+      "lat": 34.578296667000075,
+      "lon": 73.36052119500005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0011/",
+      "insar_deformation_value": -0.04816967248916626,
+      "insar_source": {
+        "hyp3_job_id": "bc82256e-e558-4620-a24b-998654394bbb",
+        "product_folder": "./data/insar/bc82256e-e558-4620-a24b-998654394bbb/extracted/",
+        "reference_acquired_at": "2016-12-25T01:06:39+00:00",
+        "secondary_acquired_at": "2017-01-18T01:06:37+00:00",
+        "mean_los_displacement_mm": -0.04816967248916626,
+        "coherence_mean": 0.7931126952171326,
+        "valid_pixel_fraction": 0.7908163265306123
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_9377",
+      "label": 1,
+      "reference_date": "2016-04-03T00:00:00+00:00",
+      "lat": 35.50630000000007,
+      "lon": 73.80560000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0008/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+        "distance_days_from_tolerance_window": 177.0,
+        "mean_los_displacement_mm": -0.005044888239353895
+      }
+    },
+    {
+      "point_id": "coolr_3096",
+      "label": 1,
+      "reference_date": "2011-02-06T00:00:00+00:00",
+      "lat": 34.65340000000003,
+      "lon": 73.43740000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0010/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1364.0,
+        "mean_los_displacement_mm": 0.01113884150981903
+      }
+    },
+    {
+      "point_id": "coolr_10932",
+      "label": 1,
+      "reference_date": "2017-03-22T00:00:00+00:00",
+      "lat": 35.463784806000035,
+      "lon": 73.24949043400005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0012/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+        "distance_days_from_tolerance_window": 22.0,
+        "mean_los_displacement_mm": 0.03170958533883095
+      }
+    },
+    {
+      "point_id": "coolr_1498",
+      "label": 1,
+      "reference_date": "2010-02-10T00:00:00+00:00",
+      "lat": 34.15100000000007,
+      "lon": 74.12130000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0018/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1725.0,
+        "mean_los_displacement_mm": 0.03547079861164093
+      }
+    },
+    {
+      "point_id": "coolr_5258",
+      "label": 1,
+      "reference_date": "2013-08-03T09:00:00+00:00",
+      "lat": 35.48250000000007,
+      "lon": 73.90150000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0015/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 442.2,
+        "mean_los_displacement_mm": 0.12370708584785461
+      }
+    },
+    {
+      "point_id": "coolr_551",
+      "label": 1,
+      "reference_date": "2008-05-24T00:00:00+00:00",
+      "lat": 34.86850000000004,
+      "lon": 72.31830000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0013/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2339.5,
+        "mean_los_displacement_mm": -0.0783497616648674
+      }
+    },
+    {
+      "point_id": "coolr_7148",
+      "label": 1,
+      "reference_date": "2015-04-14T00:00:00+00:00",
+      "lat": 34.157700000000034,
+      "lon": 73.82570000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0020/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "4d762a5c-1883-4fbf-830a-0ac59104e4a2",
+        "distance_days_from_tolerance_window": 4.0,
+        "mean_los_displacement_mm": -0.1643790900707245
+      }
+    },
+    {
+      "point_id": "coolr_1901",
+      "label": 1,
+      "reference_date": "2010-05-25T18:00:00+00:00",
+      "lat": 34.09000000000003,
+      "lon": 74.02560000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0019/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1620.3,
+        "mean_los_displacement_mm": 0.03529477119445801
+      }
+    },
+    {
+      "point_id": "coolr_9263",
+      "label": 1,
+      "reference_date": "2016-02-01T00:00:00+00:00",
+      "lat": 35.26460000000003,
+      "lon": 71.99750000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0028/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_6361",
+      "label": 1,
+      "reference_date": "2014-09-05T18:00:00+00:00",
+      "lat": 34.109300000000076,
+      "lon": 73.90670000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0030/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 56.3,
+        "mean_los_displacement_mm": 0.035220324993133545
+      }
+    },
+    {
+      "point_id": "coolr_4567",
+      "label": 1,
+      "reference_date": "2012-09-18T00:00:00+00:00",
+      "lat": 35.44530000000003,
+      "lon": 73.93420000000003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0029/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 761.5,
+        "mean_los_displacement_mm": 0.1026492565870285
+      }
+    },
+    {
+      "point_id": "coolr_9043",
+      "label": 1,
+      "reference_date": "2016-07-16T23:00:00+00:00",
+      "lat": 34.55540000000008,
+      "lon": 73.35690000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0031/",
+      "insar_deformation_value": -0.04773905873298645,
+      "insar_source": {
+        "hyp3_job_id": "0f867781-5a9f-45ee-bde4-0ee64e506dba",
+        "product_folder": "./data/insar/0f867781-5a9f-45ee-bde4-0ee64e506dba/extracted/",
+        "reference_acquired_at": "2016-07-09T13:04:47+00:00",
+        "secondary_acquired_at": "2016-08-02T13:04:48+00:00",
+        "mean_los_displacement_mm": -0.04773905873298645,
+        "coherence_mean": 0.4527128040790558,
+        "valid_pixel_fraction": 0.8461538461538461
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_9440",
+      "label": 1,
+      "reference_date": "2016-03-20T00:00:00+00:00",
+      "lat": 34.33310000000006,
+      "lon": 73.20200000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0032/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "c9d3909d-e1d4-4962-9d32-2123211e8875",
+        "distance_days_from_tolerance_window": 3.5,
+        "mean_los_displacement_mm": 0.05976366251707077
+      }
+    },
+    {
+      "point_id": "coolr_9529",
+      "label": 1,
+      "reference_date": "2016-10-01T00:00:00+00:00",
+      "lat": 34.54740000000004,
+      "lon": 73.34550000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0033/",
+      "insar_deformation_value": 0.06607575714588165,
+      "insar_source": {
+        "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+        "product_folder": "./data/insar/5fd82d93-32de-4bed-b44b-bc8054286f3c/extracted/",
+        "reference_acquired_at": "2016-10-02T01:06:40+00:00",
+        "secondary_acquired_at": "2016-10-14T01:06:40+00:00",
+        "mean_los_displacement_mm": 0.06607575714588165,
+        "coherence_mean": 0.7475181221961975,
+        "valid_pixel_fraction": 0.7806122448979592
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_2235",
+      "label": 1,
+      "reference_date": "2010-08-11T00:00:00+00:00",
+      "lat": 35.35990000000004,
+      "lon": 73.97910000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0034/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1530.5,
+        "mean_los_displacement_mm": 0.0684364065527916
+      }
+    },
+    {
+      "point_id": "coolr_112",
+      "label": 1,
+      "reference_date": "2007-07-02T00:00:00+00:00",
+      "lat": 34.56250000000006,
+      "lon": 73.83190000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0035/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 2679.0,
+        "mean_los_displacement_mm": 0.010357148014008999
+      }
+    },
+    {
+      "point_id": "coolr_9373",
+      "label": 1,
+      "reference_date": "2016-04-04T00:00:00+00:00",
+      "lat": 35.285600000000045,
+      "lon": 73.16420000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0036/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "c9d3909d-e1d4-4962-9d32-2123211e8875",
+        "distance_days_from_tolerance_window": 18.5,
+        "mean_los_displacement_mm": 0.040239233523607254
+      }
+    },
+    {
+      "point_id": "coolr_10930",
+      "label": 1,
+      "reference_date": "2017-02-22T00:00:00+00:00",
+      "lat": 34.89483946100006,
+      "lon": 72.79989006200003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0037/",
+      "insar_deformation_value": 0.023967232555150986,
+      "insar_source": {
+        "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+        "product_folder": "./data/insar/10495c39-7534-4ed7-aa55-66712098258a/extracted/",
+        "reference_acquired_at": "2017-01-30T01:06:36+00:00",
+        "secondary_acquired_at": "2017-02-23T01:06:36+00:00",
+        "mean_los_displacement_mm": 0.023967232555150986,
+        "coherence_mean": 0.6418567895889282,
+        "valid_pixel_fraction": 0.9175824175824175
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_8883",
+      "label": 1,
+      "reference_date": "2015-10-27T00:00:00+00:00",
+      "lat": 35.47840000000008,
+      "lon": 72.58940000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0038/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "296d04df-b087-42b2-a03a-4609ab36e829",
+        "distance_days_from_tolerance_window": 26.5,
+        "mean_los_displacement_mm": -0.01794731430709362
+      }
+    },
+    {
+      "point_id": "coolr_5939",
+      "label": 1,
+      "reference_date": "2014-03-09T09:00:00+00:00",
+      "lat": 35.11480000000006,
+      "lon": 73.00680000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0039/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 224.2,
+        "mean_los_displacement_mm": 0.0033548660576343536
+      }
+    },
+    {
+      "point_id": "coolr_6296",
+      "label": 1,
+      "reference_date": "2014-09-19T00:00:00+00:00",
+      "lat": 34.49890000000005,
+      "lon": 73.05490000000003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0040/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 43.0,
+        "mean_los_displacement_mm": 0.026391377672553062
+      }
+    },
+    {
+      "point_id": "coolr_2562",
+      "label": 1,
+      "reference_date": "2010-10-07T00:00:00+00:00",
+      "lat": 34.66440000000006,
+      "lon": 73.46370000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0041/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1486.0,
+        "mean_los_displacement_mm": 0.011661719530820847
+      }
+    },
+    {
+      "point_id": "coolr_3092",
+      "label": 1,
+      "reference_date": "2011-02-06T00:00:00+00:00",
+      "lat": 34.096600000000024,
+      "lon": 73.49950000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0042/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1364.0,
+        "mean_los_displacement_mm": 0.03150136396288872
+      }
+    },
+    {
+      "point_id": "coolr_2645",
+      "label": 1,
+      "reference_date": "2010-10-21T23:00:00+00:00",
+      "lat": 34.088700000000074,
+      "lon": 74.02270000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0043/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1471.1,
+        "mean_los_displacement_mm": 0.035406965762376785
+      }
+    },
+    {
+      "point_id": "coolr_1494",
+      "label": 1,
+      "reference_date": "2010-02-09T00:00:00+00:00",
+      "lat": 34.095200000000034,
+      "lon": 73.49420000000003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0044/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1726.0,
+        "mean_los_displacement_mm": 0.03156918287277222
+      }
+    },
+    {
+      "point_id": "coolr_11485",
+      "label": 1,
+      "reference_date": "2018-06-01T00:00:00+00:00",
+      "lat": 34.08327655100004,
+      "lon": 74.03228332400005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0045/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "98861643-f28d-4585-bc4a-390887f1a5f5",
+        "distance_days_from_tolerance_window": 2.5,
+        "mean_los_displacement_mm": -0.020608918741345406
+      }
+    },
+    {
+      "point_id": "coolr_1489",
+      "label": 1,
+      "reference_date": "2010-02-08T00:00:00+00:00",
+      "lat": 34.87330000000003,
+      "lon": 72.66250000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0046/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1714.5,
+        "mean_los_displacement_mm": -0.12132199853658676
+      }
+    },
+    {
+      "point_id": "coolr_9442",
+      "label": 1,
+      "reference_date": "2016-04-03T00:00:00+00:00",
+      "lat": 35.311000000000035,
+      "lon": 73.31970000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0047/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "c9d3909d-e1d4-4962-9d32-2123211e8875",
+        "distance_days_from_tolerance_window": 17.5,
+        "mean_los_displacement_mm": 0.040600936859846115
+      }
+    },
+    {
+      "point_id": "coolr_10928",
+      "label": 1,
+      "reference_date": "2017-04-22T22:00:00+00:00",
+      "lat": 35.47811249800003,
+      "lon": 73.27650030800004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0048/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+        "distance_days_from_tolerance_window": 53.9,
+        "mean_los_displacement_mm": 0.021222051233053207
+      }
+    },
+    {
+      "point_id": "coolr_2168",
+      "label": 1,
+      "reference_date": "2010-07-29T00:00:00+00:00",
+      "lat": 34.11901265700004,
+      "lon": 73.87646406900006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0049/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1556.0,
+        "mean_los_displacement_mm": 0.0364452563226223
+      }
+    },
+    {
+      "point_id": "coolr_493",
+      "label": 1,
+      "reference_date": "2008-04-05T00:00:00+00:00",
+      "lat": 34.68610000000007,
+      "lon": 73.18790000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0050/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 2401.0,
+        "mean_los_displacement_mm": 0.01816241815686226
+      }
+    },
+    {
+      "point_id": "coolr_9437",
+      "label": 1,
+      "reference_date": "2016-03-23T00:00:00+00:00",
+      "lat": 35.25380000000007,
+      "lon": 73.21130000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0053/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "c9d3909d-e1d4-4962-9d32-2123211e8875",
+        "distance_days_from_tolerance_window": 6.5,
+        "mean_los_displacement_mm": -0.006552593316882849
+      }
+    },
+    {
+      "point_id": "coolr_2173",
+      "label": 1,
+      "reference_date": "2010-07-29T00:00:00+00:00",
+      "lat": 35.011100000000056,
+      "lon": 72.70560000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0051/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1543.5,
+        "mean_los_displacement_mm": -0.12526045739650726
+      }
+    },
+    {
+      "point_id": "coolr_5257",
+      "label": 1,
+      "reference_date": "2013-08-03T09:00:00+00:00",
+      "lat": 35.50990000000007,
+      "lon": 73.33610000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0052/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 442.2,
+        "mean_los_displacement_mm": 0.06715129315853119
+      }
+    },
+    {
+      "point_id": "coolr_10931",
+      "label": 1,
+      "reference_date": "2017-02-12T00:00:00+00:00",
+      "lat": 35.11357355300004,
+      "lon": 73.00616682200007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0054/",
+      "insar_deformation_value": 0.04389854520559311,
+      "insar_source": {
+        "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+        "product_folder": "./data/insar/10495c39-7534-4ed7-aa55-66712098258a/extracted/",
+        "reference_acquired_at": "2017-01-30T01:06:36+00:00",
+        "secondary_acquired_at": "2017-02-23T01:06:36+00:00",
+        "mean_los_displacement_mm": 0.04389854520559311,
+        "coherence_mean": 0.8472862839698792,
+        "valid_pixel_fraction": 0.8112244897959183
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_3094",
+      "label": 1,
+      "reference_date": "2011-02-06T00:00:00+00:00",
+      "lat": 34.806700000000035,
+      "lon": 73.56540000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0055/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1351.5,
+        "mean_los_displacement_mm": 0.04173539578914642
+      }
+    },
+    {
+      "point_id": "coolr_2222",
+      "label": 1,
+      "reference_date": "2010-08-08T00:00:00+00:00",
+      "lat": 35.22270000000003,
+      "lon": 72.42580000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0056/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1533.5,
+        "mean_los_displacement_mm": -0.15236695110797882
+      }
+    },
+    {
+      "point_id": "coolr_3099",
+      "label": 1,
+      "reference_date": "2011-02-07T00:00:00+00:00",
+      "lat": 34.22560000000004,
+      "lon": 73.67300000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0057/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1363.0,
+        "mean_los_displacement_mm": 0.033092107623815536
+      }
+    },
+    {
+      "point_id": "coolr_3385",
+      "label": 1,
+      "reference_date": "2011-04-21T00:00:00+00:00",
+      "lat": 34.11897569400003,
+      "lon": 73.87654866500003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0049/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1290.0,
+        "mean_los_displacement_mm": 0.0364452563226223
+      }
+    },
+    {
+      "point_id": "coolr_2561",
+      "label": 1,
+      "reference_date": "2010-10-07T00:00:00+00:00",
+      "lat": 34.80750000000006,
+      "lon": 73.68890000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0059/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1473.5,
+        "mean_los_displacement_mm": 0.05663413181900978
+      }
+    },
+    {
+      "point_id": "coolr_10940",
+      "label": 1,
+      "reference_date": "2017-01-25T00:00:00+00:00",
+      "lat": 34.08452617200004,
+      "lon": 74.03027722100006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0060/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+        "distance_days_from_tolerance_window": 0.0,
+        "mean_los_displacement_mm": -0.005077458452433348
+      }
+    },
+    {
+      "point_id": "coolr_10929",
+      "label": 1,
+      "reference_date": "2017-01-08T00:00:00+00:00",
+      "lat": 35.038327931000026,
+      "lon": 72.89541201400004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0061/",
+      "insar_deformation_value": -0.05768222734332085,
+      "insar_source": {
+        "hyp3_job_id": "bc82256e-e558-4620-a24b-998654394bbb",
+        "product_folder": "./data/insar/bc82256e-e558-4620-a24b-998654394bbb/extracted/",
+        "reference_acquired_at": "2016-12-25T01:06:39+00:00",
+        "secondary_acquired_at": "2017-01-18T01:06:37+00:00",
+        "mean_los_displacement_mm": -0.05768222734332085,
+        "coherence_mean": 0.5536007881164551,
+        "valid_pixel_fraction": 0.7448979591836735
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_2141",
+      "label": 1,
+      "reference_date": "2010-07-25T00:00:00+00:00",
+      "lat": 34.10420000000005,
+      "lon": 72.46000000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0063/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "03e95e8d-8682-4cd1-aa64-1e69c13e9d22",
+        "distance_days_from_tolerance_window": 1955.5,
+        "mean_los_displacement_mm": 0.02264184132218361
+      }
+    },
+    {
+      "point_id": "coolr_9398",
+      "label": 1,
+      "reference_date": "2016-04-10T00:00:00+00:00",
+      "lat": 34.46670000000006,
+      "lon": 72.67920000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0064/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "c9d3909d-e1d4-4962-9d32-2123211e8875",
+        "distance_days_from_tolerance_window": 24.5,
+        "mean_los_displacement_mm": 0.04287612810730934
+      }
+    },
+    {
+      "point_id": "coolr_9042",
+      "label": 1,
+      "reference_date": "2016-07-16T23:00:00+00:00",
+      "lat": 34.539600000000064,
+      "lon": 73.34610000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0065/",
+      "insar_deformation_value": -0.045616500079631805,
+      "insar_source": {
+        "hyp3_job_id": "0f867781-5a9f-45ee-bde4-0ee64e506dba",
+        "product_folder": "./data/insar/0f867781-5a9f-45ee-bde4-0ee64e506dba/extracted/",
+        "reference_acquired_at": "2016-07-09T13:04:47+00:00",
+        "secondary_acquired_at": "2016-08-02T13:04:48+00:00",
+        "mean_los_displacement_mm": -0.045616500079631805,
+        "coherence_mean": 0.6402201056480408,
+        "valid_pixel_fraction": 0.8571428571428571
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_413",
+      "label": 1,
+      "reference_date": "2008-01-06T00:00:00+00:00",
+      "lat": 34.393200000000036,
+      "lon": 73.45380000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0067/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 2491.0,
+        "mean_los_displacement_mm": 0.020944787189364433
+      }
+    },
+    {
+      "point_id": "coolr_2169",
+      "label": 1,
+      "reference_date": "2010-07-29T00:00:00+00:00",
+      "lat": 35.79720000000003,
+      "lon": 73.31850000000003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0068/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1543.5,
+        "mean_los_displacement_mm": 0.010373853147029877
+      }
+    },
+    {
+      "point_id": "coolr_5943",
+      "label": 1,
+      "reference_date": "2014-03-11T00:00:00+00:00",
+      "lat": 34.08230000000003,
+      "lon": 74.05600000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0069/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 235.0,
+        "mean_los_displacement_mm": 0.03689460828900337
+      }
+    },
+    {
+      "point_id": "coolr_5267",
+      "label": 1,
+      "reference_date": "2013-08-04T00:00:00+00:00",
+      "lat": 35.19630407100004,
+      "lon": 74.03512985400005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0070/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 441.5,
+        "mean_los_displacement_mm": 0.04511087387800217
+      }
+    },
+    {
+      "point_id": "coolr_10934",
+      "label": 1,
+      "reference_date": "2017-04-27T00:00:00+00:00",
+      "lat": 34.91321927200005,
+      "lon": 72.75163388200008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0071/",
+      "insar_deformation_value": -0.016101889312267303,
+      "insar_source": {
+        "hyp3_job_id": "f138a271-958d-4118-84c8-d3b077241f79",
+        "product_folder": "./data/insar/f138a271-958d-4118-84c8-d3b077241f79/extracted/",
+        "reference_acquired_at": "2017-04-11T13:04:48+00:00",
+        "secondary_acquired_at": "2017-05-05T13:04:49+00:00",
+        "mean_los_displacement_mm": -0.016101889312267303,
+        "coherence_mean": 0.559545636177063,
+        "valid_pixel_fraction": 0.7346938775510204
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_2178",
+      "label": 1,
+      "reference_date": "2010-07-30T00:00:00+00:00",
+      "lat": 35.049000000000035,
+      "lon": 72.75410000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0072/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1542.5,
+        "mean_los_displacement_mm": -0.11183846741914749
+      }
+    },
+    {
+      "point_id": "coolr_1487",
+      "label": 1,
+      "reference_date": "2010-02-08T18:00:00+00:00",
+      "lat": 34.087600000000066,
+      "lon": 74.02250000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0073/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1726.3,
+        "mean_los_displacement_mm": 0.03526211529970169
+      }
+    },
+    {
+      "point_id": "coolr_9041",
+      "label": 1,
+      "reference_date": "2016-07-16T23:00:00+00:00",
+      "lat": 34.52550000000008,
+      "lon": 73.34470000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0074/",
+      "insar_deformation_value": -0.04091104492545128,
+      "insar_source": {
+        "hyp3_job_id": "0f867781-5a9f-45ee-bde4-0ee64e506dba",
+        "product_folder": "./data/insar/0f867781-5a9f-45ee-bde4-0ee64e506dba/extracted/",
+        "reference_acquired_at": "2016-07-09T13:04:47+00:00",
+        "secondary_acquired_at": "2016-08-02T13:04:48+00:00",
+        "mean_los_displacement_mm": -0.04091104492545128,
+        "coherence_mean": 0.6411224007606506,
+        "valid_pixel_fraction": 1.0
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_3093",
+      "label": 1,
+      "reference_date": "2011-02-06T00:00:00+00:00",
+      "lat": 34.03470000000004,
+      "lon": 73.33340000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0075/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "03e95e8d-8682-4cd1-aa64-1e69c13e9d22",
+        "distance_days_from_tolerance_window": 1759.5,
+        "mean_los_displacement_mm": 0.011212439276278019
+      }
+    },
+    {
+      "point_id": "coolr_9748",
+      "label": 1,
+      "reference_date": "2017-06-04T00:00:00+00:00",
+      "lat": 34.56101505500004,
+      "lon": 73.86293399400006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0076/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "e2d7d647-25bd-4912-ad50-db78f3ce34f6",
+        "distance_days_from_tolerance_window": 13.5,
+        "mean_los_displacement_mm": -0.03778509423136711
+      }
+    },
+    {
+      "point_id": "coolr_7174",
+      "label": 1,
+      "reference_date": "2015-04-03T00:00:00+00:00",
+      "lat": 34.08230447700004,
+      "lon": 74.03099027600007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0077/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "4d762a5c-1883-4fbf-830a-0ac59104e4a2",
+        "distance_days_from_tolerance_window": 15.0,
+        "mean_los_displacement_mm": -0.0984308049082756
+      }
+    },
+    {
+      "point_id": "coolr_7303",
+      "label": 1,
+      "reference_date": "2015-07-27T00:00:00+00:00",
+      "lat": 34.67580000000004,
+      "lon": 73.04280000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0078/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "4d762a5c-1883-4fbf-830a-0ac59104e4a2",
+        "distance_days_from_tolerance_window": 66.0,
+        "mean_los_displacement_mm": -0.35791221261024475
+      }
+    },
+    {
+      "point_id": "coolr_4508",
+      "label": 1,
+      "reference_date": "2012-08-23T00:00:00+00:00",
+      "lat": 34.35910000000007,
+      "lon": 73.46890000000008,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0079/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 800.0,
+        "mean_los_displacement_mm": 0.02695702575147152
+      }
+    },
+    {
+      "point_id": "coolr_7349",
+      "label": 1,
+      "reference_date": "2015-10-26T00:00:00+00:00",
+      "lat": 34.93540000000007,
+      "lon": 73.82950000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0080/",
+      "insar_deformation_value": -0.04009629786014557,
+      "insar_source": {
+        "hyp3_job_id": "b1130419-e147-4b2a-a49b-0b51dd6fcedb",
+        "product_folder": "./data/insar/b1130419-e147-4b2a-a49b-0b51dd6fcedb/extracted/",
+        "reference_acquired_at": "2015-10-19T13:04:49+00:00",
+        "secondary_acquired_at": "2015-11-12T13:04:44+00:00",
+        "mean_los_displacement_mm": -0.04009629786014557,
+        "coherence_mean": 0.27454400062561035,
+        "valid_pixel_fraction": 0.7397959183673469
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_7167",
+      "label": 1,
+      "reference_date": "2015-04-08T00:00:00+00:00",
+      "lat": 34.66090000000003,
+      "lon": 73.95930000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0081/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "4d762a5c-1883-4fbf-830a-0ac59104e4a2",
+        "distance_days_from_tolerance_window": 10.0,
+        "mean_los_displacement_mm": -0.06067151203751564
+      }
+    },
+    {
+      "point_id": "coolr_1946",
+      "label": 1,
+      "reference_date": "2010-06-05T00:00:00+00:00",
+      "lat": 34.090100000000064,
+      "lon": 74.02560000000005,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0082/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1610.0,
+        "mean_los_displacement_mm": 0.03529477119445801
+      }
+    },
+    {
+      "point_id": "coolr_6022",
+      "label": 1,
+      "reference_date": "2014-05-12T00:00:00+00:00",
+      "lat": 34.08930000000004,
+      "lon": 74.02410000000003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0083/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 173.0,
+        "mean_los_displacement_mm": 0.035319920629262924
+      }
+    },
+    {
+      "point_id": "coolr_9528",
+      "label": 1,
+      "reference_date": "2016-10-01T00:00:00+00:00",
+      "lat": 34.90020000000004,
+      "lon": 73.65580000000006,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0084/",
+      "insar_deformation_value": -0.0007122434326447546,
+      "insar_source": {
+        "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+        "product_folder": "./data/insar/5fd82d93-32de-4bed-b44b-bc8054286f3c/extracted/",
+        "reference_acquired_at": "2016-10-02T01:06:40+00:00",
+        "secondary_acquired_at": "2016-10-14T01:06:40+00:00",
+        "mean_los_displacement_mm": -0.0007122434326447546,
+        "coherence_mean": 0.7853821516036987,
+        "valid_pixel_fraction": 0.9285714285714286
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "coolr_10941",
+      "label": 1,
+      "reference_date": "2017-06-23T00:00:00+00:00",
+      "lat": 34.175046784000074,
+      "lon": 73.75421332300004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0085/",
+      "insar_deformation_value": -0.053637027740478516,
+      "insar_source": {
+        "hyp3_job_id": "e2d7d647-25bd-4912-ad50-db78f3ce34f6",
+        "product_folder": "./data/insar/e2d7d647-25bd-4912-ad50-db78f3ce34f6/extracted/",
+        "reference_acquired_at": "2017-06-22T13:04:52+00:00",
+        "secondary_acquired_at": "2017-07-16T13:04:53+00:00",
+        "mean_los_displacement_mm": -0.053637027740478516,
+        "coherence_mean": 0.7642103433609009,
+        "valid_pixel_fraction": 0.7959183673469388
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0000",
+      "label": 0,
+      "reference_date": "2010-07-02T13:00:19.497975+00:00",
+      "lat": 35.32368004979087,
+      "lon": 71.9892531580424,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0086/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0001",
+      "label": 0,
+      "reference_date": "2014-11-20T00:01:13.989085+00:00",
+      "lat": 34.47954813396156,
+      "lon": 73.56588643257648,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0087/",
+      "insar_deformation_value": 0.014169829897582531,
+      "insar_source": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "product_folder": "./data/insar/f4a1863e-207c-4519-93ab-7c0e55f58b75/extracted/",
+        "reference_acquired_at": "2014-11-06T01:06:26+00:00",
+        "secondary_acquired_at": "2014-11-30T01:06:26+00:00",
+        "mean_los_displacement_mm": 0.014169829897582531,
+        "coherence_mean": 0.8906757235527039,
+        "valid_pixel_fraction": 0.8163265306122449
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0002",
+      "label": 0,
+      "reference_date": "2012-02-08T04:51:18.295359+00:00",
+      "lat": 35.83629044540409,
+      "lon": 72.12648898926862,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0088/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 984.3,
+        "mean_los_displacement_mm": -0.007088355720043182
+      }
+    },
+    {
+      "point_id": "neg_0003",
+      "label": 0,
+      "reference_date": "2013-01-05T20:26:12.508924+00:00",
+      "lat": 34.08728426030093,
+      "lon": 72.41834111846268,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0089/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+        "distance_days_from_tolerance_window": 1360.2,
+        "mean_los_displacement_mm": 0.11579243093729019
+      }
+    },
+    {
+      "point_id": "neg_0004",
+      "label": 0,
+      "reference_date": "2014-08-05T02:08:31.496089+00:00",
+      "lat": 34.08067008736159,
+      "lon": 72.37446257334184,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0090/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+        "distance_days_from_tolerance_window": 784.0,
+        "mean_los_displacement_mm": 0.11639533191919327
+      }
+    },
+    {
+      "point_id": "coolr_7350",
+      "label": 1,
+      "reference_date": "2015-10-26T00:00:00+00:00",
+      "lat": 34.84820000000008,
+      "lon": 73.56510000000003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0016/",
+      "insar_deformation_value": -0.05347971245646477,
+      "insar_source": {
+        "hyp3_job_id": "b1130419-e147-4b2a-a49b-0b51dd6fcedb",
+        "product_folder": "./data/insar/b1130419-e147-4b2a-a49b-0b51dd6fcedb/extracted/",
+        "reference_acquired_at": "2015-10-19T13:04:49+00:00",
+        "secondary_acquired_at": "2015-11-12T13:04:44+00:00",
+        "mean_los_displacement_mm": -0.05347971245646477,
+        "coherence_mean": 0.4398147165775299,
+        "valid_pixel_fraction": 0.7806122448979592
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0006",
+      "label": 0,
+      "reference_date": "2016-04-17T19:13:57.249760+00:00",
+      "lat": 35.6684661534425,
+      "lon": 71.94822961585274,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0092/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0007",
+      "label": 0,
+      "reference_date": "2009-03-12T21:31:20.560763+00:00",
+      "lat": 35.44275564854521,
+      "lon": 72.68784081793,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0093/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2046.6,
+        "mean_los_displacement_mm": -0.11622896045446396
+      }
+    },
+    {
+      "point_id": "coolr_3088",
+      "label": 1,
+      "reference_date": "2011-02-05T00:00:00+00:00",
+      "lat": 34.56770000000006,
+      "lon": 73.15430000000003,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0017/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1365.0,
+        "mean_los_displacement_mm": 0.019100140780210495
+      }
+    },
+    {
+      "point_id": "neg_0009",
+      "label": 0,
+      "reference_date": "2014-02-02T01:20:11.361966+00:00",
+      "lat": 34.223003666457224,
+      "lon": 73.81191949565991,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0095/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 272.0,
+        "mean_los_displacement_mm": 0.03774062171578407
+      }
+    },
+    {
+      "point_id": "neg_0010",
+      "label": 0,
+      "reference_date": "2013-05-08T22:35:37.014423+00:00",
+      "lat": 35.663797072471674,
+      "lon": 73.55095151178463,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0096/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 528.6,
+        "mean_los_displacement_mm": 0.04446188360452652
+      }
+    },
+    {
+      "point_id": "neg_0012",
+      "label": 0,
+      "reference_date": "2016-11-26T15:00:35.556976+00:00",
+      "lat": 35.70897604173244,
+      "lon": 73.30449987606964,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0098/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21c6d4fe-f6de-4433-bef6-7b228fb9f264",
+        "distance_days_from_tolerance_window": 471.1,
+        "mean_los_displacement_mm": 0.03275376185774803
+      }
+    },
+    {
+      "point_id": "neg_0013",
+      "label": 0,
+      "reference_date": "2007-12-31T16:50:37.043675+00:00",
+      "lat": 35.19778583059089,
+      "lon": 73.49519575668661,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0099/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2483.8,
+        "mean_los_displacement_mm": 0.05972963944077492
+      }
+    },
+    {
+      "point_id": "neg_0014",
+      "label": 0,
+      "reference_date": "2008-05-15T03:08:04.876325+00:00",
+      "lat": 34.48905497521549,
+      "lon": 72.575126762852,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0100/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 2360.9,
+        "mean_los_displacement_mm": 0.047421637922525406
+      }
+    },
+    {
+      "point_id": "neg_0015",
+      "label": 0,
+      "reference_date": "2010-07-14T06:44:17.283834+00:00",
+      "lat": 34.49897772747194,
+      "lon": 72.1576524330434,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0101/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0016",
+      "label": 0,
+      "reference_date": "2011-07-16T21:52:34.973329+00:00",
+      "lat": 35.31609014417139,
+      "lon": 72.74231505676964,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0102/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1190.6,
+        "mean_los_displacement_mm": -0.13799132406711578
+      }
+    },
+    {
+      "point_id": "neg_0017",
+      "label": 0,
+      "reference_date": "2017-09-21T10:36:15.080519+00:00",
+      "lat": 34.451755509251676,
+      "lon": 72.52546472694343,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0103/",
+      "insar_deformation_value": 0.026164676994085312,
+      "insar_source": {
+        "hyp3_job_id": "4af6cf52-00d4-4229-b2fa-8a68c3dbfd8e",
+        "product_folder": "./data/insar/4af6cf52-00d4-4229-b2fa-8a68c3dbfd8e/extracted/",
+        "reference_acquired_at": "2017-09-14T13:04:56+00:00",
+        "secondary_acquired_at": "2017-09-26T13:04:56+00:00",
+        "mean_los_displacement_mm": 0.026164676994085312,
+        "coherence_mean": 0.7581489086151123,
+        "valid_pixel_fraction": 0.7857142857142857
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0018",
+      "label": 0,
+      "reference_date": "2009-05-14T07:54:53.887606+00:00",
+      "lat": 35.34113920995192,
+      "lon": 73.28369392647254,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0104/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1984.2,
+        "mean_los_displacement_mm": 0.08300493657588959
+      }
+    },
+    {
+      "point_id": "neg_0019",
+      "label": 0,
+      "reference_date": "2011-08-22T21:19:56.319261+00:00",
+      "lat": 35.50560150751944,
+      "lon": 72.29593642787063,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0105/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1153.7,
+        "mean_los_displacement_mm": -0.16292117536067963
+      }
+    },
+    {
+      "point_id": "neg_0021",
+      "label": 0,
+      "reference_date": "2015-12-20T21:52:46.329733+00:00",
+      "lat": 35.41532516999347,
+      "lon": 73.8016315942096,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0107/",
+      "insar_deformation_value": -0.003177366219460964,
+      "insar_source": {
+        "hyp3_job_id": "03e95e8d-8682-4cd1-aa64-1e69c13e9d22",
+        "product_folder": "./data/insar/03e95e8d-8682-4cd1-aa64-1e69c13e9d22/extracted/",
+        "reference_acquired_at": "2015-12-06T13:04:43+00:00",
+        "secondary_acquired_at": "2015-12-30T13:04:42+00:00",
+        "mean_los_displacement_mm": -0.003177366219460964,
+        "coherence_mean": 0.972990870475769,
+        "valid_pixel_fraction": 1.0
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0023",
+      "label": 0,
+      "reference_date": "2017-10-16T09:08:41.083054+00:00",
+      "lat": 34.569860147697966,
+      "lon": 72.40137695067739,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0109/",
+      "insar_deformation_value": 0.0004929185379296541,
+      "insar_source": {
+        "hyp3_job_id": "614ab5e8-8582-48aa-847e-143c8ea5fed9",
+        "product_folder": "./data/insar/614ab5e8-8582-48aa-847e-143c8ea5fed9/extracted/",
+        "reference_acquired_at": "2017-10-08T13:04:56+00:00",
+        "secondary_acquired_at": "2017-10-20T13:04:56+00:00",
+        "mean_los_displacement_mm": 0.0004929185379296541,
+        "coherence_mean": 0.9056274890899658,
+        "valid_pixel_fraction": 0.8469387755102041
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0024",
+      "label": 0,
+      "reference_date": "2014-08-27T05:36:54.017051+00:00",
+      "lat": 35.804222090724586,
+      "lon": 72.63117053093623,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0110/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 53.3,
+        "mean_los_displacement_mm": -0.14527225494384766
+      }
+    },
+    {
+      "point_id": "neg_0025",
+      "label": 0,
+      "reference_date": "2012-07-04T10:36:57.853379+00:00",
+      "lat": 34.82923720283174,
+      "lon": 73.96051291619042,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0111/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 837.1,
+        "mean_los_displacement_mm": 0.05059703812003136
+      }
+    },
+    {
+      "point_id": "neg_0027",
+      "label": 0,
+      "reference_date": "2017-04-19T14:52:33.910154+00:00",
+      "lat": 34.5597210838437,
+      "lon": 73.22930089930463,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0113/",
+      "insar_deformation_value": -0.026245009154081345,
+      "insar_source": {
+        "hyp3_job_id": "f138a271-958d-4118-84c8-d3b077241f79",
+        "product_folder": "./data/insar/f138a271-958d-4118-84c8-d3b077241f79/extracted/",
+        "reference_acquired_at": "2017-04-11T13:04:48+00:00",
+        "secondary_acquired_at": "2017-05-05T13:04:49+00:00",
+        "mean_los_displacement_mm": -0.026245009154081345,
+        "coherence_mean": 0.6802629828453064,
+        "valid_pixel_fraction": 0.7346938775510204
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0029",
+      "label": 0,
+      "reference_date": "2008-01-05T20:28:18.233911+00:00",
+      "lat": 35.06022754897456,
+      "lon": 72.1352879994598,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0115/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0030",
+      "label": 0,
+      "reference_date": "2016-02-23T00:29:24.781788+00:00",
+      "lat": 34.249232712004655,
+      "lon": 73.32428099617671,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0116/",
+      "insar_deformation_value": 0.085494264960289,
+      "insar_source": {
+        "hyp3_job_id": "c9d3909d-e1d4-4962-9d32-2123211e8875",
+        "product_folder": "./data/insar/c9d3909d-e1d4-4962-9d32-2123211e8875/extracted/",
+        "reference_acquired_at": "2016-02-16T13:04:41+00:00",
+        "secondary_acquired_at": "2016-03-11T13:04:41+00:00",
+        "mean_los_displacement_mm": 0.085494264960289,
+        "coherence_mean": 0.3158586919307709,
+        "valid_pixel_fraction": 0.8112244897959183
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0031",
+      "label": 0,
+      "reference_date": "2011-08-31T12:23:10.634055+00:00",
+      "lat": 34.88303903580017,
+      "lon": 72.0746087188547,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0117/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0032",
+      "label": 0,
+      "reference_date": "2018-02-05T16:32:52.069531+00:00",
+      "lat": 36.047095865274244,
+      "lon": 73.10637285685738,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0118/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21c6d4fe-f6de-4433-bef6-7b228fb9f264",
+        "distance_days_from_tolerance_window": 907.1,
+        "mean_los_displacement_mm": 0.012627207674086094
+      }
+    },
+    {
+      "point_id": "neg_0036",
+      "label": 0,
+      "reference_date": "2017-01-22T00:36:58.172071+00:00",
+      "lat": 34.947053768677144,
+      "lon": 74.04753358923325,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0122/",
+      "insar_deformation_value": -0.009414231404662132,
+      "insar_source": {
+        "hyp3_job_id": "bc82256e-e558-4620-a24b-998654394bbb",
+        "product_folder": "./data/insar/bc82256e-e558-4620-a24b-998654394bbb/extracted/",
+        "reference_acquired_at": "2016-12-25T01:06:39+00:00",
+        "secondary_acquired_at": "2017-01-18T01:06:37+00:00",
+        "mean_los_displacement_mm": -0.009414231404662132,
+        "coherence_mean": 0.2771073281764984,
+        "valid_pixel_fraction": 0.9467455621301775
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0033",
+      "label": 0,
+      "reference_date": "2015-05-14T12:25:46.023378+00:00",
+      "lat": 35.77260806713021,
+      "lon": 71.95927056741984,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0119/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0034",
+      "label": 0,
+      "reference_date": "2010-05-30T19:58:07.594244+00:00",
+      "lat": 35.40943577821171,
+      "lon": 73.12378212772802,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0120/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1602.7,
+        "mean_los_displacement_mm": -0.06144551932811737
+      }
+    },
+    {
+      "point_id": "neg_0035",
+      "label": 0,
+      "reference_date": "2012-03-30T09:49:02.301691+00:00",
+      "lat": 35.326793198747104,
+      "lon": 72.18103342933901,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0121/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0037",
+      "label": 0,
+      "reference_date": "2009-06-13T06:50:28.119002+00:00",
+      "lat": 34.56103416784155,
+      "lon": 73.04315281511569,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0123/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1966.8,
+        "mean_los_displacement_mm": 0.01879829354584217
+      }
+    },
+    {
+      "point_id": "neg_0039",
+      "label": 0,
+      "reference_date": "2009-03-02T08:53:02.144319+00:00",
+      "lat": 35.32271202564701,
+      "lon": 73.28333759812243,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0125/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2057.2,
+        "mean_los_displacement_mm": 0.007139394525438547
+      }
+    },
+    {
+      "point_id": "neg_0038",
+      "label": 0,
+      "reference_date": "2010-10-03T21:35:06.734892+00:00",
+      "lat": 35.87776178772095,
+      "lon": 73.86294232466561,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0124/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1476.6,
+        "mean_los_displacement_mm": 0.030520392581820488
+      }
+    },
+    {
+      "point_id": "neg_0040",
+      "label": 0,
+      "reference_date": "2015-12-31T09:12:37.753923+00:00",
+      "lat": 35.573307933001274,
+      "lon": 73.12911993120638,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0126/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "296d04df-b087-42b2-a03a-4609ab36e829",
+        "distance_days_from_tolerance_window": 91.8,
+        "mean_los_displacement_mm": -0.005066839978098869
+      }
+    },
+    {
+      "point_id": "neg_0041",
+      "label": 0,
+      "reference_date": "2011-01-14T09:50:41.217587+00:00",
+      "lat": 35.10246776170842,
+      "lon": 71.9350953788487,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0127/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0043",
+      "label": 0,
+      "reference_date": "2008-02-17T22:44:35.993385+00:00",
+      "lat": 35.71356132465926,
+      "lon": 72.61529527745485,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0129/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2435.6,
+        "mean_los_displacement_mm": -0.17090973258018494
+      }
+    },
+    {
+      "point_id": "neg_0042",
+      "label": 0,
+      "reference_date": "2017-02-02T11:08:20.562521+00:00",
+      "lat": 34.06635319853481,
+      "lon": 73.99275874560816,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0128/",
+      "insar_deformation_value": -0.010886430740356445,
+      "insar_source": {
+        "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+        "product_folder": "./data/insar/10495c39-7534-4ed7-aa55-66712098258a/extracted/",
+        "reference_acquired_at": "2017-01-30T01:06:36+00:00",
+        "secondary_acquired_at": "2017-02-23T01:06:36+00:00",
+        "mean_los_displacement_mm": -0.010886430740356445,
+        "coherence_mean": 0.28757715225219727,
+        "valid_pixel_fraction": 0.7653061224489796
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0044",
+      "label": 0,
+      "reference_date": "2008-06-07T12:00:27.077296+00:00",
+      "lat": 35.80755219188993,
+      "lon": 74.03231710851973,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0130/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2325.0,
+        "mean_los_displacement_mm": 0.03210843354463577
+      }
+    },
+    {
+      "point_id": "neg_0045",
+      "label": 0,
+      "reference_date": "2015-10-20T12:29:59.960882+00:00",
+      "lat": 35.01249429822604,
+      "lon": 72.08720655777171,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0131/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0046",
+      "label": 0,
+      "reference_date": "2012-09-07T22:49:12.703841+00:00",
+      "lat": 35.58004861837726,
+      "lon": 72.21835017129558,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0132/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 771.6,
+        "mean_los_displacement_mm": -0.14009448885917664
+      }
+    },
+    {
+      "point_id": "neg_0047",
+      "label": 0,
+      "reference_date": "2017-01-08T09:22:22.207318+00:00",
+      "lat": 35.14191433980853,
+      "lon": 72.5212072633775,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0133/",
+      "insar_deformation_value": -0.050786342471838,
+      "insar_source": {
+        "hyp3_job_id": "bc82256e-e558-4620-a24b-998654394bbb",
+        "product_folder": "./data/insar/bc82256e-e558-4620-a24b-998654394bbb/extracted/",
+        "reference_acquired_at": "2016-12-25T01:06:39+00:00",
+        "secondary_acquired_at": "2017-01-18T01:06:37+00:00",
+        "mean_los_displacement_mm": -0.050786342471838,
+        "coherence_mean": 0.8709373474121094,
+        "valid_pixel_fraction": 0.9175824175824175
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0048",
+      "label": 0,
+      "reference_date": "2013-05-21T04:09:50.915264+00:00",
+      "lat": 34.88502247334502,
+      "lon": 72.40318383483576,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0134/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 516.4,
+        "mean_los_displacement_mm": -0.07612856477499008
+      }
+    },
+    {
+      "point_id": "neg_0050",
+      "label": 0,
+      "reference_date": "2012-04-12T16:55:14.986600+00:00",
+      "lat": 36.04512449462234,
+      "lon": 73.37399150685326,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0136/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 919.8,
+        "mean_los_displacement_mm": -0.0008112440700642765
+      }
+    },
+    {
+      "point_id": "neg_0049",
+      "label": 0,
+      "reference_date": "2010-11-25T19:30:30.535200+00:00",
+      "lat": 35.507232657786524,
+      "lon": 72.37958921586922,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0135/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1423.7,
+        "mean_los_displacement_mm": -0.1648557186126709
+      }
+    },
+    {
+      "point_id": "neg_0051",
+      "label": 0,
+      "reference_date": "2009-12-13T20:50:19.629152+00:00",
+      "lat": 35.076552915729444,
+      "lon": 72.20197960089217,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0137/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0052",
+      "label": 0,
+      "reference_date": "2010-01-04T11:13:06.717725+00:00",
+      "lat": 34.712526902706124,
+      "lon": 73.23755065813735,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0138/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1761.6,
+        "mean_los_displacement_mm": 0.008579659275710583
+      }
+    },
+    {
+      "point_id": "neg_0053",
+      "label": 0,
+      "reference_date": "2014-05-22T04:58:47.190940+00:00",
+      "lat": 34.473477283669645,
+      "lon": 72.09115238778497,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0139/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0054",
+      "label": 0,
+      "reference_date": "2016-11-18T08:47:31.846130+00:00",
+      "lat": 34.49117132445319,
+      "lon": 73.94028573277568,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0140/",
+      "insar_deformation_value": 0.027431443333625793,
+      "insar_source": {
+        "hyp3_job_id": "21b9e3f6-1d58-4e23-a6dd-a7a64fe338aa",
+        "product_folder": "./data/insar/21b9e3f6-1d58-4e23-a6dd-a7a64fe338aa/extracted/",
+        "reference_acquired_at": "2016-11-19T01:06:40+00:00",
+        "secondary_acquired_at": "2016-12-01T01:06:39+00:00",
+        "mean_los_displacement_mm": 0.027431443333625793,
+        "coherence_mean": 0.45852988958358765,
+        "valid_pixel_fraction": 0.9230769230769231
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0055",
+      "label": 0,
+      "reference_date": "2014-10-20T05:08:44.338612+00:00",
+      "lat": 34.170558717696245,
+      "lon": 72.4612586404467,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0141/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "b1130419-e147-4b2a-a49b-0b51dd6fcedb",
+        "distance_days_from_tolerance_window": 359.3,
+        "mean_los_displacement_mm": -0.05720006301999092
+      }
+    },
+    {
+      "point_id": "neg_0056",
+      "label": 0,
+      "reference_date": "2017-09-16T21:29:11.949660+00:00",
+      "lat": 34.46134801603518,
+      "lon": 72.2270379460564,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0142/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0057",
+      "label": 0,
+      "reference_date": "2016-01-24T06:39:48.497521+00:00",
+      "lat": 35.184990379857844,
+      "lon": 72.98129153518045,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0143/",
+      "insar_deformation_value": 0.0004222855786792934,
+      "insar_source": {
+        "hyp3_job_id": "24ff034c-958e-4522-8e5d-b41d406b434a",
+        "product_folder": "./data/insar/24ff034c-958e-4522-8e5d-b41d406b434a/extracted/",
+        "reference_acquired_at": "2016-01-23T13:04:41+00:00",
+        "secondary_acquired_at": "2016-02-16T13:04:41+00:00",
+        "mean_los_displacement_mm": 0.0004222855786792934,
+        "coherence_mean": 0.2524105906486511,
+        "valid_pixel_fraction": 0.7806122448979592
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0058",
+      "label": 0,
+      "reference_date": "2008-07-22T11:06:56.706939+00:00",
+      "lat": 35.6645448862678,
+      "lon": 72.35578627256976,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0144/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2280.1,
+        "mean_los_displacement_mm": -0.16636471450328827
+      }
+    },
+    {
+      "point_id": "neg_0059",
+      "label": 0,
+      "reference_date": "2012-08-06T00:39:23.166336+00:00",
+      "lat": 34.901071398267284,
+      "lon": 72.87250022347216,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0145/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 804.5,
+        "mean_los_displacement_mm": -0.02332751825451851
+      }
+    },
+    {
+      "point_id": "neg_0060",
+      "label": 0,
+      "reference_date": "2018-03-29T20:48:02.682672+00:00",
+      "lat": 35.50549817838105,
+      "lon": 73.42603878597451,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0146/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+        "distance_days_from_tolerance_window": 394.8,
+        "mean_los_displacement_mm": -0.015406986698508263
+      }
+    },
+    {
+      "point_id": "neg_0061",
+      "label": 0,
+      "reference_date": "2011-03-15T19:11:15.738120+00:00",
+      "lat": 34.226454483943165,
+      "lon": 72.82605766911615,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0147/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "b1130419-e147-4b2a-a49b-0b51dd6fcedb",
+        "distance_days_from_tolerance_window": 1673.7,
+        "mean_los_displacement_mm": -0.06451500952243805
+      }
+    },
+    {
+      "point_id": "neg_0065",
+      "label": 0,
+      "reference_date": "2008-01-19T16:41:45.872077+00:00",
+      "lat": 35.773762878037594,
+      "lon": 73.15337746054252,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0151/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2464.8,
+        "mean_los_displacement_mm": -0.053390003740787506
+      }
+    },
+    {
+      "point_id": "neg_0062",
+      "label": 0,
+      "reference_date": "2009-07-29T08:42:36.111184+00:00",
+      "lat": 35.77441883285182,
+      "lon": 72.48486335906718,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0148/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1908.2,
+        "mean_los_displacement_mm": -0.14437846839427948
+      }
+    },
+    {
+      "point_id": "neg_0063",
+      "label": 0,
+      "reference_date": "2010-07-16T13:25:40.090405+00:00",
+      "lat": 34.93668980559922,
+      "lon": 72.86873962072468,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0149/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1556.0,
+        "mean_los_displacement_mm": -0.03571112081408501
+      }
+    },
+    {
+      "point_id": "neg_0064",
+      "label": 0,
+      "reference_date": "2012-05-02T18:17:41.037631+00:00",
+      "lat": 34.533487156384965,
+      "lon": 73.97983247745147,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0150/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 912.3,
+        "mean_los_displacement_mm": 0.03219380974769592
+      }
+    },
+    {
+      "point_id": "neg_0066",
+      "label": 0,
+      "reference_date": "2018-01-28T09:18:49.921428+00:00",
+      "lat": 36.05350689951758,
+      "lon": 73.78650851368481,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0152/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21c6d4fe-f6de-4433-bef6-7b228fb9f264",
+        "distance_days_from_tolerance_window": 898.8,
+        "mean_los_displacement_mm": 0.03872472047805786
+      }
+    },
+    {
+      "point_id": "neg_0067",
+      "label": 0,
+      "reference_date": "2009-04-25T01:58:39.185282+00:00",
+      "lat": 35.90562628111351,
+      "lon": 73.81458178960098,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0153/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2003.5,
+        "mean_los_displacement_mm": 0.03471367433667183
+      }
+    },
+    {
+      "point_id": "neg_0068",
+      "label": 0,
+      "reference_date": "2011-11-16T22:44:36.648499+00:00",
+      "lat": 35.01178580263894,
+      "lon": 72.40750312768473,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0154/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1067.6,
+        "mean_los_displacement_mm": -0.10675264149904251
+      }
+    },
+    {
+      "point_id": "neg_0069",
+      "label": 0,
+      "reference_date": "2018-04-03T10:13:57.516940+00:00",
+      "lat": 34.14577125997416,
+      "lon": 72.7736521131974,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0155/",
+      "insar_deformation_value": -0.10476037114858627,
+      "insar_source": {
+        "hyp3_job_id": "40423159-8f7a-42bd-8cd9-eccd4b01ce3b",
+        "product_folder": "./data/insar/40423159-8f7a-42bd-8cd9-eccd4b01ce3b/extracted/",
+        "reference_acquired_at": "2018-03-25T13:04:53+00:00",
+        "secondary_acquired_at": "2018-04-06T13:04:54+00:00",
+        "mean_los_displacement_mm": -0.10476037114858627,
+        "coherence_mean": 0.7886054515838623,
+        "valid_pixel_fraction": 0.9175824175824175
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0070",
+      "label": 0,
+      "reference_date": "2012-06-19T02:50:26.354213+00:00",
+      "lat": 34.5647131742656,
+      "lon": 73.6713691444903,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0156/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 864.9,
+        "mean_los_displacement_mm": 0.020857473835349083
+      }
+    },
+    {
+      "point_id": "neg_0071",
+      "label": 0,
+      "reference_date": "2018-05-13T18:00:22.723844+00:00",
+      "lat": 34.88475789786769,
+      "lon": 74.05529356759624,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0157/",
+      "insar_deformation_value": -0.09591706842184067,
+      "insar_source": {
+        "hyp3_job_id": "98861643-f28d-4585-bc4a-390887f1a5f5",
+        "product_folder": "./data/insar/98861643-f28d-4585-bc4a-390887f1a5f5/extracted/",
+        "reference_acquired_at": "2018-05-12T13:04:55+00:00",
+        "secondary_acquired_at": "2018-05-24T13:04:56+00:00",
+        "mean_los_displacement_mm": -0.09591706842184067,
+        "coherence_mean": 0.21738602221012115,
+        "valid_pixel_fraction": 0.8131868131868132
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0072",
+      "label": 0,
+      "reference_date": "2009-03-10T04:11:55.020569+00:00",
+      "lat": 35.1540114676396,
+      "lon": 73.5258580232717,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0158/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2049.4,
+        "mean_los_displacement_mm": 0.02991052158176899
+      }
+    },
+    {
+      "point_id": "neg_0073",
+      "label": 0,
+      "reference_date": "2013-10-27T04:36:13.203453+00:00",
+      "lat": 34.62860830502503,
+      "lon": 74.08053821901657,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0159/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 369.9,
+        "mean_los_displacement_mm": 0.011599517427384853
+      }
+    },
+    {
+      "point_id": "neg_0074",
+      "label": 0,
+      "reference_date": "2008-02-14T22:01:50.282296+00:00",
+      "lat": 35.12648368436378,
+      "lon": 73.59138066042351,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0160/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2438.6,
+        "mean_los_displacement_mm": 0.053539395332336426
+      }
+    },
+    {
+      "point_id": "neg_0075",
+      "label": 0,
+      "reference_date": "2016-10-21T19:03:39.709139+00:00",
+      "lat": 35.211628591745225,
+      "lon": 73.04817055457467,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0161/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+        "distance_days_from_tolerance_window": 2.7,
+        "mean_los_displacement_mm": 0.014370712451636791
+      }
+    },
+    {
+      "point_id": "neg_0076",
+      "label": 0,
+      "reference_date": "2008-05-16T09:42:21.189389+00:00",
+      "lat": 34.34614309971992,
+      "lon": 74.0629639046142,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0162/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 2359.6,
+        "mean_los_displacement_mm": 0.02033236250281334
+      }
+    },
+    {
+      "point_id": "neg_0077",
+      "label": 0,
+      "reference_date": "2014-11-14T01:44:19.785365+00:00",
+      "lat": 34.40372566886436,
+      "lon": 73.25245668277103,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0163/",
+      "insar_deformation_value": 0.02516918070614338,
+      "insar_source": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "product_folder": "./data/insar/f4a1863e-207c-4519-93ab-7c0e55f58b75/extracted/",
+        "reference_acquired_at": "2014-11-06T01:06:26+00:00",
+        "secondary_acquired_at": "2014-11-30T01:06:26+00:00",
+        "mean_los_displacement_mm": 0.02516918070614338,
+        "coherence_mean": 0.6455106735229492,
+        "valid_pixel_fraction": 0.8367346938775511
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0080",
+      "label": 0,
+      "reference_date": "2013-03-16T08:01:56.941760+00:00",
+      "lat": 34.87708642884558,
+      "lon": 73.22727609065257,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0166/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 582.2,
+        "mean_los_displacement_mm": -0.0661698505282402
+      }
+    },
+    {
+      "point_id": "neg_0078",
+      "label": 0,
+      "reference_date": "2017-03-20T13:48:45.051903+00:00",
+      "lat": 34.50387157420289,
+      "lon": 72.19950298139527,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0164/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0079",
+      "label": 0,
+      "reference_date": "2014-04-05T11:22:40.658370+00:00",
+      "lat": 34.526204010704355,
+      "lon": 73.2513133043497,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0165/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 209.6,
+        "mean_los_displacement_mm": 0.016637206077575684
+      }
+    },
+    {
+      "point_id": "neg_0081",
+      "label": 0,
+      "reference_date": "2015-04-26T10:57:39.722175+00:00",
+      "lat": 35.92253924681647,
+      "lon": 72.3864770065133,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0167/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f7483f55-daa8-4418-9cf3-34d86292f678",
+        "distance_days_from_tolerance_window": 10.9,
+        "mean_los_displacement_mm": -0.14167554676532745
+      }
+    },
+    {
+      "point_id": "neg_0082",
+      "label": 0,
+      "reference_date": "2014-10-31T00:41:38.596537+00:00",
+      "lat": 34.510933569752325,
+      "lon": 72.81090998996993,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0168/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+        "distance_days_from_tolerance_window": 1.0,
+        "mean_los_displacement_mm": 0.039628587663173676
+      }
+    },
+    {
+      "point_id": "neg_0008",
+      "label": 0,
+      "reference_date": "2008-07-05T18:39:51.340894+00:00",
+      "lat": 35.968185540243894,
+      "lon": 72.67973899569097,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0094/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2296.8,
+        "mean_los_displacement_mm": -0.01503289956599474
+      }
+    },
+    {
+      "point_id": "neg_0084",
+      "label": 0,
+      "reference_date": "2018-05-25T20:06:30.731328+00:00",
+      "lat": 34.17397763359339,
+      "lon": 72.9494125129402,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0170/",
+      "insar_deformation_value": -0.01349684502929449,
+      "insar_source": {
+        "hyp3_job_id": "98861643-f28d-4585-bc4a-390887f1a5f5",
+        "product_folder": "./data/insar/98861643-f28d-4585-bc4a-390887f1a5f5/extracted/",
+        "reference_acquired_at": "2018-05-12T13:04:55+00:00",
+        "secondary_acquired_at": "2018-05-24T13:04:56+00:00",
+        "mean_los_displacement_mm": -0.01349684502929449,
+        "coherence_mean": 0.7580328583717346,
+        "valid_pixel_fraction": 0.7857142857142857
+      },
+      "insar_near_miss_outside_tolerance": null
+    },
+    {
+      "point_id": "neg_0005",
+      "label": 0,
+      "reference_date": "2013-12-06T09:39:17.131385+00:00",
+      "lat": 35.132053440478444,
+      "lon": 72.42233587822835,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0091/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 317.1,
+        "mean_los_displacement_mm": -0.1391192376613617
+      }
+    },
+    {
+      "point_id": "neg_0083",
+      "label": 0,
+      "reference_date": "2015-09-15T16:24:34.380538+00:00",
+      "lat": 34.635279274269685,
+      "lon": 72.63449309178222,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_neg_0169/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "b1130419-e147-4b2a-a49b-0b51dd6fcedb",
+        "distance_days_from_tolerance_window": 28.9,
+        "mean_los_displacement_mm": -0.06070322543382645
+      }
+    },
+    {
+      "point_id": "coolr_3095",
+      "label": 1,
+      "reference_date": "2011-02-06T00:00:00+00:00",
+      "lat": 35.263100000000065,
+      "lon": 73.17240000000004,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0023/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 1351.5,
+        "mean_los_displacement_mm": -0.025254856795072556
+      }
+    },
+    {
+      "point_id": "coolr_118",
+      "label": 1,
+      "reference_date": "2007-07-07T00:00:00+00:00",
+      "lat": 35.354400000000055,
+      "lon": 73.02080000000007,
+      "raw_dem_terrain_folder": "./data/training_kkh172v1_pos_0024/",
+      "insar_deformation_value": null,
+      "insar_source": null,
+      "insar_near_miss_outside_tolerance": {
+        "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+        "distance_days_from_tolerance_window": 2661.5,
+        "mean_los_displacement_mm": -0.08217836916446686
+      }
+    }
+  ],
+  "insar_jobs": [
+    {
+      "hyp3_job_id": "21994686-11c9-46bc-bfd6-83a27947e0f4",
+      "reference_scene": "S1A_IW_SLC__1SSV_20141024T130452_20141024T130519_002972_00360C_FFDA",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20141117T130451_20141117T130518_003322_003D97_729A",
+      "reference_acquired_at": "2014-10-24T13:04:52+00:00",
+      "secondary_acquired_at": "2014-11-17T13:04:51+00:00",
+      "temporal_baseline_days": 23,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/21994686-11c9-46bc-bfd6-83a27947e0f4/extracted/"
+    },
+    {
+      "hyp3_job_id": "f4a1863e-207c-4519-93ab-7c0e55f58b75",
+      "reference_scene": "S1A_IW_SLC__1SSV_20141106T010626_20141106T010653_003154_003A09_BE94",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20141130T010626_20141130T010653_003504_0041D9_01AD",
+      "reference_acquired_at": "2014-11-06T01:06:26+00:00",
+      "secondary_acquired_at": "2014-11-30T01:06:26+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 107,
+      "flight_direction": "DESCENDING",
+      "product_folder": "./data/insar/f4a1863e-207c-4519-93ab-7c0e55f58b75/extracted/"
+    },
+    {
+      "hyp3_job_id": "f7483f55-daa8-4418-9cf3-34d86292f678",
+      "reference_scene": "S1A_IW_SLC__1SSV_20150317T130449_20150317T130516_005072_0065F1_1856",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20150410T130449_20150410T130516_005422_006E69_9134",
+      "reference_acquired_at": "2015-03-17T13:04:49+00:00",
+      "secondary_acquired_at": "2015-04-10T13:04:49+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/f7483f55-daa8-4418-9cf3-34d86292f678/extracted/"
+    },
+    {
+      "hyp3_job_id": "4d762a5c-1883-4fbf-830a-0ac59104e4a2",
+      "reference_scene": "S1A_IW_SLC__1SDV_20150423T010624_20150423T010651_005604_0072D6_EFF0",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20150517T010626_20150517T010653_005954_007AC5_71D1",
+      "reference_acquired_at": "2015-04-23T01:06:24+00:00",
+      "secondary_acquired_at": "2015-05-17T01:06:26+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 107,
+      "flight_direction": "DESCENDING",
+      "product_folder": "./data/insar/4d762a5c-1883-4fbf-830a-0ac59104e4a2/extracted/"
+    },
+    {
+      "hyp3_job_id": "21c6d4fe-f6de-4433-bef6-7b228fb9f264",
+      "reference_scene": "S1A_IW_SLC__1SSV_20150715T130454_20150715T130521_006822_0092F8_C4A2",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20150808T130456_20150808T130523_007172_009CB4_86B8",
+      "reference_acquired_at": "2015-07-15T13:04:54+00:00",
+      "secondary_acquired_at": "2015-08-08T13:04:56+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/21c6d4fe-f6de-4433-bef6-7b228fb9f264/extracted/"
+    },
+    {
+      "hyp3_job_id": "296d04df-b087-42b2-a03a-4609ab36e829",
+      "reference_scene": "S1A_IW_SLC__1SSV_20150901T130457_20150901T130524_007522_00A641_5967",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20150925T130449_20150925T130516_007872_00AFA0_6966",
+      "reference_acquired_at": "2015-09-01T13:04:57+00:00",
+      "secondary_acquired_at": "2015-09-25T13:04:49+00:00",
+      "temporal_baseline_days": 23,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/296d04df-b087-42b2-a03a-4609ab36e829/extracted/"
+    },
+    {
+      "hyp3_job_id": "b1130419-e147-4b2a-a49b-0b51dd6fcedb",
+      "reference_scene": "S1A_IW_SLC__1SSV_20151019T130449_20151019T130516_008222_00B91E_AAEF",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20151112T130444_20151112T130511_008572_00C275_DC4E",
+      "reference_acquired_at": "2015-10-19T13:04:49+00:00",
+      "secondary_acquired_at": "2015-11-12T13:04:44+00:00",
+      "temporal_baseline_days": 23,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/b1130419-e147-4b2a-a49b-0b51dd6fcedb/extracted/"
+    },
+    {
+      "hyp3_job_id": "03e95e8d-8682-4cd1-aa64-1e69c13e9d22",
+      "reference_scene": "S1A_IW_SLC__1SSV_20151206T130443_20151206T130510_008922_00CC56_EFA2",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20151230T130442_20151230T130509_009272_00D624_BCEE",
+      "reference_acquired_at": "2015-12-06T13:04:43+00:00",
+      "secondary_acquired_at": "2015-12-30T13:04:42+00:00",
+      "temporal_baseline_days": 23,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/03e95e8d-8682-4cd1-aa64-1e69c13e9d22/extracted/"
+    },
+    {
+      "hyp3_job_id": "24ff034c-958e-4522-8e5d-b41d406b434a",
+      "reference_scene": "S1A_IW_SLC__1SSV_20160123T130441_20160123T130508_009622_00E03E_FE89",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20160216T130441_20160216T130508_009972_00EA6E_2E21",
+      "reference_acquired_at": "2016-01-23T13:04:41+00:00",
+      "secondary_acquired_at": "2016-02-16T13:04:41+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/24ff034c-958e-4522-8e5d-b41d406b434a/extracted/"
+    },
+    {
+      "hyp3_job_id": "c9d3909d-e1d4-4962-9d32-2123211e8875",
+      "reference_scene": "S1A_IW_SLC__1SSV_20160216T130441_20160216T130508_009972_00EA6E_2E21",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20160311T130441_20160311T130508_010322_00F47B_A700",
+      "reference_acquired_at": "2016-02-16T13:04:41+00:00",
+      "secondary_acquired_at": "2016-03-11T13:04:41+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/c9d3909d-e1d4-4962-9d32-2123211e8875/extracted/"
+    },
+    {
+      "hyp3_job_id": "297408c5-7382-42fa-9022-88dafae42aeb",
+      "reference_scene": "S1A_IW_SLC__1SSV_20160216T130441_20160216T130508_009972_00EA6E_2E21",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20160311T130441_20160311T130508_010322_00F47B_A700",
+      "reference_acquired_at": "2016-02-16T13:04:41+00:00",
+      "secondary_acquired_at": "2016-03-11T13:04:41+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/297408c5-7382-42fa-9022-88dafae42aeb/extracted/"
+    },
+    {
+      "hyp3_job_id": "8b1ab0e5-fd50-40ed-8ebc-9d31bbca489c",
+      "reference_scene": "S1A_IW_SLC__1SSV_20160216T130441_20160216T130508_009972_00EA6E_2E21",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20160311T130441_20160311T130508_010322_00F47B_A700",
+      "reference_acquired_at": "2016-02-16T13:04:41+00:00",
+      "secondary_acquired_at": "2016-03-11T13:04:41+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/8b1ab0e5-fd50-40ed-8ebc-9d31bbca489c/extracted/"
+    },
+    {
+      "hyp3_job_id": "a6a552e1-bad6-4cec-a7f0-f9182e5ba96c",
+      "reference_scene": "S1A_IW_SLC__1SSV_20160216T130441_20160216T130508_009972_00EA6E_2E21",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20160311T130441_20160311T130508_010322_00F47B_A700",
+      "reference_acquired_at": "2016-02-16T13:04:41+00:00",
+      "secondary_acquired_at": "2016-03-11T13:04:41+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/a6a552e1-bad6-4cec-a7f0-f9182e5ba96c/extracted/"
+    },
+    {
+      "hyp3_job_id": "502467df-87dc-44ae-b8ae-3a32597657af",
+      "reference_scene": "S1A_IW_SLC__1SSV_20160216T130441_20160216T130508_009972_00EA6E_2E21",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20160311T130441_20160311T130508_010322_00F47B_A700",
+      "reference_acquired_at": "2016-02-16T13:04:41+00:00",
+      "secondary_acquired_at": "2016-03-11T13:04:41+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/502467df-87dc-44ae-b8ae-3a32597657af/extracted/"
+    },
+    {
+      "hyp3_job_id": "0f867781-5a9f-45ee-bde4-0ee64e506dba",
+      "reference_scene": "S1A_IW_SLC__1SSV_20160709T130447_20160709T130514_012072_012AC0_CC9A",
+      "secondary_scene": "S1A_IW_SLC__1SSV_20160802T130448_20160802T130515_012422_01363B_993F",
+      "reference_acquired_at": "2016-07-09T13:04:47+00:00",
+      "secondary_acquired_at": "2016-08-02T13:04:48+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/0f867781-5a9f-45ee-bde4-0ee64e506dba/extracted/"
+    },
+    {
+      "hyp3_job_id": "5fd82d93-32de-4bed-b44b-bc8054286f3c",
+      "reference_scene": "S1A_IW_SLC__1SDV_20161002T010640_20161002T010710_013304_015346_547B",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20161014T010640_20161014T010710_013479_0158CD_C943",
+      "reference_acquired_at": "2016-10-02T01:06:40+00:00",
+      "secondary_acquired_at": "2016-10-14T01:06:40+00:00",
+      "temporal_baseline_days": 12,
+      "relative_orbit": 107,
+      "flight_direction": "DESCENDING",
+      "product_folder": "./data/insar/5fd82d93-32de-4bed-b44b-bc8054286f3c/extracted/"
+    },
+    {
+      "hyp3_job_id": "21b9e3f6-1d58-4e23-a6dd-a7a64fe338aa",
+      "reference_scene": "S1A_IW_SLC__1SDV_20161119T010640_20161119T010709_014004_016923_9203",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20161201T010639_20161201T010709_014179_016E83_6DBB",
+      "reference_acquired_at": "2016-11-19T01:06:40+00:00",
+      "secondary_acquired_at": "2016-12-01T01:06:39+00:00",
+      "temporal_baseline_days": 11,
+      "relative_orbit": 107,
+      "flight_direction": "DESCENDING",
+      "product_folder": "./data/insar/21b9e3f6-1d58-4e23-a6dd-a7a64fe338aa/extracted/"
+    },
+    {
+      "hyp3_job_id": "bc82256e-e558-4620-a24b-998654394bbb",
+      "reference_scene": "S1A_IW_SLC__1SDV_20161225T010639_20161225T010708_014529_017989_21D4",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20170118T010637_20170118T010706_014879_01844C_8030",
+      "reference_acquired_at": "2016-12-25T01:06:39+00:00",
+      "secondary_acquired_at": "2017-01-18T01:06:37+00:00",
+      "temporal_baseline_days": 23,
+      "relative_orbit": 107,
+      "flight_direction": "DESCENDING",
+      "product_folder": "./data/insar/bc82256e-e558-4620-a24b-998654394bbb/extracted/"
+    },
+    {
+      "hyp3_job_id": "10495c39-7534-4ed7-aa55-66712098258a",
+      "reference_scene": "S1A_IW_SLC__1SDV_20170130T010636_20170130T010706_015054_0189A5_1D78",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20170223T010636_20170223T010706_015404_019483_5280",
+      "reference_acquired_at": "2017-01-30T01:06:36+00:00",
+      "secondary_acquired_at": "2017-02-23T01:06:36+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 107,
+      "flight_direction": "DESCENDING",
+      "product_folder": "./data/insar/10495c39-7534-4ed7-aa55-66712098258a/extracted/"
+    },
+    {
+      "hyp3_job_id": "b448bae9-7b7c-467f-afbf-ac27f7321534",
+      "reference_scene": "S1A_IW_SLC__1SDV_20170306T130447_20170306T130514_015572_019990_DB39",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20170330T130447_20170330T130514_015922_01A3FB_B5BA",
+      "reference_acquired_at": "2017-03-06T13:04:47+00:00",
+      "secondary_acquired_at": "2017-03-30T13:04:47+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/b448bae9-7b7c-467f-afbf-ac27f7321534/extracted/"
+    },
+    {
+      "hyp3_job_id": "f138a271-958d-4118-84c8-d3b077241f79",
+      "reference_scene": "S1A_IW_SLC__1SDV_20170411T130448_20170411T130515_016097_01A946_4D81",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20170505T130449_20170505T130516_016447_01B3E7_C4A9",
+      "reference_acquired_at": "2017-04-11T13:04:48+00:00",
+      "secondary_acquired_at": "2017-05-05T13:04:49+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/f138a271-958d-4118-84c8-d3b077241f79/extracted/"
+    },
+    {
+      "hyp3_job_id": "e2d7d647-25bd-4912-ad50-db78f3ce34f6",
+      "reference_scene": "S1A_IW_SLC__1SDV_20170622T130452_20170622T130518_017147_01C96D_25B8",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20170716T130453_20170716T130520_017497_01D405_D25D",
+      "reference_acquired_at": "2017-06-22T13:04:52+00:00",
+      "secondary_acquired_at": "2017-07-16T13:04:53+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/e2d7d647-25bd-4912-ad50-db78f3ce34f6/extracted/"
+    },
+    {
+      "hyp3_job_id": "e3a9ffda-42c6-4cbc-83a6-b14f7bbf5ffb",
+      "reference_scene": "S1A_IW_SLC__1SDV_20170622T130452_20170622T130518_017147_01C96D_25B8",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20170716T130453_20170716T130520_017497_01D405_D25D",
+      "reference_acquired_at": "2017-06-22T13:04:52+00:00",
+      "secondary_acquired_at": "2017-07-16T13:04:53+00:00",
+      "temporal_baseline_days": 24,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/e3a9ffda-42c6-4cbc-83a6-b14f7bbf5ffb/extracted/"
+    },
+    {
+      "hyp3_job_id": "4af6cf52-00d4-4229-b2fa-8a68c3dbfd8e",
+      "reference_scene": "S1A_IW_SLC__1SDV_20170914T130456_20170914T130523_018372_01EEC1_0703",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20170926T130456_20170926T130523_018547_01F423_6D3F",
+      "reference_acquired_at": "2017-09-14T13:04:56+00:00",
+      "secondary_acquired_at": "2017-09-26T13:04:56+00:00",
+      "temporal_baseline_days": 12,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/4af6cf52-00d4-4229-b2fa-8a68c3dbfd8e/extracted/"
+    },
+    {
+      "hyp3_job_id": "614ab5e8-8582-48aa-847e-143c8ea5fed9",
+      "reference_scene": "S1A_IW_SLC__1SDV_20171008T130456_20171008T130523_018722_01F96C_DCA2",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20171020T130456_20171020T130523_018897_01FED2_66E4",
+      "reference_acquired_at": "2017-10-08T13:04:56+00:00",
+      "secondary_acquired_at": "2017-10-20T13:04:56+00:00",
+      "temporal_baseline_days": 12,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/614ab5e8-8582-48aa-847e-143c8ea5fed9/extracted/"
+    },
+    {
+      "hyp3_job_id": "630aab2b-727a-465c-bc9c-e08812c49688",
+      "reference_scene": "S1A_IW_SLC__1SDV_20180124T130454_20180124T130521_020297_022A89_6570",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20180205T130453_20180205T130520_020472_02301E_FB9B",
+      "reference_acquired_at": "2018-01-24T13:04:54+00:00",
+      "secondary_acquired_at": "2018-02-05T13:04:53+00:00",
+      "temporal_baseline_days": 11,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/630aab2b-727a-465c-bc9c-e08812c49688/extracted/"
+    },
+    {
+      "hyp3_job_id": "40423159-8f7a-42bd-8cd9-eccd4b01ce3b",
+      "reference_scene": "S1A_IW_SLC__1SDV_20180325T130453_20180325T130520_021172_02465A_DA6C",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20180406T130454_20180406T130521_021347_024BD5_CE05",
+      "reference_acquired_at": "2018-03-25T13:04:53+00:00",
+      "secondary_acquired_at": "2018-04-06T13:04:54+00:00",
+      "temporal_baseline_days": 12,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/40423159-8f7a-42bd-8cd9-eccd4b01ce3b/extracted/"
+    },
+    {
+      "hyp3_job_id": "98861643-f28d-4585-bc4a-390887f1a5f5",
+      "reference_scene": "S1A_IW_SLC__1SDV_20180512T130455_20180512T130522_021872_025C63_E62F",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20180524T130456_20180524T130523_022047_0261F0_89A1",
+      "reference_acquired_at": "2018-05-12T13:04:55+00:00",
+      "secondary_acquired_at": "2018-05-24T13:04:56+00:00",
+      "temporal_baseline_days": 12,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/98861643-f28d-4585-bc4a-390887f1a5f5/extracted/"
+    },
+    {
+      "hyp3_job_id": "49ad4e87-d03a-4fb7-905b-6999286548bf",
+      "reference_scene": "S1A_IW_SLC__1SDV_20260130T130527_20260130T130554_062997_07E788_FB09",
+      "secondary_scene": "S1A_IW_SLC__1SDV_20260211T130526_20260211T130553_063172_07EE0F_BC88",
+      "reference_acquired_at": "2026-01-30T13:05:27+00:00",
+      "secondary_acquired_at": "2026-02-11T13:05:26+00:00",
+      "temporal_baseline_days": 11,
+      "relative_orbit": 100,
+      "flight_direction": "ASCENDING",
+      "product_folder": "./data/insar/49ad4e87-d03a-4fb7-905b-6999286548bf/extracted/"
+    }
+  ]
+}

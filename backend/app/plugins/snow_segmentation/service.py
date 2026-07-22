@@ -94,7 +94,9 @@ async def handle_scene_sentinel2_ingested_for_snow(ctx, event_id: str, aoi_id: s
     async with sessionmaker() as db:
         aoi = (await db.execute(select(AOI).where(AOI.id == aoi_id))).scalar_one()
         scene = (
-            await db.execute(select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"]))
+            await db.execute(
+                select(SatelliteScene).where(SatelliteScene.scene_id == data["scene_id"], SatelliteScene.aoi_id == aoi_id)
+            )
         ).scalar_one()
 
         metric = await run_snow_segmentation(db, aoi, scene)

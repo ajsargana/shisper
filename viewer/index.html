@@ -2,77 +2,410 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Shisper Lake — Digital Twin Viewer</title>
+<title>Badsawat Lake — GLOF Digital Twin</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <style>
-  html, body, #cesiumContainer { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: system-ui, sans-serif; }
-  #panel {
-    position: absolute; top: 12px; left: 12px; z-index: 10;
-    background: rgba(20, 22, 26, 0.85); color: #eee; padding: 14px 16px;
-    border-radius: 8px; width: 320px; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  :root{
+    --bg:#0b0e13;
+    --glass:rgba(16,20,28,0.72);
+    --glass-solid:#12161f;
+    --stroke:rgba(255,255,255,0.10);
+    --stroke-strong:rgba(255,255,255,0.18);
+    --txt:#eef2f7;
+    --txt-dim:#9aa7b8;
+    --txt-faint:#6b7889;
+    --accent:#5b8cff;
+    --accent-soft:rgba(91,140,255,0.18);
+    --c-low:#34d399;
+    --c-moderate:#fbbf24;
+    --c-elevated:#fb923c;
+    --c-high:#f87171;
+    --c-critical:#ff2d55;
+    --lake:#38bdf8;
+    --water:#22d3ee;
+    --shed:#f59e0b;
+    --radius:16px;
+    --shadow:0 18px 48px rgba(0,0,0,0.55);
+    --ease:cubic-bezier(.22,.61,.36,1);
   }
-  #panel h1 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
-  #panel label { display: block; font-size: 11px; color: #aaa; margin-top: 10px; }
-  #panel input[type="range"] { width: 100%; }
-  #timelineDate { font-size: 12px; color: #ddd; }
-  #riskBox { margin-top: 12px; padding: 10px; border-radius: 6px; background: rgba(255,255,255,0.06); }
-  #riskScore { font-size: 28px; font-weight: 700; }
-  #riskLevel { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
-  #riskConfidence { font-size: 11px; color: #aaa; margin-top: 2px; }
-  .level-low { color: #6ee06e; }
-  .level-moderate { color: #e0d76e; }
-  .level-elevated { color: #e0a86e; }
-  .level-high { color: #e06e6e; }
-  .level-critical { color: #ff3b3b; }
-  #status { font-size: 11px; color: #888; margin-top: 10px; }
-  #lakeInfo { font-size: 12px; color: #ccc; margin-top: 6px; }
-  #layerBox { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
-  #layerBox .row { display: flex; gap: 6px; margin-bottom: 6px; }
-  #layerBox button.baseLayerBtn {
-    flex: 1; font-size: 11px; padding: 5px 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(255,255,255,0.06); color: #ddd; cursor: pointer;
+
+  *{ box-sizing:border-box; }
+  html,body{ width:100%; height:100%; margin:0; padding:0; overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--txt); }
+  #cesiumContainer{ position:absolute; inset:0; }
+
+  /* Hide default Cesium chrome we don't want */
+  .cesium-viewer-bottom{ display:none !important; }
+  .cesium-widget-credits{ display:none !important; }
+
+  /* ---------- Panel toggle (floating rail button) ---------- */
+  .panel-toggle{
+    position:absolute; top:18px; left:18px; z-index:30;
+    width:44px; height:44px; border-radius:12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--glass); border:1px solid var(--stroke-strong);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:var(--shadow); color:var(--txt);
+    transition:transform .4s var(--ease), opacity .3s, left .45s var(--ease);
   }
-  #layerBox button.baseLayerBtn.active { background: #2f6fed; border-color: #2f6fed; color: #fff; }
-  #layerBox label.check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ddd; margin-top: 4px; }
-  #layerBox label.check input { margin: 0; }
-  #layerBox label.check.disabled { color: #777; }
+  .panel-toggle:hover{ background:rgba(30,36,48,0.85); }
+  .panel-toggle svg{ width:22px; height:22px; }
+  body.panel-open .panel-toggle{ opacity:0; pointer-events:none; }
+
+  /* ---------- Sliding panel ---------- */
+  #panel{
+    position:absolute; top:0; left:0; z-index:25;
+    width:376px; max-width:92vw; height:100%;
+    background:var(--glass);
+    backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border-right:1px solid var(--stroke);
+    box-shadow:var(--shadow);
+    display:flex; flex-direction:column;
+    transform:translateX(-104%);
+    transition:transform .5s var(--ease);
+  }
+  body.panel-open #panel{ transform:translateX(0); }
+
+  .panel-head{
+    display:flex; align-items:center; gap:12px;
+    padding:18px 18px 14px; border-bottom:1px solid var(--stroke);
+    flex:0 0 auto;
+  }
+  .brand-mark{
+    width:40px; height:40px; border-radius:11px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(150deg,#1b2436,#0c1018);
+    border:1px solid var(--stroke-strong); font-size:20px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .brand-title{ font-size:15px; font-weight:700; letter-spacing:.2px; }
+  .brand-sub{ font-size:11px; color:var(--txt-dim); margin-top:1px; letter-spacing:.4px; text-transform:uppercase; }
+  .head-spacer{ flex:1; }
+  .icon-btn{
+    width:34px; height:34px; border-radius:9px; cursor:pointer;
+    background:transparent; border:1px solid var(--stroke); color:var(--txt-dim);
+    display:flex; align-items:center; justify-content:center; transition:.2s;
+  }
+  .icon-btn:hover{ color:var(--txt); border-color:var(--stroke-strong); background:rgba(255,255,255,.05); }
+
+  .panel-body{ flex:1; overflow-y:auto; overflow-x:hidden; padding:16px 18px 24px; }
+  .panel-body::-webkit-scrollbar{ width:8px; }
+  .panel-body::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.12); border-radius:8px; }
+
+  section{ margin-bottom:18px; }
+  .section-title{
+    font-size:11px; text-transform:uppercase; letter-spacing:.09em;
+    color:var(--txt-faint); font-weight:700; margin:0 0 10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .section-title .hint{ margin-left:auto; font-weight:500; text-transform:none; letter-spacing:0; color:var(--txt-faint); font-size:10px; }
+
+  /* ---------- Risk hero ---------- */
+  .risk-hero{
+    position:relative; display:flex; align-items:center; gap:16px;
+    padding:16px; border-radius:var(--radius);
+    background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+    border:1px solid var(--stroke); overflow:hidden;
+  }
+  .risk-hero::before{
+    content:""; position:absolute; inset:0; opacity:.5; pointer-events:none;
+    background:radial-gradient(120px 90px at 22% 30%, var(--risk-glow,transparent), transparent 70%);
+    transition:background .6s ease;
+  }
+  .gauge{ position:relative; width:104px; height:104px; flex:0 0 auto; }
+  .gauge svg{ transform:rotate(-90deg); }
+  .gauge .track{ stroke:rgba(255,255,255,.08); }
+  .gauge .val{ stroke:var(--risk-color,var(--accent)); transition:stroke-dashoffset .7s var(--ease), stroke .5s ease; stroke-linecap:round; }
+  .gauge-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .gauge-score{ font-size:30px; font-weight:800; line-height:1; letter-spacing:-1px; }
+  .gauge-of{ font-size:10px; color:var(--txt-faint); margin-top:2px; }
+  .risk-meta{ flex:1; min-width:0; }
+  .risk-level-pill{
+    display:inline-flex; align-items:center; gap:7px; padding:5px 11px; border-radius:999px;
+    font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+    color:#0a0d12; background:var(--risk-color,#555);
+    box-shadow:0 0 0 0 var(--risk-color); transition:background .4s ease;
+  }
+  .risk-level-pill .dot{ width:7px; height:7px; border-radius:50%; background:rgba(0,0,0,.45); }
+  .risk-level-pill.pulse{ animation:pill-pulse 1.6s var(--ease) infinite; }
+  @keyframes pill-pulse{
+    0%{ box-shadow:0 0 0 0 var(--risk-color); }
+    70%{ box-shadow:0 0 0 12px transparent; }
+    100%{ box-shadow:0 0 0 0 transparent; }
+  }
+  .risk-conf{ font-size:11px; color:var(--txt-dim); margin-top:9px; line-height:1.5; }
+  .risk-conf b{ color:var(--txt); font-weight:600; }
+  .risk-delta{ font-size:11px; margin-top:6px; font-weight:600; height:14px; }
+  .risk-delta.up{ color:var(--c-high); }
+  .risk-delta.down{ color:var(--c-low); }
+  .risk-delta.flat{ color:var(--txt-faint); }
+  .shadow-note{ font-size:10px; color:var(--txt-faint); margin-top:6px; }
+
+  /* ---------- Mode segmented control ---------- */
+  .mode-bar{ display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+  .seg{ display:flex; background:rgba(255,255,255,.05); border:1px solid var(--stroke); border-radius:11px; padding:3px; flex:1; }
+  .seg button{
+    flex:1; border:0; background:transparent; color:var(--txt-dim); cursor:pointer;
+    font-size:12px; font-weight:600; padding:7px 6px; border-radius:8px; transition:.25s;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .seg button.active{ background:var(--accent); color:#fff; box-shadow:0 4px 14px rgba(91,140,255,.4); }
+  .seg button[data-mode="live"] .live-dot{ width:7px; height:7px; border-radius:50%; background:var(--c-low); box-shadow:0 0 8px var(--c-low); }
+  .seg button.active[data-mode="live"] .live-dot{ background:#fff; box-shadow:0 0 8px #fff; animation:blink 1.4s infinite; }
+  @keyframes blink{ 50%{ opacity:.35; } }
+  .ghost-btn{
+    border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--txt-dim);
+    font-size:11px; font-weight:600; padding:8px 12px; border-radius:10px; cursor:pointer; transition:.2s;
+    white-space:nowrap;
+  }
+  .ghost-btn:hover:not(:disabled){ color:var(--txt); border-color:var(--stroke-strong); }
+  .ghost-btn:disabled{ opacity:.4; cursor:default; }
+
+  .cascade{
+    display:flex; align-items:center; gap:9px; font-size:12px; color:var(--txt-dim);
+    padding:10px 12px; border-radius:11px; border:1px solid var(--stroke);
+    background:rgba(255,255,255,.03); cursor:pointer; transition:.2s; user-select:none;
+  }
+  .cascade:hover{ border-color:var(--stroke-strong); }
+  .cascade input{ display:none; }
+  .cascade .sw{ width:34px; height:19px; border-radius:999px; background:rgba(255,255,255,.14); position:relative; flex:0 0 auto; transition:.25s; }
+  .cascade .sw::after{ content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#fff; transition:.25s var(--ease); }
+  .cascade input:checked + .sw{ background:var(--accent); }
+  .cascade input:checked + .sw::after{ transform:translateX(15px); }
+  .cascade .txt{ flex:1; }
+  .cascade .txt b{ color:var(--txt); font-weight:600; }
+  .cascade .txt small{ display:block; color:var(--txt-faint); font-size:10px; margin-top:1px; }
+
+  /* ---------- Parameter rows ---------- */
+  .params.locked .factor{ opacity:.72; }
+  .factor{ margin-bottom:16px; transition:opacity .3s; }
+  .factor-head{ display:flex; align-items:baseline; gap:8px; margin-bottom:7px; }
+  .factor-ico{ font-size:14px; line-height:1; transform:translateY(1px); }
+  .factor-name{ font-size:12.5px; font-weight:600; color:var(--txt); }
+  .factor-badge{
+    font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+    padding:2px 6px; border-radius:5px; color:var(--txt-dim);
+    background:rgba(255,255,255,.06); border:1px solid var(--stroke);
+  }
+  .factor-badge.live{ color:var(--c-low); border-color:rgba(52,211,153,.35); background:rgba(52,211,153,.08); }
+  .factor-badge.sim{ color:var(--accent); border-color:rgba(91,140,255,.35); background:rgba(91,140,255,.08); }
+  .factor-badge.na{ color:var(--txt-faint); }
+  .factor-val{ margin-left:auto; font-size:12px; font-weight:700; color:var(--txt); font-variant-numeric:tabular-nums; }
+  .factor-val .unit{ font-size:10px; color:var(--txt-faint); font-weight:500; margin-left:2px; }
+  .factor-val .coupled{ color:var(--accent); }
+
+  .slider{ position:relative; height:22px; display:flex; align-items:center; }
+  .slider .rail{ position:absolute; left:0; right:0; height:6px; border-radius:6px; background:rgba(255,255,255,.09); overflow:hidden; }
+  .slider .fill{ position:absolute; top:0; bottom:0; left:0; border-radius:6px 0 0 6px;
+    background:linear-gradient(90deg,var(--c-low),var(--fill-col,var(--accent))); transition:width .18s var(--ease); }
+  .slider .coupled-fill{ position:absolute; top:0; bottom:0;
+    background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 4px,rgba(91,140,255,.5) 4px,rgba(91,140,255,.5) 8px);
+    opacity:.9; transition:left .25s var(--ease), width .25s var(--ease); }
+  .slider input[type=range]{
+    -webkit-appearance:none; appearance:none; position:relative; z-index:2;
+    width:100%; background:transparent; margin:0; height:22px; cursor:pointer;
+  }
+  .slider input[type=range]:disabled{ cursor:default; }
+  .slider input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:#fff; border:3px solid var(--fill-col,var(--accent));
+    box-shadow:0 2px 8px rgba(0,0,0,.5); transition:transform .15s, border-color .3s; margin-top:0;
+  }
+  .slider input[type=range]:active::-webkit-slider-thumb{ transform:scale(1.2); }
+  .slider input[type=range]:disabled::-webkit-slider-thumb{ background:#b8c2d0; border-color:rgba(255,255,255,.25); }
+  .slider input[type=range]::-webkit-slider-runnable-track{ height:22px; background:transparent; }
+  .slider input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--fill-col,var(--accent)); }
+  .slider input[type=range]::-moz-range-track{ height:6px; background:transparent; }
+
+  .factor-contrib{ display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .factor-contrib .bar{ flex:1; height:3px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden; }
+  .factor-contrib .bar > i{ display:block; height:100%; background:var(--fill-col,var(--accent)); border-radius:3px; transition:width .3s var(--ease); }
+  .factor-contrib .lbl{ font-size:9.5px; color:var(--txt-faint); white-space:nowrap; }
+  .factor-note{ font-size:10px; color:var(--txt-faint); margin-top:5px; line-height:1.4; }
+  .factor-coupled-note{ color:var(--accent); }
+
+  /* stub include toggle */
+  .stub-include{ display:flex; align-items:center; gap:6px; font-size:10px; color:var(--txt-faint); cursor:pointer; }
+  .stub-include input{ accent-color:var(--accent); }
+
+  /* ---------- Timeline ---------- */
+  .tl-wrap input[type=range]{ width:100%; accent-color:var(--accent); }
+  .tl-date{ font-size:12px; color:var(--txt); margin-top:6px; font-weight:600; }
+  .tl-info{ font-size:11px; color:var(--txt-dim); margin-top:3px; }
+
+  /* ---------- Layers ---------- */
+  .layer-row{ display:flex; gap:7px; margin-bottom:10px; }
+  .baseLayerBtn{
+    flex:1; font-size:11px; font-weight:600; padding:8px 4px; border-radius:9px; cursor:pointer;
+    border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--txt-dim); transition:.2s;
+  }
+  .baseLayerBtn:hover{ color:var(--txt); border-color:var(--stroke-strong); }
+  .baseLayerBtn.active{ background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 4px 14px rgba(91,140,255,.35); }
+  .chk{ display:flex; align-items:center; gap:9px; font-size:12px; color:var(--txt); padding:7px 0; cursor:pointer; }
+  .chk input{ accent-color:var(--accent); width:15px; height:15px; }
+  .chk.disabled{ color:var(--txt-faint); cursor:default; }
+
+  .status{ font-size:10.5px; color:var(--txt-faint); margin-top:6px; display:flex; align-items:center; gap:7px; }
+  .status .sdot{ width:7px; height:7px; border-radius:50%; background:var(--txt-faint); }
+  .status.ok .sdot{ background:var(--c-low); box-shadow:0 0 7px var(--c-low); }
+  .status.err .sdot{ background:var(--c-high); box-shadow:0 0 7px var(--c-high); }
+  .sim-link{ display:inline-flex; align-items:center; gap:6px; color:var(--accent); font-size:12px; text-decoration:none; margin-top:14px; font-weight:600; }
+  .sim-link:hover{ text-decoration:underline; }
+
+  /* ---------- Bottom legend ---------- */
+  #legend{
+    position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:20;
+    display:flex; align-items:stretch; gap:0; max-width:min(94vw,880px);
+    background:var(--glass); border:1px solid var(--stroke); border-radius:14px;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:var(--shadow);
+    overflow:hidden; transition:opacity .4s, transform .4s var(--ease);
+  }
+  .legend-block{ padding:11px 16px; display:flex; flex-direction:column; gap:8px; }
+  .legend-block + .legend-block{ border-left:1px solid var(--stroke); }
+  .legend-cap{ font-size:9.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--txt-faint); font-weight:700; }
+  .risk-scale{ position:relative; width:min(60vw,420px); }
+  .risk-scale .bar{ height:9px; border-radius:6px;
+    background:linear-gradient(90deg,var(--c-low) 0%,var(--c-low) 25%,var(--c-moderate) 25%,var(--c-moderate) 50%,var(--c-elevated) 50%,var(--c-elevated) 75%,var(--c-high) 75%,var(--c-high) 90%,var(--c-critical) 90%); }
+  .risk-scale .ticks{ display:flex; justify-content:space-between; margin-top:5px; }
+  .risk-scale .ticks span{ font-size:9px; color:var(--txt-dim); }
+  .risk-scale .marker{ position:absolute; top:-4px; width:3px; height:17px; border-radius:3px; background:#fff;
+    box-shadow:0 0 0 2px rgba(0,0,0,.5), 0 0 10px rgba(255,255,255,.8); left:0%; transition:left .7s var(--ease); }
+  .risk-scale .marker::after{ content:attr(data-score); position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    font-size:9px; font-weight:800; color:#fff; text-shadow:0 1px 3px #000; }
+  .map-key{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+  .map-key .k{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--txt-dim); }
+  .map-key .k.off{ opacity:.35; }
+  .map-key .sw{ width:14px; height:14px; border-radius:4px; border:1px solid rgba(255,255,255,.25); }
+  .map-key .sw.line{ height:3px; border-radius:3px; }
+
+  @media (max-width:720px){
+    #legend{ flex-direction:column; left:12px; right:12px; transform:none; bottom:12px; max-width:none; }
+    .legend-block + .legend-block{ border-left:0; border-top:1px solid var(--stroke); }
+    .risk-scale{ width:auto; }
+  }
 </style>
 </head>
-<body>
+<body class="panel-open">
 <div id="cesiumContainer"></div>
 
-<div id="panel">
-  <h1>Shisper Lake — Digital Twin (debug viewer)</h1>
+<button id="panelToggle" class="panel-toggle" aria-label="Open panel" title="Open controls">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+  </svg>
+</button>
 
-  <label for="timeline">Timeline — lake extent observation date</label>
-  <input type="range" id="timeline" min="0" max="0" value="0" disabled>
-  <div id="timelineDate">No observations loaded yet</div>
-  <div id="lakeInfo"></div>
-
-  <div id="riskBox">
-    <div id="riskScore">—</div>
-    <div id="riskLevel">no data</div>
-    <div id="riskConfidence"></div>
-  </div>
-
-  <div id="layerBox">
-    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">Base layer</label>
-    <div class="row">
-      <button class="baseLayerBtn" data-layer="satellite">Satellite</button>
-      <button class="baseLayerBtn" data-layer="topo">Topographic</button>
-      <button class="baseLayerBtn" data-layer="streets">Streets</button>
+<aside id="panel">
+  <div class="panel-head">
+    <div class="brand-mark">▲</div>
+    <div>
+      <div class="brand-title">Badsawat Lake</div>
+      <div class="brand-sub">GLOF Digital Twin</div>
     </div>
-    <label class="check"><input type="checkbox" id="terrainToggle" checked> 3D terrain elevation</label>
-    <label class="check" id="hillshadeRow"><input type="checkbox" id="hillshadeToggle"> DEM hillshade overlay</label>
-    <label class="check" id="hydroRow"><input type="checkbox" id="hydroToggle"> Watershed &amp; stream network</label>
+    <div class="head-spacer"></div>
+    <button id="panelClose" class="icon-btn" aria-label="Collapse panel" title="Collapse">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
   </div>
 
-  <div id="status">connecting…</div>
-</div>
+  <div class="panel-body">
+    <!-- Risk hero -->
+    <section class="risk-hero" id="riskHero">
+      <div class="gauge">
+        <svg width="104" height="104" viewBox="0 0 104 104">
+          <circle class="track" cx="52" cy="52" r="44" fill="none" stroke-width="9"/>
+          <circle class="val" id="gaugeVal" cx="52" cy="52" r="44" fill="none" stroke-width="9"
+                  stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-score" id="riskScore">—</div>
+          <div class="gauge-of">/ 100</div>
+        </div>
+      </div>
+      <div class="risk-meta">
+        <span class="risk-level-pill" id="riskLevel"><span class="dot"></span><span id="riskLevelText">no data</span></span>
+        <div class="risk-delta flat" id="riskDelta"></div>
+        <div class="risk-conf" id="riskConfidence"></div>
+        <div class="shadow-note" id="shadowScore"></div>
+      </div>
+    </section>
+
+    <!-- Mode -->
+    <section>
+      <div class="section-title">Scenario<span class="hint" id="modeHint">showing live sensor data</span></div>
+      <div class="mode-bar">
+        <div class="seg" id="modeSeg">
+          <button data-mode="live" class="active"><span class="live-dot"></span>Live</button>
+          <button data-mode="sim">Simulate</button>
+        </div>
+        <button id="resetSim" class="ghost-btn" disabled>Reset</button>
+      </div>
+      <label class="cascade">
+        <input type="checkbox" id="cascadeToggle"><span class="sw"></span>
+        <span class="txt"><b>Physical cascade</b><small>rain / seismic / melt drive coupled factors (InSAR deformation, slope, inflow)</small></span>
+      </label>
+    </section>
+
+    <!-- Parameters -->
+    <section>
+      <div class="section-title">Hazard parameters<span class="hint" id="paramHint">read-only</span></div>
+      <div class="params locked" id="params"></div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="tl-wrap">
+      <div class="section-title">Lake extent timeline</div>
+      <input type="range" id="timeline" min="0" max="0" value="0" disabled>
+      <div class="tl-date" id="timelineDate">No observations loaded yet</div>
+      <div class="tl-info" id="lakeInfo"></div>
+    </section>
+
+    <!-- Layers -->
+    <section>
+      <div class="section-title">Map layers</div>
+      <div class="layer-row">
+        <button class="baseLayerBtn" data-layer="satellite">Satellite</button>
+        <button class="baseLayerBtn" data-layer="topo">Topographic</button>
+        <button class="baseLayerBtn" data-layer="streets">Streets</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="terrainToggle" checked> 3D terrain elevation</label>
+      <label class="chk" id="hillshadeRow"><input type="checkbox" id="hillshadeToggle"> DEM hillshade overlay</label>
+      <label class="chk" id="hydroRow"><input type="checkbox" id="hydroToggle"> Watershed &amp; stream network</label>
+      <label class="chk"><input type="checkbox" id="haloToggle" checked> Risk halo on lake</label>
+    </section>
+
+    <div class="status" id="status"><span class="sdot"></span><span id="statusText">connecting…</span></div>
+    <a class="sim-link" href="terrain3d.html">⛰ Open 3D landslide / GLOF simulator →</a>
+  </div>
+</aside>
+
+<!-- Bottom legend -->
+<footer id="legend">
+  <div class="legend-block">
+    <div class="legend-cap">GLOF risk level</div>
+    <div class="risk-scale">
+      <div class="bar"></div>
+      <div class="marker" id="legendMarker" data-score="0"></div>
+      <div class="ticks">
+        <span>Low</span><span>Moderate</span><span>Elevated</span><span>High</span><span>Critical</span>
+      </div>
+    </div>
+  </div>
+  <div class="legend-block">
+    <div class="legend-cap">Map key</div>
+    <div class="map-key" id="mapKey">
+      <div class="k" data-key="lake"><span class="sw" style="background:rgba(56,189,248,.5);border-color:var(--lake)"></span>Lake extent</div>
+      <div class="k off" data-key="shed"><span class="sw" style="background:transparent;border-color:var(--shed)"></span>Watershed</div>
+      <div class="k off" data-key="stream"><span class="sw line" style="background:var(--water);border:0"></span>Streams</div>
+      <div class="k" data-key="halo"><span class="sw" id="haloKeySw" style="background:var(--c-moderate)"></span>Risk zone</div>
+    </div>
+  </div>
+</footer>
 
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Cesium.js"></script>
 <script src="config.js"></script>
+<script src="config.local.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

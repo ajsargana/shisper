@@ -1,7 +1,7 @@
 """Stub: landslide detection/susceptibility mapping from a trained classifier
 over optical + DEM-derived features (slope, curvature, land cover change),
 typically trained on a labeled landslide inventory. No labeled inventory for
-the Hunza Valley is available in v1 — dem_hydrology's slope layer is a real
+the Immit Valley / Ghizer District is available in v1 — dem_hydrology's slope layer is a real
 building block for this later, but classification itself isn't implemented."""
 
 from app.plugins.base import AnalysisPlugin, PluginContext, PluginResult, PluginStatus

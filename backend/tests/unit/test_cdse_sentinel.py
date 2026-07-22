@@ -40,9 +40,9 @@ def _fake_aoi() -> AOI:
 
     return AOI(
         id=uuid.uuid4(),
-        code="shisper_lake",
-        name="Shisper Lake",
-        boundary=from_shape(box(74.58, 36.32, 74.68, 36.39), srid=4326),
+        code="badsawat_lake",
+        name="Badsawat Lake",
+        boundary=from_shape(box(73.98, 36.51, 74.08, 36.58), srid=4326),
         config_snapshot={"data_sources": {"cdse_sentinel": {"collections": ["SENTINEL-2"]}}},
     )
 
