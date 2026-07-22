@@ -1,17 +1,21 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, CreatedAtMixin, UUIDPKMixin
 
 RISK_LEVELS = ("low", "moderate", "elevated", "high", "critical")
+ASSESSMENT_KINDS = ("nowcast", "forecast")
 
 
 class RiskAssessment(Base, UUIDPKMixin):
     __tablename__ = "risk_assessments"
-    __table_args__ = (CheckConstraint(f"risk_level IN {RISK_LEVELS}", name="ck_risk_assessments_level"),)
+    __table_args__ = (
+        CheckConstraint(f"risk_level IN {RISK_LEVELS}", name="ck_risk_assessments_level"),
+        CheckConstraint(f"kind IN {ASSESSMENT_KINDS}", name="ck_risk_assessments_kind"),
+    )
 
     aoi_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("aois.id"), nullable=False, index=True)
     assessed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
@@ -20,6 +24,26 @@ class RiskAssessment(Base, UUIDPKMixin):
     confidence_pct: Mapped[float] = mapped_column(Float, nullable=False)
     method_version: Mapped[str] = mapped_column(String, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # Experimental Gradient Boosting "shadow" score (0-100), a real second
+    # opinion alongside `overall_score` -- see landslide_hazard_engine/
+    # shadow_model.py. Nullable: None whenever the shadow model artifact
+    # isn't built yet or the segment lacks enough real factor coverage for
+    # a trustworthy call, same "unavailable != a silent default" posture as
+    # the primary score's `confidence_pct`. Never used for `risk_level`
+    # bucketing or alerting -- display/comparison only.
+    shadow_gb_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # "nowcast" (default, current live conditions) or "forecast" (projected
+    # from Open-Meteo forecast rainfall -- see landslide_hazard_engine's
+    # gather_factors_forecast). Existing GLOF/landslide nowcast call sites
+    # never set this explicitly and get "nowcast" via the column default, so
+    # no prior call site needed updating. Kept on the same table rather than
+    # a sibling table since every other column (risk_level, contributions,
+    # alerts) applies identically to both kinds -- only this tag and
+    # `horizon_hours` differ.
+    kind: Mapped[str] = mapped_column(String, nullable=False, default="nowcast", server_default="nowcast")
+    # Forecast lead time in hours (e.g. 168 for a 7-day-ahead projection).
+    # NULL for kind="nowcast" -- a nowcast has no lead time.
+    horizon_hours: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class RiskFactorContribution(Base, UUIDPKMixin):
@@ -39,6 +63,11 @@ class RiskFactorContribution(Base, UUIDPKMixin):
     weighted_contribution: Mapped[float | None] = mapped_column(Float, nullable=True)
     data_source: Mapped[str] = mapped_column(String, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Timestamp of the underlying observation this factor's raw_value came
+    # from (e.g. the SMAP granule's day, the terrain raster's compute time) --
+    # NULL for live rolling-window aggregates/static reference layers where a
+    # single instant isn't meaningful, not for missing data (see `available`).
+    as_of: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Alert(Base, UUIDPKMixin, CreatedAtMixin):
