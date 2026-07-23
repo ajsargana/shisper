@@ -33,6 +33,15 @@ FACTOR_NAMES = (
     # `_historical_slope_stability_factor`. Not yet wired into the live
     # scoring engine (glof_risk_engine/service.py), calibration-only for now.
     "slope_stability_factor",
+    # 22nd factor: real snowmelt / rain-on-snow forcing at the true segment
+    # elevation -- see landslide_hazard_engine/snowmelt.py and the historical
+    # reconstruction in add_rain_on_snow_feature.py. Promoted into the fit
+    # after feature_combination_search_v4 showed it sweeps the L2 leaderboard
+    # (the main model is L2 -- every L2 top-10 combo includes it) and lands in
+    # 39/40 of the top-20-by-AUC and top-20-by-ambiguity rows. Live signal is
+    # the non-authoritative `rain_on_snow_score` column; this fit produces the
+    # weight to promote it to a real weighted factor.
+    "rain_on_snow_score",
 )
 
 

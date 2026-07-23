@@ -44,6 +44,14 @@ class RiskAssessment(Base, UUIDPKMixin):
     # Forecast lead time in hours (e.g. 168 for a 7-day-ahead projection).
     # NULL for kind="nowcast" -- a nowcast has no lead time.
     horizon_hours: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Snowmelt / rain-on-snow early-warning score (0-100), a real physical
+    # signal alongside `overall_score` -- see landslide_hazard_engine/
+    # snowmelt.py. Same non-authoritative posture as `shadow_gb_score`:
+    # display/comparison only, never used for `risk_level` bucketing. Nullable
+    # and populated on forecast assessments only (it needs the forecast
+    # freezing-level trajectory). Calibration-pending: promote to a weighted
+    # factor once scripts/landslide_training fits a real weight for it.
+    rain_on_snow_score: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class RiskFactorContribution(Base, UUIDPKMixin):

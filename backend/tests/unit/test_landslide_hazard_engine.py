@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import pytest
+
 from app.plugins.glof_risk_engine.core import FactorContribution, RiskResult
 from app.plugins.landslide_hazard_engine import service as landslide_service
 from app.plugins.landslide_hazard_engine.service import _is_corridor_segment
@@ -61,6 +63,41 @@ async def test_rainfall_factors_forecast_maps_projection_onto_rainfall_7d_slot(m
     }
 
 
+# ---- forecast soil moisture: peak, not mean ---------------------------------
+# The forecast soil_moisture factor must carry the horizon PEAK saturation
+# (the trigger condition), not its mean -- a sharp mid-horizon storm that
+# saturates then drains must not be washed out by averaging.
+
+def test_forecast_soil_moisture_peak_takes_max_of_hourly_blended_means():
+    # Hour 2 is the wet spike; a mean would dilute it, peak must surface it.
+    rows = [
+        {"soil_moisture_0_to_1cm": 0.10, "soil_moisture_1_to_3cm": 0.10, "soil_moisture_3_to_9cm": 0.10},
+        {"soil_moisture_0_to_1cm": 0.12, "soil_moisture_1_to_3cm": 0.10, "soil_moisture_3_to_9cm": 0.11},
+        {"soil_moisture_0_to_1cm": 0.40, "soil_moisture_1_to_3cm": 0.38, "soil_moisture_3_to_9cm": 0.36},  # peak
+        {"soil_moisture_0_to_1cm": 0.20, "soil_moisture_1_to_3cm": 0.18, "soil_moisture_3_to_9cm": 0.19},
+    ]
+    assert landslide_service._forecast_soil_moisture_peak(rows) == pytest.approx(0.38)  # (0.40+0.38+0.36)/3
+
+
+def test_forecast_soil_moisture_peak_ignores_missing_layers_per_hour():
+    # An hour with none of the layers (e.g. row ingested before the layers
+    # were wired in) contributes nothing rather than a fabricated 0.
+    rows = [
+        {"temperature_2m": 5.0},  # no soil-moisture layers at all
+        {"soil_moisture_0_to_1cm": 0.30, "soil_moisture_3_to_9cm": 0.20},  # partial: mean of the two present
+    ]
+    assert landslide_service._forecast_soil_moisture_peak(rows) == 0.25
+
+
+def test_forecast_soil_moisture_peak_returns_none_when_no_layers_present():
+    rows = [{"temperature_2m": 5.0}, {"precipitation": 1.0}]
+    assert landslide_service._forecast_soil_moisture_peak(rows) is None
+
+
+def test_forecast_soil_moisture_peak_returns_none_on_empty():
+    assert landslide_service._forecast_soil_moisture_peak([]) is None
+
+
 # ---- forecast persistence / events ------------------------------------------
 # recalc_landslide_hazard_forecast() must persist its own RiskAssessment row
 # tagged kind="forecast" (never mixed into the nowcast history the nowcast
@@ -88,6 +125,9 @@ async def test_recalc_landslide_hazard_forecast_persists_forecast_kind_and_horiz
         ],
     )
     monkeypatch.setattr(landslide_service, "compute_risk_score", lambda factors, cutoffs: fake_result)
+    # Snowmelt/rain-on-snow is exercised in test_snowmelt.py; skip it here so
+    # the blanket db.execute mock isn't misread as an elevation lookup.
+    monkeypatch.setattr(landslide_service, "_segment_elevation_m", AsyncMock(return_value=None))
 
     published = []
 
@@ -128,6 +168,7 @@ async def test_recalc_landslide_hazard_forecast_no_crossing_when_level_unchanged
     monkeypatch.setattr(landslide_service, "gather_factors_forecast", AsyncMock(return_value=[]))
     fake_result = RiskResult(overall_score=40.0, confidence_pct=90.0, risk_level="moderate", contributions=[])
     monkeypatch.setattr(landslide_service, "compute_risk_score", lambda factors, cutoffs: fake_result)
+    monkeypatch.setattr(landslide_service, "_segment_elevation_m", AsyncMock(return_value=None))
 
     published = []
 

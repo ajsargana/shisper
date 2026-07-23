@@ -99,6 +99,7 @@ async def historical_thaw_depth(
     rainfall: dict,
     real_soil_moisture: float | None,
     proxy_scale: tuple[float, float] | None = None,
+    forecast_daily_mean_c: dict | None = None,
 ) -> tuple[float | None, str, float | None]:
     """Real active-layer thaw depth (simplified Stefan equation) -- replaces
     the old surface freeze-thaw-cycle-count factor with a physically-
@@ -134,7 +135,17 @@ async def historical_thaw_depth(
     ERA5 is fetched in batched monthly requests (`_fetch_era5_month`), not
     one request per day -- CDS's own docs recommend fewer, larger requests
     (queuing is penalized per-request, not per-field), and the 90-day window
-    only ever spans ~3-4 real CDS requests this way instead of 90."""
+    only ever spans ~3-4 real CDS requests this way instead of 90.
+
+    `forecast_daily_mean_c`, when given (the landslide hazard engine's
+    forecast path only -- `service.py`'s `_freeze_thaw_depth_m_forecast`),
+    is a real {date: mean_temperature_c} fallback sourced from Open-Meteo's
+    own forecast temperature, used only for days this window can't find in
+    the ERA5 *reanalysis* cache -- which, when `event_date` is in the future,
+    is every day between now and `event_date` (ERA5 has no future values).
+    Still the nearest real number available for that day, not a fabricated
+    one; days ERA5 genuinely has (the past portion of the window) are
+    unaffected."""
     settings = get_settings()
     grid_lat, grid_lon = _grid_cell(lat, lon)
     window_start = (event_date - timedelta(days=THAWING_INDEX_LOOKBACK_DAYS)).date()
@@ -156,12 +167,15 @@ async def historical_thaw_depth(
     for offset in range(1, THAWING_INDEX_LOOKBACK_DAYS + 1):
         day = (event_date - timedelta(days=offset)).date()
         stats = daily_stats.get(day)
-        if stats is None or stats["mean_c"] is None:
+        mean_c = stats["mean_c"] if stats is not None else None
+        if mean_c is None and forecast_daily_mean_c:
+            mean_c = forecast_daily_mean_c.get(day)
+        if mean_c is None:
             continue
         any_real_day = True
-        thawing_index_degree_days += max(stats["mean_c"], 0.0)
+        thawing_index_degree_days += max(mean_c, 0.0)
         if offset == 1:
-            most_recent_mean_c = stats["mean_c"]
+            most_recent_mean_c = mean_c
 
     proxy_index = soil_moisture_proxy_index(
         rainfall.get("rainfall_7d"), rainfall.get("monthly_rainfall_anomaly"), None, most_recent_mean_c,

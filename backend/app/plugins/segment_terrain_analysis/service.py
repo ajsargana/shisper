@@ -82,6 +82,7 @@ async def run_segment_terrain_analysis(db: AsyncSession, aoi: AOI, dem_tile: DEM
     twi = topographic_wetness_index(accum, slope_deg, cell_size_m)
 
     valid = np.isfinite(dem)
+    mean_elevation = float(np.mean(dem[valid])) if valid.any() else None
     mean_slope = float(np.mean(slope_deg[valid])) if valid.any() else 0.0
     max_slope = float(np.max(slope_deg[valid])) if valid.any() else 0.0
     finite_aspect = aspect_deg[valid & np.isfinite(aspect_deg)]
@@ -141,6 +142,7 @@ async def run_segment_terrain_analysis(db: AsyncSession, aoi: AOI, dem_tile: DEM
         flow_accumulation_max=flow_accum_max,
         stream_network_present=stream_present,
         mean_twi=mean_twi,
+        mean_elevation_m=mean_elevation,
         computed_at=now,
     )
     db.add(terrain_metric)
@@ -170,6 +172,7 @@ async def run_segment_terrain_analysis(db: AsyncSession, aoi: AOI, dem_tile: DEM
         "flow_accumulation_max": flow_accum_max,
         "stream_network_present": stream_present,
         "mean_twi": mean_twi,
+        "mean_elevation_m": mean_elevation,
     }
 
 

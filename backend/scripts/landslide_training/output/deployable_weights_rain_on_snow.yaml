@@ -1,0 +1,34 @@
+# Deployable landslide_hazard_weights + threshold for thakot_dasu_kkh.yaml
+# Source: run_fit_with_rain_on_snow.py (L2 main-model fit, kkh172patch2 rows + rain_on_snow_score)
+# CV: mean AUC 0.9170 (std 0.0677), recall 0.7658; n=157; road_proximity_km excluded from fit
+# Sum of weights = 1.2000 (budget preserved from patch4)
+
+landslide_hazard_weights:
+  rainfall_7d: 0.187
+  toe_erosion_proxy: 0.1815
+  historical_landslide_density: 0.1621
+  distance_to_fault_km: 0.1497
+  rain_on_snow_score: 0.1377
+  monthly_rainfall_anomaly: 0.1027
+  drainage_density: 0.0606
+  slope_stability_factor: 0.0425
+  soil_moisture: 0.0314
+  seismic_activity: 0.0292
+  vegetation_loss: 0.027
+  twi: 0.0179
+  freeze_thaw_frequency: 0.0178
+  lithology_susceptibility: 0.0154
+  bare_soil_index: 0.0125
+  slope: 0.0109
+  curvature: 0.0083
+  deforestation_history: 0.0054
+  terrain_roughness: 0.0001
+  relative_relief: 0.0001
+  insar_deformation: 0.0001
+  road_proximity_km: 0.0
+
+# Append to landslide_hazard_thresholds:
+landslide_hazard_thresholds:
+  rain_on_snow_score:
+    low: 0
+    high: 100

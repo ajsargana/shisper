@@ -13,11 +13,26 @@ from app.ingestion import open_meteo
 
 
 class FakeResult:
-    def __init__(self, value=None):
+    def __init__(self, value=None, rows=None):
         self._value = value
+        self._rows = rows or []
 
     def scalar_one_or_none(self):
         return self._value
+
+    def fetchall(self):
+        return self._rows
+
+
+# Maps the target table of a bulk `pg_insert(...)` back to its mapped class so
+# FakeSession can reconstruct the rows the persistence layer upserts. The
+# production code moved from per-row `db.add()` to a single atomic bulk upsert
+# (see _persist_open_meteo's docstring), so the fake session models that path
+# rather than the old add()-per-row one.
+_TABLE_TO_MODEL = {
+    WeatherObservation.__tablename__: WeatherObservation,
+    WeatherForecast.__tablename__: WeatherForecast,
+}
 
 
 class FakeSession:
@@ -38,7 +53,20 @@ class FakeSession:
     async def refresh(self, obj):
         pass
 
-    async def execute(self, _stmt):
+    async def execute(self, stmt):
+        # Bulk upsert path: reconstruct one model instance per values() dict so
+        # the `session.added` assertions still see what was persisted, and
+        # return a FakeResult whose fetchall() has one row per insert (the
+        # RETURNING id count the caller uses for observations/forecasts_added).
+        if getattr(stmt, "is_insert", False):
+            model = _TABLE_TO_MODEL[stmt.table.name]
+            value_dicts = stmt._multi_values[0]
+            rows = []
+            for value_dict in value_dicts:
+                kwargs = {col.name: val for col, val in value_dict.items()}
+                self.add(model(**kwargs))
+                rows.append((uuid.uuid4(),))
+            return FakeResult(rows=rows)
         return FakeResult(None)
 
 

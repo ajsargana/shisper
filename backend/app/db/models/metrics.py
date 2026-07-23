@@ -79,6 +79,12 @@ class TerrainMetric(Base, UUIDPKMixin):
     # because it's genuinely undefined on flat/degenerate terrain (slope ~0),
     # not because the layer failed to compute.
     mean_twi: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Mean elevation over the segment's DEM tile (metres). Nullable only so the
+    # column could be added to pre-existing rows; re-running segment terrain
+    # analysis always populates it. Feeds the snowmelt / rain-on-snow signal,
+    # which needs the true on-ground elevation to split precip phase against
+    # the forecast freezing level (landslide_hazard_engine/snowmelt.py).
+    mean_elevation_m: Mapped[float | None] = mapped_column(Float, nullable=True)
     computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 

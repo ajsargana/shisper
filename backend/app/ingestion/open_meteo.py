@@ -7,7 +7,7 @@ import logging
 from datetime import datetime, timezone
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -29,7 +29,15 @@ _MAX_LOCATIONS_PER_CALL = 100
 
 HOURLY_VARS = (
     "temperature_2m,precipitation,precipitation_probability,rain,snowfall,"
-    "relative_humidity_2m,wind_speed_10m,shortwave_radiation,et0_fao_evapotranspiration"
+    "relative_humidity_2m,wind_speed_10m,shortwave_radiation,et0_fao_evapotranspiration,"
+    # Not yet consumed by any hazard-engine factor (gather_factors_forecast's
+    # docstring still only substitutes rainfall_7d/monthly_rainfall_anomaly),
+    # but real, directly relevant signal for the soil_moisture and
+    # freeze_thaw_frequency factors -- captured into `raw` now so it's on
+    # disk and ready whenever that forecast wiring happens, instead of
+    # needing a second backfill later.
+    "soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,"
+    "soil_moisture_9_to_27cm,freezing_level_height"
 )
 
 # past_days=7 (not 2): each hourly call re-fetches a full week of observations
@@ -76,6 +84,12 @@ async def fetch_forecast_multi(
     return out
 
 
+EXTRA_RAW_VARS = (
+    "soil_moisture_0_to_1cm", "soil_moisture_1_to_3cm",
+    "soil_moisture_3_to_9cm", "soil_moisture_9_to_27cm", "freezing_level_height",
+)
+
+
 def _row_from_hourly(hourly: dict, index: int) -> dict:
     def val(key: str) -> float | None:
         values = hourly.get(key)
@@ -97,6 +111,18 @@ def _row_from_hourly(hourly: dict, index: int) -> dict:
     }
 
 
+def _extra_raw(hourly: dict, index: int) -> dict:
+    """EXTRA_RAW_VARS have no dedicated column yet -- stash them in `raw`
+    rather than dropping them, so they're on disk once the engine is wired
+    to consume them (see HOURLY_VARS)."""
+    out = {}
+    for key in EXTRA_RAW_VARS:
+        values = hourly.get(key)
+        if values is not None:
+            out[key] = values[index]
+    return out
+
+
 async def ingest_open_meteo_for_aoi(db: AsyncSession, aoi: AOI) -> dict:
     """Fetch + persist for a single AOI (used by tests / one-off callers).
     The batch path fetches all distinct grid cells in one call and calls
@@ -107,13 +133,23 @@ async def ingest_open_meteo_for_aoi(db: AsyncSession, aoi: AOI) -> dict:
 
 
 async def _persist_open_meteo(db: AsyncSession, aoi: AOI, raw: dict) -> dict:
+    """Upserts via INSERT ... ON CONFLICT DO NOTHING rather than a
+    select-then-add per hour: the old check-then-insert was racy under two
+    overlapping runs (e.g. a slow upstream response pushing a run past arq's
+    job timeout while its retry starts) -- both would pass the "not present
+    yet" check for the same (aoi, hour) before either committed, and the
+    loser's autoflush blew up with a UniqueViolationError that escaped the
+    per-AOI try/except in the caller and killed the *entire* batch, silently
+    starving every AOI queued after it of a WEATHER_FORECAST_INGESTED event.
+    A single atomic bulk upsert has no such window: concurrent runs racing
+    on the same rows just both succeed, second one a no-op."""
     hourly = raw.get("hourly", {})
     times = hourly.get("time", [])
     now = datetime.now(timezone.utc)
     issued_at = now
 
-    observations_added = 0
-    forecasts_added = 0
+    obs_rows: list[dict] = []
+    fc_rows: list[dict] = []
 
     for i, ts in enumerate(times):
         observed_or_valid_at = datetime.fromisoformat(ts).replace(tzinfo=timezone.utc)
@@ -121,53 +157,44 @@ async def _persist_open_meteo(db: AsyncSession, aoi: AOI, raw: dict) -> dict:
         # precipitation_probability is a forecast-only column (WeatherForecast);
         # WeatherObservation has no such field, so keep it out of the obs kwargs.
         precip_prob = row.pop("precipitation_probability_pct")
+        extra_raw = _extra_raw(hourly, i)
 
         if observed_or_valid_at <= now:
-            existing = await db.execute(
-                select(WeatherObservation).where(
-                    WeatherObservation.aoi_id == aoi.id,
-                    WeatherObservation.source == "open_meteo",
-                    WeatherObservation.observed_at == observed_or_valid_at,
-                )
-            )
-            if existing.scalar_one_or_none() is not None:
-                continue
-            db.add(
-                WeatherObservation(
-                    aoi_id=aoi.id,
-                    source="open_meteo",
-                    observed_at=observed_or_valid_at,
-                    raw={"hourly_index": i, "timestamp": ts},
-                    **row,
-                )
-            )
-            observations_added += 1
+            obs_rows.append({
+                "aoi_id": aoi.id,
+                "source": "open_meteo",
+                "observed_at": observed_or_valid_at,
+                "raw": {"hourly_index": i, "timestamp": ts, **extra_raw},
+                **row,
+            })
         else:
-            existing = await db.execute(
-                select(WeatherForecast).where(
-                    WeatherForecast.aoi_id == aoi.id,
-                    WeatherForecast.source == "open_meteo",
-                    WeatherForecast.forecast_issued_at == issued_at,
-                    WeatherForecast.valid_at == observed_or_valid_at,
-                )
-            )
-            if existing.scalar_one_or_none() is not None:
-                continue
-            db.add(
-                WeatherForecast(
-                    aoi_id=aoi.id,
-                    source="open_meteo",
-                    forecast_issued_at=issued_at,
-                    valid_at=observed_or_valid_at,
-                    temperature_c=row["temperature_c"],
-                    precipitation_mm=row["precipitation_mm"],
-                    precipitation_probability_pct=precip_prob,
-                    snowfall_cm=row["snowfall_cm"],
-                    wind_speed_ms=row["wind_speed_ms"],
-                    raw={"hourly_index": i, "timestamp": ts},
-                )
-            )
-            forecasts_added += 1
+            fc_rows.append({
+                "aoi_id": aoi.id,
+                "source": "open_meteo",
+                "forecast_issued_at": issued_at,
+                "valid_at": observed_or_valid_at,
+                "temperature_c": row["temperature_c"],
+                "precipitation_mm": row["precipitation_mm"],
+                "precipitation_probability_pct": precip_prob,
+                "snowfall_cm": row["snowfall_cm"],
+                "wind_speed_ms": row["wind_speed_ms"],
+                "raw": {"hourly_index": i, "timestamp": ts, **extra_raw},
+            })
+
+    observations_added = 0
+    forecasts_added = 0
+
+    if obs_rows:
+        stmt = pg_insert(WeatherObservation).values(obs_rows).on_conflict_do_nothing(
+            index_elements=["aoi_id", "source", "observed_at"]
+        ).returning(WeatherObservation.id)
+        observations_added = len((await db.execute(stmt)).fetchall())
+
+    if fc_rows:
+        stmt = pg_insert(WeatherForecast).values(fc_rows).on_conflict_do_nothing(
+            index_elements=["aoi_id", "source", "forecast_issued_at", "valid_at"]
+        ).returning(WeatherForecast.id)
+        forecasts_added = len((await db.execute(stmt)).fetchall())
 
     await db.commit()
 

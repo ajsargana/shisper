@@ -47,7 +47,13 @@ class WorkerSettings:
     ]
     redis_settings = RedisSettings.from_dsn(settings.redis_url)
     cron_jobs = [
-        cron(poll_open_meteo, minute=0, run_at_startup=True),
+        # 600s (arq default is 300s): the multi-location call fetches every
+        # active AOI's grid cell in 1-2 requests, but Open-Meteo occasionally
+        # answers slowly/with a 503; a run that gets killed by too tight a
+        # timeout gets retried while the killed run's connection is still
+        # unwinding, which is what produced two genuinely overlapping runs
+        # racing on the same rows (see _persist_open_meteo's docstring).
+        cron(poll_open_meteo, minute=0, run_at_startup=True, timeout=600),
         cron(poll_usgs_earthquakes, minute={0, 15, 30, 45}, run_at_startup=True),
         cron(poll_sentinel_stac, hour={0, 6, 12, 18}, run_at_startup=True),
         # cdse_sentinel/earthdata are disabled by default (config

@@ -277,6 +277,17 @@ landslide_hazard_thresholds:
     unit: "factor_of_safety_unitless"
     low: 4.0
     high: 1.0  # inverted: FS=1.0 is the classic engineering failure threshold, FS>=~3-4 is a conventional "safe" design margin
+  rain_on_snow_score:
+    # Real snowmelt / rain-on-snow forcing (0-100) at the true segment
+    # elevation -- degree-day melt + rain-on-snow at the freezing level, see
+    # backend/app/plugins/landslide_hazard_engine/snowmelt.py. Live-wired as a
+    # weighted factor 2026-07-23 after the exhaustive combination search
+    # (feature_combination_search_v4) showed it sweeps the L2 leaderboard and
+    # the refit gave it the rank-5 weight below. Score is already
+    # hazard-oriented 0->100, so low/high are the raw score bounds.
+    unit: "rain_on_snow_score_0_100"
+    low: 0
+    high: 100
 
 landslide_hazard_weights:
   # Calibrated from run `kkh172patch4` (2026-07-19), n=157 real COOLR
@@ -299,27 +310,37 @@ landslide_hazard_weights:
   # lack of separation in this specific corridor's sample -- not
   # calibration errors, and reconfirmed by this refit, not just carried
   # over from patch3).
-  slope: 0.017
-  curvature: 0.010
+  #
+  # Refit 2026-07-23 (kkh172patch4 + rain_on_snow_score) -- same 157-point
+  # dataset, L2 spatially-blocked CV: AUC 0.917 (std 0.068), recall 0.766
+  # (recall up from 0.753). rain_on_snow_score enters as the rank-5 factor
+  # (0.138, 100% availability); every other weight shrinks slightly as the
+  # fixed 1.2 budget redistributes. See backend/scripts/landslide_training
+  # /run_fit_with_rain_on_snow.py and feature_combination_search_v4 (ROS
+  # sweeps the L2 leaderboard; 39/40 of the top-20-by-AUC and
+  # top-20-by-ambiguity rows carry it).
+  slope: 0.011
+  curvature: 0.008
   terrain_roughness: 0.0
   relative_relief: 0.0
-  rainfall_7d: 0.212
-  monthly_rainfall_anomaly: 0.116
-  soil_moisture: 0.052
-  vegetation_loss: 0.028
-  bare_soil_index: 0.010
+  rainfall_7d: 0.187
+  monthly_rainfall_anomaly: 0.103
+  soil_moisture: 0.031
+  vegetation_loss: 0.027
+  bare_soil_index: 0.013
   insar_deformation: 0.0
-  drainage_density: 0.088
-  toe_erosion_proxy: 0.201
-  seismic_activity: 0.039
-  distance_to_fault_km: 0.149
-  historical_landslide_density: 0.168
-  freeze_thaw_frequency: 0.023
-  twi: 0.014
+  drainage_density: 0.061
+  toe_erosion_proxy: 0.182
+  seismic_activity: 0.029
+  distance_to_fault_km: 0.150
+  historical_landslide_density: 0.162
+  freeze_thaw_frequency: 0.018
+  twi: 0.018
   deforestation_history: 0.005
   lithology_susceptibility: 0.015
   road_proximity_km: 0.0  # excluded from fitting -- see comment above, not a model-computed near-zero
-  slope_stability_factor: 0.052
+  slope_stability_factor: 0.043
+  rain_on_snow_score: 0.138  # NEW -- real snowmelt/rain-on-snow factor, rank 5; see thresholds block
 
 landslide_hazard_level_cutoffs:
   low: 0

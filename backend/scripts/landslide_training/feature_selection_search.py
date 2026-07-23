@@ -47,7 +47,14 @@ CORRIDOR_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "corrido
 # search is about which *legitimate* factors matter, not re-litigating
 # that decision).
 EXCLUDED = ("road_proximity_km",)
-CANDIDATE_FACTORS = tuple(n for n in FACTOR_NAMES if n not in EXCLUDED) + ("freeze_thaw_cycle_count",)
+# rain_on_snow_score is a not-yet-calibrated candidate (like freeze_thaw_cycle_count):
+# added here so the search can decide whether it earns a weight, but kept OUT of
+# fit_model.FACTOR_NAMES so existing fits against configs that lack its threshold
+# don't KeyError. It graduates into FACTOR_NAMES + the deployed config once
+# calibrated. Produced by add_rain_on_snow_feature.py; 0-100, so low/high 0/100.
+CANDIDATE_FACTORS = tuple(n for n in FACTOR_NAMES if n not in EXCLUDED) + (
+    "freeze_thaw_cycle_count", "rain_on_snow_score",
+)
 
 MODELS = {
     "L2 Logistic": lambda: LogisticRegression(max_iter=2000),
@@ -123,6 +130,7 @@ def main() -> None:
     cfg = yaml.safe_load(CORRIDOR_CONFIG_PATH.read_text(encoding="utf-8"))
     thresholds = dict(cfg["landslide_hazard_thresholds"])
     thresholds["freeze_thaw_cycle_count"] = {"low": 0, "high": 20}
+    thresholds["rain_on_snow_score"] = {"low": 0, "high": 100}
 
     all_histories = {}
     for model_name, make_model in MODELS.items():

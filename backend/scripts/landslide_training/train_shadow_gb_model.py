@@ -62,14 +62,18 @@ from sklearn.ensemble import GradientBoostingClassifier
 
 from scripts.landslide_training.fit_model import build_normalized_matrix, impute_missing
 
-ROWS_PATH = Path(__file__).parent / "output" / "kkh172patch2_rows_slope_stability_toe_erosion_soilmoisture.json"
+ROWS_PATH = Path(__file__).parent / "output" / "kkh172patch2_rows_slope_stability_toe_erosion_soilmoisture_rain_on_snow.json"
 CORRIDOR_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "corridors" / "thakot_dasu_kkh.yaml"
 OUT_DIR = Path(__file__).resolve().parents[2] / "app" / "plugins" / "landslide_hazard_engine" / "shadow_model"
 OUT_PATH = OUT_DIR / "gb_shadow_model.joblib"
 
 DEM_CLUSTER = ("slope", "curvature", "terrain_roughness", "relative_relief", "twi")
 FIXED_FACTORS = ("toe_erosion_proxy", "rainfall_7d", "historical_landslide_density", "seismic_activity", "distance_to_fault_km")
-OPTIONAL_FACTORS = ("drainage_density", "insar_deformation", "monthly_rainfall_anomaly", "slope_stability_factor", "vegetation_loss")
+# rain_on_snow_score added 2026-07-23: the exhaustive combination search
+# (feature_combination_search_v4) showed it sweeps the leaderboard, and it's
+# now a real weighted factor in the main L2 engine -- the shadow GB retrains
+# with it so its second opinion sees the same signal the primary score does.
+OPTIONAL_FACTORS = ("drainage_density", "insar_deformation", "monthly_rainfall_anomaly", "slope_stability_factor", "vegetation_loss", "rain_on_snow_score")
 ALL_FACTORS = FIXED_FACTORS + OPTIONAL_FACTORS
 FEATURE_ORDER = FIXED_FACTORS + ("dem_composite",) + tuple(sorted(OPTIONAL_FACTORS))
 
@@ -82,12 +86,32 @@ FEATURE_ORDER = FIXED_FACTORS + ("dem_composite",) + tuple(sorted(OPTIONAL_FACTO
 # spread the response instead of a few large ones.
 GB_PARAMS = dict(n_estimators=600, max_depth=1, learning_rate=0.02, subsample=0.5, random_state=42)
 
-# Recomputed for the retuned GB_PARAMS above via the same 5-fold spatially-
-# blocked CV the combination search used (StratifiedGroupKFold, 20km blocks,
-# pooled out-of-fold proba) -- NOT copied from feature_combination_search_v3.jsonl,
-# whose numbers were for the old n100/depth-2 hyperparameters. Recorded for the
-# artifact's own self-description/display; measured on 2026-07-19 in-container.
-CV_METRICS = {"auc": 0.944, "recall": 0.856, "ambiguous_pct": 14.0}
+def _cv_metrics(X: np.ndarray, labels: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> dict:
+    """5-fold spatially-blocked CV (StratifiedGroupKFold, 20km blocks, pooled
+    out-of-fold proba), the same protocol the combination search used --
+    measured live for THIS feature set + GB_PARAMS rather than a stale
+    hardcode, so the artifact's self-reported metrics always match the model
+    actually shipped."""
+    from sklearn.metrics import recall_score, roc_auc_score
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    from scripts.landslide_training.fit_model import spatial_block_ids
+
+    groups = spatial_block_ids(lats, lons)
+    sgkf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    all_true, all_proba, recalls = [], [], []
+    for tr, te in sgkf.split(X, labels, groups=groups):
+        m = GradientBoostingClassifier(**GB_PARAMS)
+        m.fit(X[tr], labels[tr])
+        all_true.extend(labels[te])
+        all_proba.extend(m.predict_proba(X[te])[:, 1])
+        recalls.append(recall_score(labels[te], m.predict(X[te]), zero_division=0))
+    at, ap = np.array(all_true), np.array(all_proba) * 100
+    auc = float(roc_auc_score(at, ap)) if len(np.unique(at)) > 1 else None
+    return {
+        "auc": auc, "recall": float(np.mean(recalls)),
+        "ambiguous_pct": float(100.0 * np.sum((ap > 35) & (ap < 65)) / len(ap)),
+    }
 
 
 def main() -> None:
@@ -116,6 +140,11 @@ def main() -> None:
     X = np.column_stack(X_cols)
     assert X.shape[1] == len(FEATURE_ORDER)
 
+    cv_metrics = _cv_metrics(
+        X, labels,
+        np.array([r["lat"] for r in rows]), np.array([r["lon"] for r in rows]),
+    )
+
     model = GradientBoostingClassifier(**GB_PARAMS)
     model.fit(X, labels)
 
@@ -134,10 +163,10 @@ def main() -> None:
         "factor_medians": factor_medians,
         "thresholds": thresholds,
         "availability_pct": availability_pct,
-        "cv_metrics": CV_METRICS,
+        "cv_metrics": cv_metrics,
         "n_training_samples": len(rows),
         "trained_at": datetime.now(timezone.utc).isoformat(),
-        "source": "kkh172patch2 v3 exhaustive combination search, GB balanced-AUC/ambiguous% n=11 set",
+        "source": "kkh172patch2 rows + rain_on_snow_score; v4 combination search set + rain_on_snow_score; GB n600/depth1 smooth",
         "gb_params": GB_PARAMS,
     }
 
@@ -147,7 +176,7 @@ def main() -> None:
     print(f"trained on {len(rows)} points, {int(labels.sum())} positive / {int((1 - labels).sum())} negative")
     print(f"dem_composite PCA explained_variance_ratio={pca.explained_variance_ratio_[0]:.3f}")
     print(f"feature order: {FEATURE_ORDER}")
-    print(f"CV metrics (recomputed for these retuned hyperparameters): {CV_METRICS}")
+    print(f"CV metrics (5-fold spatially-blocked, measured for this feature set + GB_PARAMS): {cv_metrics}")
 
 
 if __name__ == "__main__":

@@ -62,17 +62,29 @@ from app.db.models.rasters import RasterProduct
 from app.db.models.risk import Alert, RiskAssessment, RiskFactorContribution
 from app.db.models.road_features import RoadFeature
 from app.db.models.seismic import SeismicAOIRelevance, SeismicEvent
+from app.db.models.weather import WeatherForecast, WeatherObservation
 from app.db.session import get_sessionmaker
 from app.events.bus import publish_event
 from app.events.registry import on_event
 from app.events.types import EventPayload, EventType
 from app.plugins.glof_risk_engine.core import FactorInput, compute_risk_score
 from app.plugins.landslide_hazard_engine.shadow_model import compute_shadow_score
+from app.plugins.landslide_hazard_engine.snowmelt import SnowSample, SnowmeltResult, compute_snowmelt
 from app.plugins.landslide_hazard_engine.thaw_depth import historical_slope_stability_factor, historical_thaw_depth
 from app.plugins.rainfall_analysis.service import FORECAST_HORIZON_HOURS, compute_rainfall_forecast_metrics
 
 PLUGIN_NAME = "landslide_hazard_engine"
 PLUGIN_VERSION = "0.1.0"
+
+# Multi-horizon forecast fan. A single 168h (7-day) projection resolves no
+# lead time -- a storm arriving in 48h and one arriving in 6 days land in the
+# same number. Each cycle we run the same forecast scoring at each horizon and
+# persist one RiskAssessment per horizon (kind="forecast", horizon_hours set),
+# so an operator sees *when* the projected hazard rises, not just that it does.
+# 168 stays in the set as the long-range anchor (and preserves continuity with
+# the prior single-horizon behaviour, `FORECAST_HORIZON_HOURS`). Ordered
+# shortest-first so the most decision-relevant lead times compute first.
+FORECAST_HORIZONS: tuple[int, ...] = (24, 48, 72, FORECAST_HORIZON_HOURS)
 
 # COOLR interferograms below this coherence are decorrelated (vegetation,
 # snow, or genuinely no return) -- the displacement number is not trustworthy
@@ -147,6 +159,253 @@ async def _rainfall_factors_forecast(
         "rainfall_7d": (forecast["rainfall_forecast_mm"], as_of),
         "monthly_rainfall_anomaly": (forecast["projected_monthly_anomaly_pct"], as_of),
     }
+
+
+_SOIL_MOISTURE_FORECAST_LAYERS = ("soil_moisture_0_to_1cm", "soil_moisture_1_to_3cm", "soil_moisture_3_to_9cm")
+
+
+def _forecast_soil_moisture_peak(raw_rows) -> float | None:
+    """Reduce the per-hour forecast rows to the single saturation value the
+    `soil_moisture` factor should carry -- the horizon *peak*, not the mean.
+
+    Each hour's value is the mean of `_SOIL_MOISTURE_FORECAST_LAYERS` (the
+    three shallowest layers Open-Meteo exposes, 0-1/1-3/3-9cm, blended to
+    approximate SMAP's ~0-5cm sensing depth -- the depth `soil_moisture` is
+    calibrated against). Across the horizon we take the peak of those hourly
+    means because a slide triggers at the *wettest* the ground gets in the
+    window, not its average: a sharp day-3 storm that saturates the soil and
+    then drains would be washed out by a horizon mean, hiding exactly the
+    condition the forecast exists to warn about. Soil moisture is a
+    slow-varying state variable (hourly, drained volumetric water content),
+    so this peak is a sustained saturation level, not an instantaneous
+    precipitation spike -- no percentile smoothing needed.
+
+    Returns None -- not a fabricated fallback -- when no row carries the
+    layers (e.g. rows ingested before these layers were wired into
+    HOURLY_VARS); the caller falls back to the real current reading."""
+    peak = None
+    for raw in raw_rows:
+        layer_values = [raw.get(k) for k in _SOIL_MOISTURE_FORECAST_LAYERS if raw.get(k) is not None]
+        if layer_values:
+            hourly_mean = sum(layer_values) / len(layer_values)
+            if peak is None or hourly_mean > peak:
+                peak = hourly_mean
+    return peak
+
+
+async def _soil_moisture_forecast(db: AsyncSession, aoi: AOI, horizon_hours: int) -> tuple[float | None, datetime | None]:
+    """Real Open-Meteo forecast soil moisture reduced to the horizon *peak*
+    saturation (see `_forecast_soil_moisture_peak` for why peak, not mean,
+    and for the layer blend). These layers ride along in WeatherForecast.raw
+    (open_meteo.py's HOURLY_VARS), not a dedicated column, since nothing
+    consumed them before this.
+
+    Returns (None, None) -- not a fabricated fallback -- when no forecast
+    has been ingested yet, or the ingested rows predate this factor being
+    wired up (raw lacks the keys); the caller falls back to the real current
+    SMAP/ERA5 reading via `_soil_moisture`, the nearest real number
+    available, same posture as every other forecast substitution here."""
+    now = datetime.now(timezone.utc)
+    horizon_end = now + timedelta(hours=horizon_hours)
+    latest_issue = (
+        await db.execute(
+            select(func.max(WeatherForecast.forecast_issued_at)).where(
+                WeatherForecast.aoi_id == aoi.id, WeatherForecast.source == "open_meteo",
+            )
+        )
+    ).scalar_one_or_none()
+    if latest_issue is None:
+        return None, None
+
+    rows = (
+        await db.execute(
+            select(WeatherForecast.raw).where(
+                WeatherForecast.aoi_id == aoi.id, WeatherForecast.source == "open_meteo",
+                WeatherForecast.forecast_issued_at == latest_issue,
+                WeatherForecast.valid_at > now, WeatherForecast.valid_at <= horizon_end,
+            )
+        )
+    ).scalars().all()
+
+    peak = _forecast_soil_moisture_peak(rows)
+    if peak is None:
+        return None, None
+    return peak, latest_issue
+
+
+async def _forecast_daily_mean_temperature_c(
+    db: AsyncSession, aoi: AOI, now: datetime, horizon_end: datetime,
+) -> dict:
+    """Real Open-Meteo forecast temperature (already ingested for the
+    rainfall/soil-moisture forecast paths), reduced to a {date: mean_c} map
+    -- the exact shape `historical_thaw_depth`'s `forecast_daily_mean_c`
+    fallback needs to fill in the future days its ERA5 reanalysis window
+    can't reach."""
+    latest_issue = (
+        await db.execute(
+            select(func.max(WeatherForecast.forecast_issued_at)).where(
+                WeatherForecast.aoi_id == aoi.id, WeatherForecast.source == "open_meteo",
+            )
+        )
+    ).scalar_one_or_none()
+    if latest_issue is None:
+        return {}
+
+    rows = (
+        await db.execute(
+            select(WeatherForecast.valid_at, WeatherForecast.temperature_c).where(
+                WeatherForecast.aoi_id == aoi.id, WeatherForecast.source == "open_meteo",
+                WeatherForecast.forecast_issued_at == latest_issue,
+                WeatherForecast.valid_at > now, WeatherForecast.valid_at <= horizon_end,
+                WeatherForecast.temperature_c.isnot(None),
+            )
+        )
+    ).all()
+
+    by_day: dict = {}
+    for valid_at, temp_c in rows:
+        by_day.setdefault(valid_at.date(), []).append(temp_c)
+    return {day: sum(vals) / len(vals) for day, vals in by_day.items()}
+
+
+async def _freeze_thaw_depth_m_forecast(
+    db: AsyncSession, aoi: AOI, lat: float, lon: float, horizon_hours: int,
+    rainfall: dict[str, float | None], real_soil_moisture: float | None,
+) -> tuple[float | None, datetime | None]:
+    """Forecast counterpart to `_freeze_thaw_depth_m`: same Stefan-equation
+    active-layer thaw-depth model (`historical_thaw_depth`), but the trailing
+    90-day thawing-index window is evaluated as of the forecast horizon
+    instead of "now" -- days between now and the horizon (which ERA5
+    reanalysis has no values for) are filled from Open-Meteo's own forecast
+    temperature instead of being silently dropped, so the returned depth
+    reflects the actual forecast trajectory rather than today's snapshot
+    repeated forward."""
+    now = datetime.now(timezone.utc)
+    horizon_end = now + timedelta(hours=horizon_hours)
+    forecast_daily_mean_c = await _forecast_daily_mean_temperature_c(db, aoi, now, horizon_end)
+    depth_m, _source, _proxy_index = await historical_thaw_depth(
+        db, aoi, lat, lon, horizon_end, rainfall, real_soil_moisture,
+        forecast_daily_mean_c=forecast_daily_mean_c,
+    )
+    return depth_m, None
+
+
+# Observed lead-in pulled before "now" when assembling the snowmelt series:
+# long enough for real antecedent snowfall to build the pack that forecast
+# rain later melts, and it matches Open-Meteo's own 7-day observation
+# retention (open_meteo.py's past_days=7), so no reach beyond stored data.
+_SNOWMELT_LEADIN_HOURS = 168
+
+
+async def _segment_elevation_m(db: AsyncSession, aoi_id) -> float | None:
+    """Segment mean elevation from the latest terrain analysis (real DEM,
+    8 m HMA where available -- see segment_terrain_analysis). None -- not a
+    fabricated default -- when terrain hasn't been computed yet or predates
+    the `mean_elevation_m` column; the snowmelt signal is then skipped rather
+    than run at a made-up elevation."""
+    terrain = await _latest(db, TerrainMetric, aoi_id, TerrainMetric.computed_at)
+    return terrain.mean_elevation_m if terrain is not None else None
+
+
+def _freezing_level_from_raw(raw: dict | None) -> float | None:
+    return raw.get("freezing_level_height") if raw else None
+
+
+async def _rain_on_snow_forecast(
+    db: AsyncSession, aoi: AOI, elevation_m: float, horizon_hours: int,
+) -> SnowmeltResult | None:
+    """Assemble one continuous hourly precip + freezing-level series -- recent
+    observed hours (the antecedent-snowpack lead-in) followed by the latest
+    forecast issue out to the horizon -- and run the snowmelt / rain-on-snow
+    model (`compute_snowmelt`) on it at the true segment elevation, reporting
+    the peak forcing over the forward (forecast) window only.
+
+    Both tables carry precipitation as a real column and the freezing level in
+    `raw` (open_meteo.py's EXTRA_RAW_VARS). Returns None -- not a fabricated
+    zero -- when no forecast has been ingested or none of the rows carry a
+    freezing level (rows predating that variable being captured); the caller
+    then simply leaves `rain_on_snow_score` unset."""
+    now = datetime.now(timezone.utc)
+    leadin_start = now - timedelta(hours=_SNOWMELT_LEADIN_HOURS)
+    horizon_end = now + timedelta(hours=horizon_hours)
+
+    latest_issue = (
+        await db.execute(
+            select(func.max(WeatherForecast.forecast_issued_at)).where(
+                WeatherForecast.aoi_id == aoi.id, WeatherForecast.source == "open_meteo",
+            )
+        )
+    ).scalar_one_or_none()
+    if latest_issue is None:
+        return None
+
+    obs_rows = (
+        await db.execute(
+            select(WeatherObservation.observed_at, WeatherObservation.precipitation_mm, WeatherObservation.raw)
+            .where(
+                WeatherObservation.aoi_id == aoi.id, WeatherObservation.source == "open_meteo",
+                WeatherObservation.observed_at > leadin_start, WeatherObservation.observed_at <= now,
+            )
+        )
+    ).all()
+    fc_rows = (
+        await db.execute(
+            select(WeatherForecast.valid_at, WeatherForecast.precipitation_mm, WeatherForecast.raw)
+            .where(
+                WeatherForecast.aoi_id == aoi.id, WeatherForecast.source == "open_meteo",
+                WeatherForecast.forecast_issued_at == latest_issue,
+                WeatherForecast.valid_at > now, WeatherForecast.valid_at <= horizon_end,
+            )
+        )
+    ).all()
+
+    samples = [
+        SnowSample(valid_at=ts, precipitation_mm=precip, freezing_level_m=_freezing_level_from_raw(raw))
+        for ts, precip, raw in [*obs_rows, *fc_rows]
+    ]
+    samples.sort(key=lambda s: s.valid_at)
+    if not any(s.freezing_level_m is not None for s in samples):
+        return None
+
+    result = compute_snowmelt(samples, elevation_m=elevation_m, forecast_from=now)
+    return result if result.rain_on_snow_score is not None else None
+
+
+async def _rain_on_snow_nowcast(
+    db: AsyncSession, aoi: AOI, elevation_m: float,
+) -> SnowmeltResult | None:
+    """Nowcast counterpart to `_rain_on_snow_forecast`: the same snowmelt /
+    rain-on-snow model run over the trailing *observed* window only (recent
+    WeatherObservation rows), reporting the peak antecedent forcing that bears
+    on today's hazard.
+
+    The window is `_SNOWMELT_LEADIN_HOURS` of observations -- Open-Meteo's own
+    retention (past_days=7), so no reach beyond stored data. That is shorter
+    than the 30-day window the historical calibration feature used
+    (add_rain_on_snow_feature.py), so live nowcast values run conservative
+    relative to the calibrated scale -- a disclosed window mismatch, not a
+    fabricated value, and the nearest real data the live store holds. Returns
+    None when no observation carries a freezing level."""
+    now = datetime.now(timezone.utc)
+    leadin_start = now - timedelta(hours=_SNOWMELT_LEADIN_HOURS)
+    obs_rows = (
+        await db.execute(
+            select(WeatherObservation.observed_at, WeatherObservation.precipitation_mm, WeatherObservation.raw)
+            .where(
+                WeatherObservation.aoi_id == aoi.id, WeatherObservation.source == "open_meteo",
+                WeatherObservation.observed_at > leadin_start, WeatherObservation.observed_at <= now,
+            )
+        )
+    ).all()
+    samples = [
+        SnowSample(valid_at=ts, precipitation_mm=precip, freezing_level_m=_freezing_level_from_raw(raw))
+        for ts, precip, raw in obs_rows
+    ]
+    samples.sort(key=lambda s: s.valid_at)
+    if not any(s.freezing_level_m is not None for s in samples):
+        return None
+    result = compute_snowmelt(samples, elevation_m=elevation_m)
+    return result if result.rain_on_snow_score is not None else None
 
 
 async def _soil_moisture(db: AsyncSession, aoi_id) -> tuple[float | None, datetime | None]:
@@ -394,26 +653,42 @@ async def gather_factors_forecast(
     `horizon_hours` ahead (see `_rainfall_factors_forecast`) instead of
     observed.
 
-    Every other factor -- terrain, lithology, historical density, soil
-    moisture, freeze-thaw depth, slope stability, etc. -- is NOT forecastable
-    with any real data source wired up yet (freeze-thaw's Stefan-equation
-    model runs on ERA5 *reanalysis*, which has no future values -- see
-    `_freeze_thaw_depth_m`) and is carried forward at its current live value,
-    same posture as a static reference layer. This is a real v1
-    simplification, disclosed here rather than hidden: only the two directly
-    weather-forecast-driven factors are actually projected forward; the
-    resulting score answers "what would today's hazard score look like if
-    the forecast rainfall materializes," not a full physically-projected
-    forecast."""
+    Three more ride the same forecast horizon as of 2026-07-22: soil_moisture
+    (Open-Meteo's own forecast soil moisture, `_soil_moisture_forecast`),
+    freeze_thaw_frequency (the Stefan-equation model's 90-day antecedent
+    window evaluated as of the horizon date, with the future days ERA5
+    reanalysis can't reach filled from Open-Meteo forecast temperature --
+    `_freeze_thaw_depth_m_forecast`), and slope_stability_factor (a pure
+    function of that depth + the segment's own static slope, so it inherits
+    the projection for free). That's 5 of 21 factors now genuinely
+    forecast-driven; each falls back to its real current value when its own
+    forecast source is unavailable (nearest real number, never fabricated).
+
+    The remaining 16 -- terrain, satellite-derived vegetation/bare-soil/InSAR
+    change, lithology, historical density, seismic activity, static
+    distances, etc. -- have NO real predictive data source wired up anywhere
+    in this system (no vegetation-change forecast product exists, earthquakes
+    aren't predictable, terrain doesn't move on a 7-day horizon) and are
+    carried forward at their current live value, same posture as a static
+    reference layer, rather than invented. This is a real v1 boundary,
+    disclosed here rather than hidden: the resulting score answers "what
+    would the hazard score look like if the forecast rainfall/soil-moisture/
+    thaw trajectory materializes," using the current value for everything
+    this system has no way to project."""
     rainfall = await _rainfall_factors_forecast(db, aoi, horizon_hours)
-    return await _gather_factors_impl(db, aoi, rainfall)
+    return await _gather_factors_impl(db, aoi, rainfall, forecast_horizon_hours=horizon_hours)
 
 
 async def _gather_factors_impl(
     db: AsyncSession, aoi: AOI, rainfall: dict[str, tuple[float | None, datetime | None]],
+    forecast_horizon_hours: int | None = None,
 ) -> list[FactorInput]:
-    thresholds = aoi.config_snapshot["landslide_hazard_thresholds"]
-    weights = aoi.config_snapshot["landslide_hazard_weights"]
+    # rain_on_snow_score defaults keep this safe to run against a corridor
+    # config that predates the factor being calibrated in (weight 0.0 -> it's
+    # recorded as a contribution but doesn't move the score until the config
+    # carries a real weight); a config that DOES define it overrides both.
+    thresholds = {"rain_on_snow_score": {"low": 0, "high": 100}, **aoi.config_snapshot["landslide_hazard_thresholds"]}
+    weights = {"rain_on_snow_score": 0.0, **aoi.config_snapshot["landslide_hazard_weights"]}
 
     terrain = await _terrain_factors(db, aoi.id)
     hydrology = await _hydrology_factors(db, aoi.id)
@@ -421,23 +696,59 @@ async def _gather_factors_impl(
     distance_to_fault_km = await _distance_to_nearest_fault_km(db, aoi)
     distance_to_road_km = await _distance_to_nearest_road_km(db, aoi)
     historical_landslide_density = await _historical_landslide_density(db, aoi.id)
-    soil_moisture = await _soil_moisture(db, aoi.id)
 
     lat, lon = aoi_representative_point(aoi)
-    # Freeze-thaw depth is never projected forward (its Stefan-equation model
-    # runs on ERA5 reanalysis, which has no future values -- see
-    # gather_factors_forecast's docstring), so it's always driven by the
-    # CURRENT observed rainfall, even when `rainfall` above is a forecast
-    # dict for the rainfall_7d/monthly_rainfall_anomaly factor slots.
-    current_rainfall = await _rainfall_factors(db, aoi.id)
-    freeze_thaw_depth_m = await _freeze_thaw_depth_m(
-        db, aoi, lat, lon,
-        {"rainfall_7d": current_rainfall["rainfall_7d"][0], "monthly_rainfall_anomaly": current_rainfall["monthly_rainfall_anomaly"][0]},
-        soil_moisture[0],
-    )
+
+    if forecast_horizon_hours is None:
+        soil_moisture = await _soil_moisture(db, aoi.id)
+        current_rainfall = await _rainfall_factors(db, aoi.id)
+        freeze_thaw_depth_m = await _freeze_thaw_depth_m(
+            db, aoi, lat, lon,
+            {"rainfall_7d": current_rainfall["rainfall_7d"][0], "monthly_rainfall_anomaly": current_rainfall["monthly_rainfall_anomaly"][0]},
+            soil_moisture[0],
+        )
+    else:
+        # Forecast path: soil_moisture and freeze_thaw_frequency are
+        # genuinely projected (see gather_factors_forecast's docstring),
+        # each falling back to the real current reading -- via `or` on the
+        # tuple, not a fabricated value -- if its own forecast source is
+        # unavailable.
+        soil_moisture = await _soil_moisture_forecast(db, aoi, forecast_horizon_hours)
+        if soil_moisture[0] is None:
+            soil_moisture = await _soil_moisture(db, aoi.id)
+        freeze_thaw_depth_m = await _freeze_thaw_depth_m_forecast(
+            db, aoi, lat, lon, forecast_horizon_hours,
+            {"rainfall_7d": rainfall["rainfall_7d"][0], "monthly_rainfall_anomaly": rainfall["monthly_rainfall_anomaly"][0]},
+            soil_moisture[0],
+        )
+        if freeze_thaw_depth_m[0] is None:
+            current_rainfall = await _rainfall_factors(db, aoi.id)
+            freeze_thaw_depth_m = await _freeze_thaw_depth_m(
+                db, aoi, lat, lon,
+                {"rainfall_7d": current_rainfall["rainfall_7d"][0], "monthly_rainfall_anomaly": current_rainfall["monthly_rainfall_anomaly"][0]},
+                soil_moisture[0],
+            )
+
     slope_stability_factor = await _slope_stability_factor(
         db, aoi, terrain["slope"][0], freeze_thaw_depth_m[0], soil_moisture[0],
     )
+
+    # Real snowmelt / rain-on-snow forcing at the true segment elevation
+    # (snowmelt.py) -- nowcast from the trailing observed window, forecast
+    # from the observed lead-in + forecast trajectory. Now a genuine weighted
+    # factor (calibrated L2 weight, run kkh172patch4+ROS), not just the
+    # parallel `rain_on_snow_score` column. None -- factor unavailable, not a
+    # fabricated 0 -- when the segment has no DEM elevation yet or no
+    # freezing-level data has been ingested.
+    rain_on_snow: tuple[float | None, datetime | None] = (None, None)
+    elevation_m = await _segment_elevation_m(db, aoi.id)
+    if elevation_m is not None:
+        if forecast_horizon_hours is None:
+            snowmelt_result = await _rain_on_snow_nowcast(db, aoi, elevation_m)
+        else:
+            snowmelt_result = await _rain_on_snow_forecast(db, aoi, elevation_m, forecast_horizon_hours)
+        if snowmelt_result is not None:
+            rain_on_snow = (snowmelt_result.rain_on_snow_score, None)
 
     real_values = {
         **terrain,
@@ -449,6 +760,7 @@ async def _gather_factors_impl(
         "insar_deformation": await _insar_deformation_mm(db, aoi.id),
         "freeze_thaw_frequency": freeze_thaw_depth_m,
         "slope_stability_factor": slope_stability_factor,
+        "rain_on_snow_score": rain_on_snow,
         "deforestation_history": await _deforestation_history(db, aoi.id),
         "lithology_susceptibility": await _lithology_susceptibility(db, aoi.id),
         # Live rolling aggregate / static reference layers -- no single as_of
@@ -599,16 +911,26 @@ async def recalc_landslide_hazard_forecast(
     was only ever validated against live, fully-observed factor coverage
     (see shadow_model.py), not a set with two factors substituted for a
     forecast projection -- calling it here would be a real second opinion
-    on data it was never evaluated against."""
+    on data it was never evaluated against.
+
+    `rain_on_snow_score` is now a real weighted factor (calibrated L2 weight,
+    computed inside `gather_factors_forecast`); the column here is sourced
+    directly from that factor's raw value rather than recomputed, so the
+    stored signal and the scored contribution can never disagree. None when
+    the segment has no elevation yet or no freezing-level data has been
+    ingested -- a disclosed absence, not a fabricated zero."""
     factors = await gather_factors_forecast(db, aoi, horizon_hours)
     result = compute_risk_score(factors, aoi.config_snapshot["landslide_hazard_level_cutoffs"])
+
+    ros_factor = next((f for f in factors if f.name == "rain_on_snow_score" and f.available), None)
+    rain_on_snow_score = ros_factor.raw_value if ros_factor is not None else None
 
     now = datetime.now(timezone.utc)
     assessment = RiskAssessment(
         aoi_id=aoi.id, assessed_at=now, overall_score=result.overall_score,
         risk_level=result.risk_level, confidence_pct=result.confidence_pct,
         method_version=PLUGIN_VERSION, created_at=now, shadow_gb_score=None,
-        kind="forecast", horizon_hours=horizon_hours,
+        kind="forecast", horizon_hours=horizon_hours, rain_on_snow_score=rain_on_snow_score,
     )
     db.add(assessment)
     await db.flush()
@@ -623,12 +945,20 @@ async def recalc_landslide_hazard_forecast(
             )
         )
 
+    # Compare only against the prior forecast at the SAME horizon. With the
+    # multi-horizon fan (`FORECAST_HORIZONS`) several forecast rows are
+    # written per AOI per cycle; without the horizon_hours filter the
+    # "previous" lookup would grab whichever horizon was written last and
+    # fire a threshold-crossing alert every time the 24h and 168h
+    # projections happened to disagree -- a level change here must mean "the
+    # N-hour projection itself changed", not "a different horizon ran".
     previous = (
         await db.execute(
             select(RiskAssessment)
             .where(
                 RiskAssessment.aoi_id == aoi.id, RiskAssessment.id != assessment.id,
                 RiskAssessment.kind == "forecast",
+                RiskAssessment.horizon_hours == horizon_hours,
             )
             .order_by(RiskAssessment.assessed_at.desc())
             .limit(1)
@@ -700,7 +1030,10 @@ async def _handle_recalc_forecast(aoi_id: str) -> None:
         aoi = (await db.execute(select(AOI).where(AOI.id == aoi_id))).scalar_one()
         if not _is_corridor_segment(aoi):
             return
-        await recalc_landslide_hazard_forecast(db, aoi)
+        # Fan the whole horizon set on every forecast-ingest so all lead
+        # times stay in step with the freshest Open-Meteo issue.
+        for horizon_hours in FORECAST_HORIZONS:
+            await recalc_landslide_hazard_forecast(db, aoi, horizon_hours=horizon_hours)
 
 
 async def recalc_landslide_hazard_for_all_active_corridor_segments() -> dict[str, dict]:
@@ -720,25 +1053,31 @@ async def recalc_landslide_hazard_for_all_active_corridor_segments() -> dict[str
     return results
 
 
-async def recalc_landslide_hazard_forecast_for_all_active_corridor_segments() -> dict[str, dict]:
+async def recalc_landslide_hazard_forecast_for_all_active_corridor_segments() -> dict[str, list[dict]]:
     """Entry point for the admin run-now endpoint -- like the nowcast
     version, but also driven automatically by `WEATHER_FORECAST_INGESTED`
     (see `handle_landslide_hazard_forecast_trigger` below) each time
-    Open-Meteo's ingestion cycle brings in fresh forecast rows."""
+    Open-Meteo's ingestion cycle brings in fresh forecast rows.
+
+    Returns one entry per segment code, each a list of the per-horizon
+    projections (`FORECAST_HORIZONS`) ordered shortest lead time first."""
     sessionmaker = get_sessionmaker()
-    results: dict[str, dict] = {}
+    results: dict[str, list[dict]] = {}
     async with sessionmaker() as db:
         aois = (await db.execute(select(AOI).where(AOI.active.is_(True)))).scalars().all()
         for aoi in aois:
             if not _is_corridor_segment(aoi):
                 continue
-            assessment = await recalc_landslide_hazard_forecast(db, aoi)
-            results[aoi.code] = {
-                "overall_score": assessment.overall_score,
-                "risk_level": assessment.risk_level,
-                "confidence_pct": assessment.confidence_pct,
-                "horizon_hours": assessment.horizon_hours,
-            }
+            per_horizon: list[dict] = []
+            for horizon_hours in FORECAST_HORIZONS:
+                assessment = await recalc_landslide_hazard_forecast(db, aoi, horizon_hours=horizon_hours)
+                per_horizon.append({
+                    "overall_score": assessment.overall_score,
+                    "risk_level": assessment.risk_level,
+                    "confidence_pct": assessment.confidence_pct,
+                    "horizon_hours": assessment.horizon_hours,
+                })
+            results[aoi.code] = per_horizon
     return results
 
 

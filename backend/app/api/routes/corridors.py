@@ -41,6 +41,7 @@ from app.db.models.rasters import RasterProduct
 from app.db.models.risk import RiskAssessment, RiskFactorContribution
 from app.db.models.weather import WeatherForecast, WeatherObservation
 from app.plugins.landslide_hazard_engine.backtest import backtest_all_events
+from app.plugins.landslide_hazard_engine.service import FORECAST_HORIZONS
 
 router = APIRouter(prefix="/corridors", tags=["corridors"])
 
@@ -223,14 +224,21 @@ async def list_corridor_faults(code: str, db: DbSession) -> list[dict]:
     ]
 
 
-async def _latest_assessment_with_factors(db: DbSession, aoi_id, kind: str) -> dict | None:
+async def _latest_assessment_with_factors(
+    db: DbSession, aoi_id, kind: str, horizon_hours: int | None = None,
+) -> dict | None:
+    # horizon_hours pins a specific forecast lead time: the multi-horizon fan
+    # writes several kind="forecast" rows per cycle at near-identical
+    # assessed_at, so ordering by assessed_at alone would return an arbitrary
+    # horizon. None (the nowcast case, and the "most imminent forecast"
+    # convenience) falls back to plain most-recent.
+    stmt = select(RiskAssessment).where(
+        RiskAssessment.aoi_id == aoi_id, RiskAssessment.kind == kind,
+    )
+    if horizon_hours is not None:
+        stmt = stmt.where(RiskAssessment.horizon_hours == horizon_hours)
     assessment = (
-        await db.execute(
-            select(RiskAssessment)
-            .where(RiskAssessment.aoi_id == aoi_id, RiskAssessment.kind == kind)
-            .order_by(RiskAssessment.assessed_at.desc())
-            .limit(1)
-        )
+        await db.execute(stmt.order_by(RiskAssessment.assessed_at.desc()).limit(1))
     ).scalar_one_or_none()
     if assessment is None:
         return None
@@ -256,6 +264,11 @@ async def _latest_assessment_with_factors(db: DbSession, aoi_id, kind: str) -> d
         # docstring for why the shadow model never runs on a projected
         # factor set).
         "shadow_gb_score": assessment.shadow_gb_score,
+        # Real snowmelt / rain-on-snow early-warning signal (snowmelt.py),
+        # display only, never used for `risk_level`. Populated on forecast
+        # assessments where the segment has a DEM elevation and freezing-level
+        # data exists; None otherwise (a disclosed absence, not a zero).
+        "rain_on_snow_score": assessment.rain_on_snow_score,
         "factors": [_serialize_contribution(c) for c in contribution_rows],
     }
 
@@ -266,12 +279,15 @@ async def list_corridor_hazard(code: str, db: DbSession) -> list[dict]:
     per-factor breakdown (available/unavailable, raw/normalized value,
     weight, contribution) so every score is traceable to real stored data,
     never an opaque number. `hazard_assessment` is always the live nowcast
-    (kind="nowcast"); `hazard_forecast` is the latest forward-projected
-    assessment (kind="forecast", see landslide_hazard_engine's
-    gather_factors_forecast/recalc_landslide_hazard_forecast) -- kept as a
-    separate key rather than picked by most-recent `assessed_at`, since a
-    forecast recalc can land after the last nowcast recalc without meaning
-    "today's live conditions changed"."""
+    (kind="nowcast"); `hazard_forecasts` is the per-lead-time fan
+    (kind="forecast", one entry per `FORECAST_HORIZONS`, shortest lead first,
+    see landslide_hazard_engine's gather_factors_forecast) so a consumer can
+    see *when* the projected hazard rises, not just that it does.
+    `hazard_forecast` (singular) is retained for back-compat as the most
+    imminent available horizon. Both are kept separate from
+    `hazard_assessment` rather than picked by most-recent `assessed_at`,
+    since a forecast recalc can land after the last nowcast recalc without
+    meaning "today's live conditions changed"."""
     corridor = await _get_corridor(db, code)
     result = await db.execute(
         select(CorridorSegment, AOI)
@@ -283,6 +299,11 @@ async def list_corridor_hazard(code: str, db: DbSession) -> list[dict]:
 
     rows = []
     for segment, aoi in segments:
+        forecasts = []
+        for horizon_hours in FORECAST_HORIZONS:
+            fc = await _latest_assessment_with_factors(db, aoi.id, "forecast", horizon_hours=horizon_hours)
+            if fc is not None:
+                forecasts.append(fc)
         rows.append(
             {
                 "code": segment.code,
@@ -291,7 +312,10 @@ async def list_corridor_hazard(code: str, db: DbSession) -> list[dict]:
                 "chainage_start_km": segment.chainage_start_km,
                 "chainage_end_km": segment.chainage_end_km,
                 "hazard_assessment": await _latest_assessment_with_factors(db, aoi.id, "nowcast"),
-                "hazard_forecast": await _latest_assessment_with_factors(db, aoi.id, "forecast"),
+                # Most imminent horizon (FORECAST_HORIZONS is shortest-first),
+                # back-compat with the pre-fan single-forecast shape.
+                "hazard_forecast": forecasts[0] if forecasts else None,
+                "hazard_forecasts": forecasts,
             }
         )
     return rows
