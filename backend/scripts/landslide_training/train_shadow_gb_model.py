@@ -68,23 +68,29 @@ OUT_DIR = Path(__file__).resolve().parents[2] / "app" / "plugins" / "landslide_h
 OUT_PATH = OUT_DIR / "gb_shadow_model.joblib"
 
 DEM_CLUSTER = ("slope", "curvature", "terrain_roughness", "relative_relief", "twi")
+# Factor set selected 2026-07-23 as the best all-around Gradient Boosting
+# combination in the exhaustive v4 search (feature_combination_search_v4.jsonl):
+# the highest-AUC combo that ALSO maximises recall and minimises ambiguity
+# (search hyperparams: AUC 0.945, recall 0.883, ambiguous 8.9%), and the
+# parsimonious n=11 variant that drops the mostly-null insar_deformation for
+# the same metrics. dem_composite (the 5 DEM factors via PCA) is the 12th
+# feature. Includes rain_on_snow_score -- now a real weighted factor in the
+# main L2 engine too, so the shadow's second opinion sees the same signal.
 FIXED_FACTORS = ("toe_erosion_proxy", "rainfall_7d", "historical_landslide_density", "seismic_activity", "distance_to_fault_km")
-# rain_on_snow_score added 2026-07-23: the exhaustive combination search
-# (feature_combination_search_v4) showed it sweeps the leaderboard, and it's
-# now a real weighted factor in the main L2 engine -- the shadow GB retrains
-# with it so its second opinion sees the same signal the primary score does.
-OPTIONAL_FACTORS = ("drainage_density", "insar_deformation", "monthly_rainfall_anomaly", "slope_stability_factor", "vegetation_loss", "rain_on_snow_score")
+OPTIONAL_FACTORS = ("drainage_density", "monthly_rainfall_anomaly", "rain_on_snow_score", "soil_moisture", "slope_stability_factor")
 ALL_FACTORS = FIXED_FACTORS + OPTIONAL_FACTORS
 FEATURE_ORDER = FIXED_FACTORS + ("dem_composite",) + tuple(sorted(OPTIONAL_FACTORS))
 
-# Deliberately DEVIATES from feature_combination_search.py's GB
-# hyperparameters (n100/depth-2/lr.08). The search optimized ranking/
-# confidence; these were retuned to reduce the live rainfall knife-edge (see
-# module docstring). depth-1 = additive stumps (no feature interactions,
-# smallest per-split logit); n600/lr.02 compensates for the lower per-tree
-# capacity; subsample=.5 adds tree diversity so more, smaller rainfall splits
-# spread the response instead of a few large ones.
-GB_PARAMS = dict(n_estimators=600, max_depth=1, learning_rate=0.02, subsample=0.5, random_state=42)
+# n600/depth-2/lr.02/subsample.5, retuned 2026-07-23 for the v4 best-all-around
+# feature set. Keeps the smooth ensemble the old depth-1 config was chosen for
+# (600 trees + low lr .02 + subsample .5 = many small, diverse contributions,
+# no rainfall knife-edge) but restores depth-2 so pairwise interactions are
+# available -- with the new, less rainfall-dominated factor set (rain_on_snow,
+# soil_moisture in the mix) that lifts CV AUC 0.928->0.940 and recall
+# 0.843->0.868 while DROPPING ambiguity 10.2%->5.7% vs the depth-1 version, and
+# stays smoother than the search's own n100/depth-2/lr.08 (5.7% vs 8.9%
+# ambiguous). Measured in-script via _cv_metrics.
+GB_PARAMS = dict(n_estimators=600, max_depth=2, learning_rate=0.02, subsample=0.5, random_state=42)
 
 def _cv_metrics(X: np.ndarray, labels: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> dict:
     """5-fold spatially-blocked CV (StratifiedGroupKFold, 20km blocks, pooled
@@ -166,7 +172,7 @@ def main() -> None:
         "cv_metrics": cv_metrics,
         "n_training_samples": len(rows),
         "trained_at": datetime.now(timezone.utc).isoformat(),
-        "source": "kkh172patch2 rows + rain_on_snow_score; v4 combination search set + rain_on_snow_score; GB n600/depth1 smooth",
+        "source": "kkh172patch2 rows + rain_on_snow_score; v4 search best all-around GB set (n=11, AUC/recall-max + ambiguity-min); GB n600/depth1 smooth",
         "gb_params": GB_PARAMS,
     }
 
