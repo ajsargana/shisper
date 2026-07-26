@@ -68,6 +68,17 @@ from app.events.bus import publish_event
 from app.events.registry import on_event
 from app.events.types import EventPayload, EventType
 from app.plugins.glof_risk_engine.core import FactorInput, compute_risk_score
+from app.plugins.landslide_hazard_engine.relative_trigger import (
+    GRADE_RULES,
+    NO_TRIGGER,
+    TriggerResult,
+    evaluate,
+)
+
+# How far back the persistence/dwell rules may look for real prior cycles. The
+# longest rule is WATCH's 3-day dwell; 14 days leaves room for a slow poll
+# cadence without dragging in stale cycles that should have expired.
+MAX_TRIGGER_LOOKBACK_DAYS = 14
 from app.plugins.landslide_hazard_engine.shadow_model import compute_shadow_score
 from app.plugins.landslide_hazard_engine.snowmelt import SnowSample, SnowmeltResult, compute_snowmelt
 from app.plugins.landslide_hazard_engine.thaw_depth import historical_slope_stability_factor, historical_thaw_depth
@@ -145,12 +156,15 @@ async def _rainfall_factors_forecast(
     db: AsyncSession, aoi: AOI, horizon_hours: int,
 ) -> dict[str, tuple[float | None, datetime | None]]:
     """Substitutes the SAME two rainfall_analysis outputs `_rainfall_factors`
-    reads (rainfall_7d, monthly_rainfall_anomaly) with Open-Meteo's own
-    forecast precipitation projected `horizon_hours` ahead instead of
-    observed -- see `compute_rainfall_forecast_metrics`. Slotted into the
+    reads (rainfall_7d, monthly_rainfall_anomaly) with a rolling 7-day
+    accumulation ENDING `horizon_hours` ahead -- observed antecedent rain for
+    the past portion of that window plus Open-Meteo forecast rain for the
+    future portion (see `compute_rainfall_forecast_metrics`). Slotted into the
     identical `rainfall_7d`/`monthly_rainfall_anomaly` factor names so the
     live-calibrated weight and low/high normalization bounds for those two
-    factors apply unchanged to the projected values."""
+    factors apply unchanged to the projected values -- which is exactly why
+    the window is a full 7 days at every horizon rather than a future-only
+    span that would under-read against 7-day-calibrated bounds."""
     forecast = await compute_rainfall_forecast_metrics(db, aoi, horizon_hours)
     if forecast is None:
         return {"rainfall_7d": (None, None), "monthly_rainfall_anomaly": (None, None)}
@@ -649,9 +663,10 @@ async def gather_factors_forecast(
 ) -> list[FactorInput]:
     """Same 21-factor set, same calibrated weights/thresholds as
     gather_factors(), except rainfall_7d/monthly_rainfall_anomaly are
-    substituted with Open-Meteo's own forecast precipitation projected
-    `horizon_hours` ahead (see `_rainfall_factors_forecast`) instead of
-    observed.
+    substituted with a rolling 7-day accumulation ending `horizon_hours`
+    ahead -- real observed antecedent rain for the elapsed part of that
+    window plus Open-Meteo forecast rain for the part still ahead (see
+    `_rainfall_factors_forecast`), rather than observed-only.
 
     Three more ride the same forecast horizon as of 2026-07-22: soil_moisture
     (Open-Meteo's own forecast soil moisture, `_soil_moisture_forecast`),
@@ -810,17 +825,53 @@ def _shadow_gb_score(factors: list[FactorInput]) -> float | None:
     return result.score
 
 
+async def _relative_trigger(db: AsyncSession, aoi: AOI, factors: list[FactorInput], now: datetime) -> TriggerResult:
+    """Grade this segment's rainfall against its OWN 21-year record.
+
+    Reuses the `rainfall_7d` value `gather_factors` already fetched -- no second
+    round of calls. Persistence and dwell need real past cycles, so those come
+    from this segment's stored assessment history; a segment with no history
+    simply cannot arm a persistence-2 grade yet, which is correct rather than
+    something to paper over."""
+    cuts = (aoi.config_snapshot or {}).get("landslide_relative_trigger", {}).get("rain7d_cuts_mm")
+    rain_7d = next((f.raw_value for f in factors if f.name == "rainfall_7d" and f.available), None)
+    if rain_7d is None or not cuts:
+        return TriggerResult(NO_TRIGGER, None, "no rainfall reading or no segment climatology")
+
+    lookback = now - timedelta(days=MAX_TRIGGER_LOOKBACK_DAYS)
+    prior = (
+        await db.execute(
+            select(RiskAssessment.assessed_at, RiskAssessment.trigger_rain7d_pct)
+            .where(
+                RiskAssessment.aoi_id == aoi.id,
+                RiskAssessment.kind == "nowcast",
+                RiskAssessment.assessed_at >= lookback,
+                RiskAssessment.trigger_rain7d_pct.is_not(None),
+            )
+            .order_by(RiskAssessment.assessed_at.desc())
+        )
+    ).all()
+    recent_qualifying = {
+        grade: [t for t, pct in prior if pct is not None and pct >= threshold]
+        for grade, threshold, _, _ in GRADE_RULES
+    }
+    return evaluate(rain_7d, cuts, recent_qualifying, now)
+
+
 async def recalc_landslide_hazard(db: AsyncSession, aoi: AOI) -> RiskAssessment:
     factors = await gather_factors(db, aoi)
     result = compute_risk_score(factors, aoi.config_snapshot["landslide_hazard_level_cutoffs"])
     shadow_gb_score = _shadow_gb_score(factors)
 
     now = datetime.now(timezone.utc)
+    trigger = await _relative_trigger(db, aoi, factors, now)
+
     assessment = RiskAssessment(
         aoi_id=aoi.id, assessed_at=now, overall_score=result.overall_score,
         risk_level=result.risk_level, confidence_pct=result.confidence_pct,
         method_version=PLUGIN_VERSION, created_at=now, shadow_gb_score=shadow_gb_score,
         kind="nowcast",
+        trigger_grade=trigger.grade, trigger_rain7d_pct=trigger.rain7d_pct,
     )
     db.add(assessment)
     await db.flush()

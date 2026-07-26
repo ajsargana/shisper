@@ -34,6 +34,7 @@ full confusion matrix this data can't support."""
 
 import asyncio
 import calendar
+import logging
 import math
 import multiprocessing
 from datetime import datetime, timedelta, timezone
@@ -72,6 +73,8 @@ from app.plugins.landslide_hazard_engine.service import (
 from app.plugins.rainfall_analysis.core import monthly_anomaly_pct
 from app.plugins.rainfall_analysis.service import ensure_climatology
 from app.plugins.vegetation_index.core import compute_ndvi
+
+logger = logging.getLogger(__name__)
 
 RAINFALL_LOOKBACK_DAYS = 35  # matches compute_rainfall_metrics's own window
 SEISMIC_LOOKBACK_DAYS = 30  # matches the live _seismic_activity_score's window
@@ -218,6 +221,17 @@ async def _historical_landslide_density_excluding_self(db: AsyncSession, aoi_id,
 
 
 HISTORICAL_CALL_TIMEOUT_S = 90.0
+# Sentinel-2 NDVI/BSI needs its own, much larger budget. It is the only
+# `_run_with_hard_timeout` user that reads TWO full remote rasters per call
+# (current + previous scene, for the vegetation-loss diff); each read was
+# live-measured at 21-31s on its own, so two reads plus the spawn context's
+# re-import of the parent module routinely exceeded the 90s shared bound as
+# soon as several training points ran concurrently -- which is how every
+# calibration/extraction run executes. That produced a *silent* None
+# (indistinguishable from "no imagery exists"), and is why vegetation_loss /
+# bare_soil_index sat at 0-2% availability while the STAC search was in fact
+# returning real scenes days before each event.
+NDVI_BSI_CALL_TIMEOUT_S = 360.0
 # earthaccess/CMR (SMAP) and pystac_client (Sentinel-2 STAC) calls, unlike
 # this module's httpx-based calls, don't take an explicit request timeout.
 # An earlier version of this bound used `asyncio.wait_for(asyncio.to_thread(...))`,
@@ -240,7 +254,14 @@ def _hard_timeout_worker(fn, args, result_queue) -> None:
 def _run_with_hard_timeout(fn, args: tuple, timeout_s: float):
     """Runs `fn(*args)` in a fresh subprocess with a real OS-level timeout.
     `fn` and every item in `args` must be picklable (spawn context) -- plain
-    functions/primitives only, not open file handles or DB sessions."""
+    functions/primitives only, not open file handles or DB sessions.
+
+    Every failure path is LOGGED, not just turned into None. A bare None here
+    is indistinguishable from "the source genuinely has no data for this
+    point", so an unlogged failure silently degrades a factor to permanently
+    unavailable -- exactly how vegetation_loss/bare_soil_index came to sit at
+    0-2% availability while the underlying STAC search was working fine."""
+    name = getattr(fn, "__name__", repr(fn))
     ctx = multiprocessing.get_context("spawn")
     result_queue = ctx.Queue()
     process = ctx.Process(target=_hard_timeout_worker, args=(fn, args, result_queue))
@@ -251,12 +272,18 @@ def _run_with_hard_timeout(fn, args: tuple, timeout_s: float):
         process.join(timeout=5)
         if process.is_alive():
             process.kill()
+        logger.warning("%s exceeded its %.0fs hard timeout -- factor degraded to unavailable", name, timeout_s)
         return None
     try:
         status, payload = result_queue.get_nowait()
     except Exception:  # noqa: BLE001 -- queue empty (process died before putting anything) is a real possible outcome
+        logger.warning("%s subprocess died without a result (exitcode=%s) -- factor degraded to unavailable",
+                       name, process.exitcode)
         return None
-    return payload if status == "ok" else None
+    if status != "ok":
+        logger.warning("%s failed: %s -- factor degraded to unavailable", name, payload)
+        return None
+    return payload
 
 
 def _fetch_smap_value_for_day(day: datetime, bbox: tuple, lat: float, lon: float) -> float | None:
@@ -372,7 +399,7 @@ async def _historical_ndvi_bsi_factors(aoi: AOI, lat: float, lon: float, event_d
 
     result = await asyncio.to_thread(
         _run_with_hard_timeout, _fetch_ndvi_bsi_for_point,
-        (settings.sentinel_stac_url, bbox, max_cloud_cover, start, end), HISTORICAL_CALL_TIMEOUT_S,
+        (settings.sentinel_stac_url, bbox, max_cloud_cover, start, end), NDVI_BSI_CALL_TIMEOUT_S,
     )
     if result is None:
         return {"vegetation_loss": None, "bare_soil_index": None}

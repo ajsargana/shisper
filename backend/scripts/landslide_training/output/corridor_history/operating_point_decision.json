@@ -1,0 +1,256 @@
+{
+  "span": [
+    "2006-01-07",
+    "2026-07-26"
+  ],
+  "years": 20.55,
+  "n_segments": 104,
+  "n_events": 14,
+  "event_segments": [
+    "thakot_dasu_kkh_seg_025",
+    "thakot_dasu_kkh_seg_046",
+    "thakot_dasu_kkh_seg_060",
+    "thakot_dasu_kkh_seg_067",
+    "thakot_dasu_kkh_seg_086",
+    "thakot_dasu_kkh_seg_097",
+    "thakot_dasu_kkh_seg_101",
+    "thakot_dasu_kkh_seg_104"
+  ],
+  "events_per_segment": {
+    "thakot_dasu_kkh_seg_097": 3,
+    "thakot_dasu_kkh_seg_086": 1,
+    "thakot_dasu_kkh_seg_104": 4,
+    "thakot_dasu_kkh_seg_067": 2,
+    "thakot_dasu_kkh_seg_101": 1,
+    "thakot_dasu_kkh_seg_046": 1,
+    "thakot_dasu_kkh_seg_025": 1,
+    "thakot_dasu_kkh_seg_060": 1
+  },
+  "grid": [
+    {
+      "threshold": 90,
+      "persistence": 1,
+      "dwell": 1,
+      "caught": 7,
+      "n_events": 14,
+      "recall": 0.5,
+      "corridor_days_per_year": 72.7,
+      "segment_alarm_days_per_year": 36.4,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 90,
+      "persistence": 2,
+      "dwell": 1,
+      "caught": 7,
+      "n_events": 14,
+      "recall": 0.5,
+      "corridor_days_per_year": 62.5,
+      "segment_alarm_days_per_year": 30.5,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 90,
+      "persistence": 2,
+      "dwell": 3,
+      "caught": 8,
+      "n_events": 14,
+      "recall": 0.571,
+      "corridor_days_per_year": 80.6,
+      "segment_alarm_days_per_year": 41.4,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 90,
+      "persistence": 3,
+      "dwell": 3,
+      "caught": 7,
+      "n_events": 14,
+      "recall": 0.5,
+      "corridor_days_per_year": 70.5,
+      "segment_alarm_days_per_year": 35.1,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 95,
+      "persistence": 1,
+      "dwell": 1,
+      "caught": 5,
+      "n_events": 14,
+      "recall": 0.357,
+      "corridor_days_per_year": 41.8,
+      "segment_alarm_days_per_year": 18.2,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 95,
+      "persistence": 2,
+      "dwell": 1,
+      "caught": 4,
+      "n_events": 14,
+      "recall": 0.286,
+      "corridor_days_per_year": 34.6,
+      "segment_alarm_days_per_year": 14.7,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 95,
+      "persistence": 2,
+      "dwell": 3,
+      "caught": 5,
+      "n_events": 14,
+      "recall": 0.357,
+      "corridor_days_per_year": 47.2,
+      "segment_alarm_days_per_year": 20.9,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 95,
+      "persistence": 3,
+      "dwell": 3,
+      "caught": 4,
+      "n_events": 14,
+      "recall": 0.286,
+      "corridor_days_per_year": 39.8,
+      "segment_alarm_days_per_year": 17.1,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 97,
+      "persistence": 1,
+      "dwell": 1,
+      "caught": 5,
+      "n_events": 14,
+      "recall": 0.357,
+      "corridor_days_per_year": 26.7,
+      "segment_alarm_days_per_year": 10.9,
+      "median_lead_days": 2
+    },
+    {
+      "threshold": 97,
+      "persistence": 2,
+      "dwell": 1,
+      "caught": 4,
+      "n_events": 14,
+      "recall": 0.286,
+      "corridor_days_per_year": 21.5,
+      "segment_alarm_days_per_year": 8.6,
+      "median_lead_days": 1
+    },
+    {
+      "threshold": 97,
+      "persistence": 2,
+      "dwell": 3,
+      "caught": 4,
+      "n_events": 14,
+      "recall": 0.286,
+      "corridor_days_per_year": 30.7,
+      "segment_alarm_days_per_year": 12.6,
+      "median_lead_days": 1
+    },
+    {
+      "threshold": 97,
+      "persistence": 3,
+      "dwell": 3,
+      "caught": 3,
+      "n_events": 14,
+      "recall": 0.214,
+      "corridor_days_per_year": 24.9,
+      "segment_alarm_days_per_year": 10.2,
+      "median_lead_days": 0
+    },
+    {
+      "threshold": 99,
+      "persistence": 1,
+      "dwell": 1,
+      "caught": 2,
+      "n_events": 14,
+      "recall": 0.143,
+      "corridor_days_per_year": 10.4,
+      "segment_alarm_days_per_year": 3.6,
+      "median_lead_days": 0
+    },
+    {
+      "threshold": 99,
+      "persistence": 2,
+      "dwell": 1,
+      "caught": 0,
+      "n_events": 14,
+      "recall": 0.0,
+      "corridor_days_per_year": 7.9,
+      "segment_alarm_days_per_year": 2.7,
+      "median_lead_days": null
+    },
+    {
+      "threshold": 99,
+      "persistence": 2,
+      "dwell": 3,
+      "caught": 0,
+      "n_events": 14,
+      "recall": 0.0,
+      "corridor_days_per_year": 12.3,
+      "segment_alarm_days_per_year": 4.2,
+      "median_lead_days": null
+    },
+    {
+      "threshold": 99,
+      "persistence": 3,
+      "dwell": 3,
+      "caught": 0,
+      "n_events": 14,
+      "recall": 0.0,
+      "corridor_days_per_year": 9.3,
+      "segment_alarm_days_per_year": 3.3,
+      "median_lead_days": null
+    },
+    {
+      "threshold": 99.5,
+      "persistence": 1,
+      "dwell": 1,
+      "caught": 1,
+      "n_events": 14,
+      "recall": 0.071,
+      "corridor_days_per_year": 5.7,
+      "segment_alarm_days_per_year": 1.8,
+      "median_lead_days": 0
+    },
+    {
+      "threshold": 99.5,
+      "persistence": 2,
+      "dwell": 1,
+      "caught": 0,
+      "n_events": 14,
+      "recall": 0.0,
+      "corridor_days_per_year": 4.1,
+      "segment_alarm_days_per_year": 1.3,
+      "median_lead_days": null
+    },
+    {
+      "threshold": 99.5,
+      "persistence": 2,
+      "dwell": 3,
+      "caught": 0,
+      "n_events": 14,
+      "recall": 0.0,
+      "corridor_days_per_year": 6.7,
+      "segment_alarm_days_per_year": 2.1,
+      "median_lead_days": null
+    },
+    {
+      "threshold": 99.5,
+      "persistence": 3,
+      "dwell": 3,
+      "caught": 0,
+      "n_events": 14,
+      "recall": 0.0,
+      "corridor_days_per_year": 4.9,
+      "segment_alarm_days_per_year": 1.5,
+      "median_lead_days": null
+    }
+  ],
+  "caveats": [
+    "recall is over 14 corridor events only -- small sample, wide CI",
+    "rain7d_pct_of_own_history is per-segment relative, so it cannot be compared across segments as an absolute severity",
+    "alarm-days/year is a real operational load, unlike the pseudo-absence firing rate used in every earlier validation"
+  ]
+}

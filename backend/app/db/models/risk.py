@@ -52,6 +52,19 @@ class RiskAssessment(Base, UUIDPKMixin):
     # freezing-level trajectory). Calibration-pending: promote to a weighted
     # factor once scripts/landslide_training fits a real weight for it.
     rain_on_snow_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # The adopted early-warning layer: "NONE" / "WATCH" / "ALERT" from
+    # landslide_hazard_engine/relative_trigger.py. Deliberately NOT derived from
+    # `overall_score` and never bucketed by the absolute cutoffs -- it asks a
+    # different question ("is this segment's rainfall unusual for THIS segment")
+    # on evidence validated differently (48.8% recall over 43 dated positives at
+    # WATCH, ~42 alarm-days/yr). `risk_level` ranks where; this times when.
+    # Nullable: a segment with no rainfall reading or no stored climatology gets
+    # NULL rather than "NONE", because "no basis to judge" must not read as an
+    # all-clear.
+    trigger_grade: Mapped[str | None] = mapped_column(String, nullable=True)
+    # The segment's own rainfall percentile behind that grade, kept so an alarm
+    # stays auditable after the fact instead of being an opaque label.
+    trigger_rain7d_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class RiskFactorContribution(Base, UUIDPKMixin):

@@ -51,6 +51,18 @@ MIN_TEMPORAL_BASELINE_DAYS = 1
 # common real baselines; capping at 24 keeps coherence loss from a longer
 # gap from dominating the result in this vegetated/steep terrain.
 
+# HyP3 GAMMA `*_los_disp.tif` / `*_vert_disp.tif` values are in METRES -- the
+# product README is explicit: "converts the unwrapped differential phase into
+# measurements of ground movement in meters" / "Values are in meters". Every
+# column here is named `*_mm` and the hazard engine's normalization window for
+# `insar_deformation` is 0-30 mm, so the raw raster value must be scaled. It
+# was not, for the whole life of this table: real metre-scale displacements
+# were written as if they were millimetres, i.e. 1000x too small, which pinned
+# the live factor at ~0 (0.05 "mm" against a 30 mm window) instead of the
+# ~50 mm it actually measured. Silently wrong rather than absent, so nothing
+# ever flagged it.
+M_TO_MM = 1000.0
+
 
 def _ensure_earthdata_env() -> None:
     """See gpm_imerg.py's identical helper."""
@@ -415,10 +427,10 @@ def _compute_metrics_for_aois_sync(
                 rows.append(
                     {
                         "aoi_id": aoi_id,
-                        "mean_los_displacement_mm": float(np.mean(los_valid)),
-                        "mean_vertical_displacement_mm": vert_mean,
-                        "max_abs_los_displacement_mm": float(np.max(los_abs)),
-                        "p95_abs_los_displacement_mm": float(np.percentile(los_abs, 95)),
+                        "mean_los_displacement_mm": float(np.mean(los_valid)) * M_TO_MM,
+                        "mean_vertical_displacement_mm": vert_mean * M_TO_MM if vert_mean is not None else None,
+                        "max_abs_los_displacement_mm": float(np.max(los_abs)) * M_TO_MM,
+                        "p95_abs_los_displacement_mm": float(np.percentile(los_abs, 95)) * M_TO_MM,
                         "max_abs_los_hotspot_lat": float(hotspot_lat),
                         "max_abs_los_hotspot_lon": float(hotspot_lon),
                         "coherence_mean": coherence_mean,

@@ -1,0 +1,62 @@
+{
+  "n_locations": 119,
+  "targets": 43,
+  "grades": {
+    "WATCH": {
+      "threshold": 90,
+      "persistence": 2,
+      "dwell": 3,
+      "per_cohort": {
+        "calib_pos": {
+          "caught": 10,
+          "n": 17,
+          "recall": 0.588
+        },
+        "corridor_event": {
+          "caught": 8,
+          "n": 14,
+          "recall": 0.571
+        },
+        "slides2023": {
+          "caught": 3,
+          "n": 12,
+          "recall": 0.25
+        }
+      },
+      "pooled_caught": 21,
+      "pooled_n": 43,
+      "pooled_recall": 0.488,
+      "median_alarm_days_per_year": 41.6
+    },
+    "ALERT": {
+      "threshold": 97,
+      "persistence": 1,
+      "dwell": 1,
+      "per_cohort": {
+        "calib_pos": {
+          "caught": 7,
+          "n": 17,
+          "recall": 0.412
+        },
+        "corridor_event": {
+          "caught": 5,
+          "n": 14,
+          "recall": 0.357
+        },
+        "slides2023": {
+          "caught": 1,
+          "n": 12,
+          "recall": 0.083
+        }
+      },
+      "pooled_caught": 13,
+      "pooled_n": 43,
+      "pooled_recall": 0.302,
+      "median_alarm_days_per_year": 11.0
+    }
+  },
+  "caveats": [
+    "regional backfill covers 15 of ~142 cells (Open-Meteo quota), so 29 of the 112 non-corridor dated positives are testable; the rest need the backfill finished, not new modelling",
+    "regional cells are ~11 km ERA5 grid, coarser than a corridor segment, so regional recall is a slightly optimistic proxy for point behaviour"
+  ]
+}
