@@ -89,6 +89,24 @@
   .forecast-note .fc-trend{ font-weight:600; }
   .forecast-note .fc-trend.up{ color:var(--c-high); } .forecast-note .fc-trend.down{ color:var(--c-low); } .forecast-note .fc-trend.flat{ color:var(--txt-faint); }
   .forecast-note.na{ color:var(--txt-faint); font-style:italic; }
+  /* Early-warning trigger: a deliberately different visual language from the
+     risk pill/gauge, because it answers a different question on differently
+     validated evidence. Never reuse RISK_COLORS here -- looking like the
+     absolute level is exactly the confusion this layer must avoid. */
+  .trigger-note{ font-size:10.5px; color:var(--txt-dim); margin-top:8px; padding:7px 9px; border-top:1px solid var(--stroke);
+    border-left:3px solid var(--tg-color, var(--stroke)); line-height:1.6; background:rgba(255,255,255,.02); border-radius:0 6px 6px 0; }
+  .trigger-note b{ color:var(--txt); }
+  .trigger-badge{ display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:20px; font-size:10.5px; font-weight:800;
+    letter-spacing:.06em; color:var(--tg-color); border:1px solid var(--tg-color); background:color-mix(in srgb, var(--tg-color) 15%, transparent); }
+  .trigger-badge .tg-dot{ width:6px; height:6px; border-radius:50%; background:var(--tg-color); }
+  .trigger-badge.armed .tg-dot{ animation:blink 1.4s infinite; }
+  .trigger-note .tg-why{ display:block; margin-top:5px; color:var(--txt-faint); }
+  .trigger-note.na{ color:var(--txt-faint); font-style:italic; }
+  #triggerLegend{ display:none; }
+  body.trigger-on #triggerLegend{ display:block; }
+  .tg-scale{ display:flex; flex-wrap:wrap; gap:4px 10px; font-size:9.5px; color:var(--txt-dim); font-weight:600; }
+  .tg-key{ display:inline-flex; align-items:center; gap:4px; }
+  .tg-key i{ width:14px; height:3px; border-radius:2px; display:inline-block; }
   .forecast-note .fc-fan{ display:flex; gap:6px; margin-top:7px; flex-wrap:wrap; }
   .forecast-note .fc-chip{ display:flex; flex-direction:column; align-items:center; gap:1px; padding:4px 7px 5px;
     border:1px solid var(--chip); border-left:3px solid var(--chip); border-radius:5px; background:color-mix(in srgb, var(--chip) 11%, transparent); min-width:44px; }
@@ -360,6 +378,7 @@
         </div>
       </div>
       <div class="suscept-note" id="susceptNote" style="display:none"></div>
+      <div class="trigger-note" id="triggerNote" style="display:none"></div>
       <div class="forecast-note" id="forecastNote" style="display:none"></div>
       <a class="sim-link" id="open3dSlide" href="#" target="_blank" rel="noopener"
          style="display:none;margin-top:8px;font-size:12px;">⛰ Run in 3D →</a>
@@ -414,6 +433,10 @@
   <div id="infraTypes"></div>
   <label class="chk"><input type="checkbox" id="hotspotToggle" checked> Hotspot markers (InSAR/NDVI/BSI)</label>
   <label class="chk" id="susceptibilityRow"><input type="checkbox" id="susceptibilityToggle" checked> Susceptibility raster (per-pixel)</label>
+  <!-- Second, independent axis: risk_level ranks WHERE, trigger_grade times WHEN.
+       Off by default because it overrides the risk colouring on the map, and the
+       absolute level is what the corridor view is normally read for. -->
+  <label class="chk"><input type="checkbox" id="triggerToggle"> Early-warning trigger (WATCH/ALERT)</label>
 </div>
 
 <!-- Bottom-right legend (compact, collapsible) -->
@@ -428,6 +451,17 @@
       <div class="bar"></div>
       <div class="marker" id="legendMarker" data-score="0"></div>
       <div class="ticks"><span>Low</span><span>Mod</span><span>Elev</span><span>High</span><span>Crit</span></div>
+    </div>
+  </div>
+  <!-- Only meaningful while the trigger layer is driving the outlines; shown
+       then so the map's second palette is never unexplained. -->
+  <div class="legend-block" id="triggerLegend">
+    <div class="legend-cap">Early-warning trigger (when)</div>
+    <div class="tg-scale">
+      <span class="tg-key"><i style="background:#c084fc"></i>ALERT</span>
+      <span class="tg-key"><i style="background:#38bdf8"></i>WATCH</span>
+      <span class="tg-key"><i style="background:#5b6675"></i>None</span>
+      <span class="tg-key"><i style="background:#4a5361"></i>No basis</span>
     </div>
   </div>
   <div class="legend-block">

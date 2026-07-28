@@ -269,6 +269,17 @@ async def _latest_assessment_with_factors(
         # assessments where the segment has a DEM elevation and freezing-level
         # data exists; None otherwise (a disclosed absence, not a zero).
         "rain_on_snow_score": assessment.rain_on_snow_score,
+        # The relative early-warning layer (relative_trigger.py), a second and
+        # independent axis from `risk_level`: that ranks WHERE, this times WHEN.
+        # Deliberately not folded into the level or the score -- a segment can be
+        # critical-but-quiet or moderate-but-ALERT, and collapsing the two would
+        # destroy the distinction the layer exists to draw. None means "no basis
+        # to judge" (no rainfall reading or no stored climatology for this
+        # segment), which a consumer must not render as an all-clear.
+        "trigger_grade": assessment.trigger_grade,
+        # The segment's own rain_7d percentile behind that grade, so an alarm
+        # stays auditable rather than being an opaque label.
+        "trigger_rain7d_pct": assessment.trigger_rain7d_pct,
         "factors": [_serialize_contribution(c) for c in contribution_rows],
     }
 

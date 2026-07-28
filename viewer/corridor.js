@@ -13,6 +13,20 @@
   const RISK_GLOW = { low: "rgba(52,211,153,.35)", moderate: "rgba(251,191,36,.35)", elevated: "rgba(251,146,60,.4)", high: "rgba(248,113,113,.45)", critical: "rgba(255,45,85,.55)" };
   const LEVEL_COLOR = Object.fromEntries(Object.entries(RISK_COLORS).map(([k, v]) => [k, Cesium.Color.fromCssColorString(v)]));
   const NO_ASSESSMENT_COLOR = Cesium.Color.fromCssColorString("#6b7889");
+
+  // Early-warning trigger layer (relative_trigger.py). A second, independent
+  // axis from risk_level: that ranks WHERE, this times WHEN, and a segment can
+  // be critical-but-quiet or moderate-but-ALERT. The palette is deliberately
+  // outside the green→red risk ramp so the two can never be misread for each
+  // other on the same map. `null` (no rainfall reading or no stored segment
+  // climatology) is drawn as "no basis to judge", NOT as an all-clear.
+  const TRIGGER_COLORS = { ALERT: "#c084fc", WATCH: "#38bdf8", NONE: "#5b6675" };
+  const TRIGGER_UNKNOWN_COLOR = "#4a5361";
+  const TRIGGER_CESIUM = Object.fromEntries(
+    Object.entries(TRIGGER_COLORS).map(([k, v]) => [k, Cesium.Color.fromCssColorString(v)])
+  );
+  const TRIGGER_CESIUM_UNKNOWN = Cesium.Color.fromCssColorString(TRIGGER_UNKNOWN_COLOR);
+  const TRIGGER_WIDTH = { ALERT: 6, WATCH: 4 };
   const SEGMENT_FILL = Cesium.Color.WHITE.withAlpha(0);
   const SELECTED_FILL = Cesium.Color.WHITE.withAlpha(0.10);
 
@@ -368,6 +382,52 @@
       `<div class="fc-fan">${chips}</div>`;
   }
 
+  // Trigger grade for the selected segment. Only shown while the layer is on,
+  // so the panel matches what the map is drawing.
+  function renderTriggerNote() {
+    const el = $("triggerNote");
+    if (!triggerLayer || !selected) { el.style.display = "none"; return; }
+    el.style.display = "block";
+
+    // Always the live nowcast: the trigger is graded on observed rainfall against
+    // the segment's own record, so a simulated factor set has no grade to show.
+    const ha = selected.ha;
+    const grade = ha ? ha.trigger_grade : undefined;
+    if (grade == null) {
+      // Distinguish the two absences instead of flattening them to "no alarm".
+      el.classList.add("na");
+      el.style.setProperty("--tg-color", TRIGGER_UNKNOWN_COLOR);
+      el.innerHTML = ha
+        ? "<b>Early warning:</b> no basis to judge — this segment has no rainfall reading or no stored climatology. Not an all-clear."
+        : "<b>Early warning:</b> no live assessment for this segment yet.";
+      return;
+    }
+    el.classList.remove("na");
+    el.style.setProperty("--tg-color", TRIGGER_COLORS[grade] || TRIGGER_UNKNOWN_COLOR);
+    const pct = ha.trigger_rain7d_pct;
+    const armed = grade === "WATCH" || grade === "ALERT";
+    // The percentile behind a grade can sit BELOW that grade's cut, and that is
+    // not a contradiction: relative_trigger.py holds a raised grade through its
+    // dwell window (3 days for WATCH) so an alarm doesn't drop out mid-storm.
+    // Shown explicitly, because "WATCH" next to a bare "p75" reads as a bug and
+    // an operator who thinks the alarm is broken is worse off than one with none.
+    const cut = grade === "ALERT" ? 97 : 90;
+    let why;
+    if (pct == null) why = "no percentile recorded for this cycle";
+    else if (armed && pct < cut) {
+      why = `7-day rainfall now at this segment's own <b>p${pct.toFixed(0)}</b>, ` +
+            `back under its p${cut} cut — grade held through its dwell window`;
+    } else if (armed) {
+      why = `7-day rainfall at this segment's own <b>p${pct.toFixed(0)}</b>, clearing its p${cut} cut`;
+    } else {
+      why = `7-day rainfall at this segment's own <b>p${pct.toFixed(0)}</b> — below its p90 cut`;
+    }
+    el.innerHTML =
+      `<b>Early warning</b> · <span class="trigger-badge${armed ? " armed" : ""}">` +
+      `<span class="tg-dot"></span>${grade}</span>` +
+      `<span class="tg-why">${why}</span>`;
+  }
+
   function renderHero(a) {
     const ha = selected.ha;
     const level = mode === "live" ? (ha ? ha.risk_level : a.level) : a.level;
@@ -401,6 +461,7 @@
     if (selected.susceptRow) { noteEl.style.display = "block"; noteEl.innerHTML = susceptNoteHtml(selected.susceptRow); }
     else noteEl.style.display = "none";
 
+    renderTriggerNote();
     renderForecastNote();
 
     // live effect on the map: recolor the selected segment outline to match
@@ -532,14 +593,56 @@
   // Segment selection
   // ===========================================================================
   let selectedAoiId = null;
+
+  // --- Early-warning trigger layer ------------------------------------------
+  // When on, segment outlines are driven by trigger_grade instead of
+  // risk_level. It replaces rather than blends with the risk colouring: the
+  // whole point of the layer is that the two axes disagree, so drawing both
+  // into one channel would hide exactly the cases worth seeing.
+  let triggerLayer = false;
+  const triggerGradeOf = (aoiId) => {
+    const info = hazardByAoiId.get(aoiId);
+    const ha = info ? info.hazard_assessment : null;
+    // undefined = segment never assessed; null = assessed but no basis to judge.
+    return ha ? ha.trigger_grade : undefined;
+  };
+  // The outline a segment should carry right now, given the active layer.
+  function outlineStyleFor(aoiId, entry) {
+    if (!triggerLayer) return { material: entry.color, width: 2 };
+    const grade = triggerGradeOf(aoiId);
+    if (grade == null) return { material: TRIGGER_CESIUM_UNKNOWN, width: 2 };
+    return { material: TRIGGER_CESIUM[grade] || TRIGGER_CESIUM_UNKNOWN, width: TRIGGER_WIDTH[grade] || 2 };
+  }
+  function applyTriggerLayer() {
+    for (const [aoiId, entry] of segmentEntitiesByAoiId) {
+      const style = outlineStyleFor(aoiId, entry);
+      entry.outlineEntity.polyline.material = style.material;
+      // The selected segment keeps its emphasis width so it stays findable.
+      entry.outlineEntity.polyline.width = aoiId === selectedAoiId ? Math.max(style.width, 5) : style.width;
+    }
+  }
+
   function recolorSelectedOutline(level) {
     const cur = segmentEntitiesByAoiId.get(selectedAoiId);
-    if (cur) { cur.outlineEntity.polyline.material = LEVEL_COLOR[level] || Cesium.Color.WHITE; cur.outlineEntity.polyline.width = 5; }
+    if (!cur) return;
+    if (triggerLayer) {
+      const style = outlineStyleFor(selectedAoiId, cur);
+      cur.outlineEntity.polyline.material = style.material;
+      cur.outlineEntity.polyline.width = Math.max(style.width, 5);
+      return;
+    }
+    cur.outlineEntity.polyline.material = LEVEL_COLOR[level] || Cesium.Color.WHITE;
+    cur.outlineEntity.polyline.width = 5;
   }
   function selectSegment(aoiId) {
     if (selectedAoiId != null && selectedAoiId !== aoiId) {
       const prev = segmentEntitiesByAoiId.get(selectedAoiId);
-      if (prev) { prev.entity.polygon.material = SEGMENT_FILL; prev.outlineEntity.polyline.material = prev.color; prev.outlineEntity.polyline.width = 2; }
+      if (prev) {
+        const style = outlineStyleFor(selectedAoiId, prev);
+        prev.entity.polygon.material = SEGMENT_FILL;
+        prev.outlineEntity.polyline.material = style.material;
+        prev.outlineEntity.polyline.width = style.width;
+      }
     }
     selectedAoiId = aoiId;
     const cur = segmentEntitiesByAoiId.get(aoiId);
@@ -633,6 +736,13 @@
   $("panelClose").addEventListener("click", () => document.body.classList.remove("panel-open"));
 
   roadToggleEl.addEventListener("change", () => { roadEntities.forEach((e) => { e.show = roadToggleEl.checked; }); });
+
+  $("triggerToggle").addEventListener("change", (e) => {
+    triggerLayer = e.target.checked;
+    applyTriggerLayer();
+    renderTriggerNote();
+    document.body.classList.toggle("trigger-on", triggerLayer);
+  });
 
   // ===========================================================================
   // Overlays: rivers, historical, faults, hotspots, susceptibility, infra
