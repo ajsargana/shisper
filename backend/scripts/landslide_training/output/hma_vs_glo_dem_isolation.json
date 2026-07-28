@@ -1,0 +1,166 @@
+{
+  "n_paired": 172,
+  "results": {
+    "L2_logreg": {
+      "hma_auc": 0.8495,
+      "glo_auc": 0.8603,
+      "delta_auc": -0.0108,
+      "hma_at_0p5": {
+        "tp": 65,
+        "fn": 21,
+        "fp": 19,
+        "tn": 67,
+        "recall": 0.756,
+        "precision": 0.774
+      },
+      "glo_at_0p5": {
+        "tp": 61,
+        "fn": 25,
+        "fp": 16,
+        "tn": 70,
+        "recall": 0.709,
+        "precision": 0.792
+      }
+    },
+    "GB_shadow": {
+      "hma_auc": 0.8517,
+      "glo_auc": 0.8211,
+      "delta_auc": 0.0306,
+      "hma_at_0p5": {
+        "tp": 70,
+        "fn": 16,
+        "fp": 18,
+        "tn": 68,
+        "recall": 0.814,
+        "precision": 0.795
+      },
+      "glo_at_0p5": {
+        "tp": 64,
+        "fn": 22,
+        "fp": 19,
+        "tn": 67,
+        "recall": 0.744,
+        "precision": 0.771
+      }
+    },
+    "RF_shadow": {
+      "hma_auc": 0.8651,
+      "glo_auc": 0.8399,
+      "delta_auc": 0.0251,
+      "hma_at_0p5": {
+        "tp": 68,
+        "fn": 18,
+        "fp": 18,
+        "tn": 68,
+        "recall": 0.791,
+        "precision": 0.791
+      },
+      "glo_at_0p5": {
+        "tp": 66,
+        "fn": 20,
+        "fp": 20,
+        "tn": 66,
+        "recall": 0.767,
+        "precision": 0.767
+      }
+    }
+  },
+  "l2_weights": {
+    "hma": {
+      "slope": 0.0768,
+      "curvature": 0.0611,
+      "terrain_roughness": 0.031,
+      "relative_relief": 0.0148,
+      "twi": 0.0347,
+      "rainfall_7d": 0.1631,
+      "monthly_rainfall_anomaly": 0.0894,
+      "soil_moisture": 0.0332,
+      "vegetation_loss": 0.0111,
+      "bare_soil_index": 0.0026,
+      "drainage_density": 0.0591,
+      "toe_erosion_proxy": 0.0721,
+      "insar_deformation": 0.0003,
+      "freeze_thaw_frequency": 0.0124,
+      "deforestation_history": 0.0035,
+      "lithology_susceptibility": 0.0328,
+      "seismic_activity": 0.02,
+      "distance_to_fault_km": 0.0729,
+      "road_proximity_km": 0.0161,
+      "historical_landslide_density": 0.1186,
+      "slope_stability_factor": 0.022,
+      "rain_on_snow_score": 0.0522
+    },
+    "glo": {
+      "slope": 0.1092,
+      "curvature": 0.0256,
+      "terrain_roughness": 0.0,
+      "relative_relief": 0.0,
+      "twi": 0.0413,
+      "rainfall_7d": 0.1707,
+      "monthly_rainfall_anomaly": 0.0877,
+      "soil_moisture": 0.0363,
+      "vegetation_loss": 0.0126,
+      "bare_soil_index": 0.0032,
+      "drainage_density": 0.0163,
+      "toe_erosion_proxy": 0.0881,
+      "insar_deformation": 0.0,
+      "freeze_thaw_frequency": 0.0255,
+      "deforestation_history": 0.0036,
+      "lithology_susceptibility": 0.0177,
+      "seismic_activity": 0.0184,
+      "distance_to_fault_km": 0.096,
+      "road_proximity_km": 0.0209,
+      "historical_landslide_density": 0.1341,
+      "slope_stability_factor": 0.0405,
+      "rain_on_snow_score": 0.0522
+    }
+  },
+  "availability_hma": {
+    "slope": 100.0,
+    "curvature": 100.0,
+    "terrain_roughness": 100.0,
+    "relative_relief": 100.0,
+    "twi": 100.0,
+    "rainfall_7d": 100.0,
+    "monthly_rainfall_anomaly": 100.0,
+    "soil_moisture": 100.0,
+    "vegetation_loss": 1.1627906976744187,
+    "bare_soil_index": 1.744186046511628,
+    "drainage_density": 100.0,
+    "toe_erosion_proxy": 100.0,
+    "insar_deformation": 0.0,
+    "freeze_thaw_frequency": 90.69767441860465,
+    "deforestation_history": 100.0,
+    "lithology_susceptibility": 91.86046511627907,
+    "seismic_activity": 100.0,
+    "distance_to_fault_km": 100.0,
+    "road_proximity_km": 100.0,
+    "historical_landslide_density": 100.0,
+    "slope_stability_factor": 90.69767441860465,
+    "rain_on_snow_score": 100.0
+  },
+  "availability_glo": {
+    "slope": 100.0,
+    "curvature": 100.0,
+    "terrain_roughness": 100.0,
+    "relative_relief": 100.0,
+    "twi": 100.0,
+    "rainfall_7d": 100.0,
+    "monthly_rainfall_anomaly": 100.0,
+    "soil_moisture": 100.0,
+    "vegetation_loss": 1.1627906976744187,
+    "bare_soil_index": 1.744186046511628,
+    "drainage_density": 100.0,
+    "toe_erosion_proxy": 100.0,
+    "insar_deformation": 0.0,
+    "freeze_thaw_frequency": 90.69767441860465,
+    "deforestation_history": 100.0,
+    "lithology_susceptibility": 91.86046511627907,
+    "seismic_activity": 100.0,
+    "distance_to_fault_km": 100.0,
+    "road_proximity_km": 100.0,
+    "historical_landslide_density": 100.0,
+    "slope_stability_factor": 90.69767441860465,
+    "rain_on_snow_score": 100.0
+  }
+}

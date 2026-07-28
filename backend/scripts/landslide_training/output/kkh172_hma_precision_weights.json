@@ -1,0 +1,93 @@
+{
+  "run": "kkh172_hma_precision_classweight_neg1.5",
+  "generated_at": "2026-07-25T18:06:48.025660+00:00",
+  "method": "LogisticRegression class_weight={0:1.5,1:1.0}, 5-fold StratifiedGroupKFold spatial blocks, HMA-8m rows n=172",
+  "threshold": 0.5,
+  "oof": {
+    "precision": 0.8260869565217391,
+    "recall": 0.6627906976744186,
+    "f1": 0.7354838709677419,
+    "f0_5": 0.787292817679558,
+    "auc": 0.8500540832882639,
+    "tp": 57,
+    "fn": 29,
+    "fp": 12,
+    "tn": 74
+  },
+  "fold_metrics": [
+    {
+      "auc": 0.8796296296296297,
+      "precision": 0.9166666666666666,
+      "recall": 0.6111111111111112
+    },
+    {
+      "auc": 0.8719723183391003,
+      "precision": 0.8125,
+      "recall": 0.7647058823529411
+    },
+    {
+      "auc": 0.9134948096885813,
+      "precision": 0.9166666666666666,
+      "recall": 0.6470588235294118
+    },
+    {
+      "auc": 0.8477508650519031,
+      "precision": 0.7272727272727273,
+      "recall": 0.9411764705882353
+    },
+    {
+      "auc": 0.8166089965397925,
+      "precision": 0.8571428571428571,
+      "recall": 0.35294117647058826
+    }
+  ],
+  "proposed_weights": {
+    "slope": 0.09005088749258507,
+    "curvature": 0.07636529719014461,
+    "terrain_roughness": 0.037287982563034276,
+    "relative_relief": 0.016719803499946204,
+    "twi": 0.03847581216921835,
+    "rainfall_7d": 0.2101184567216838,
+    "monthly_rainfall_anomaly": 0.09826149810007986,
+    "soil_moisture": 0.03620235313455861,
+    "vegetation_loss": 0.01421388099324866,
+    "bare_soil_index": 0.0036385024201928697,
+    "drainage_density": 0.07227119232021628,
+    "toe_erosion_proxy": 0.08467840228791954,
+    "insar_deformation": 0.00041584823866586585,
+    "freeze_thaw_frequency": 0.016020158232934237,
+    "deforestation_history": 0.004866154435413187,
+    "lithology_susceptibility": 0.04467276489474704,
+    "seismic_activity": 0.02678062420751768,
+    "distance_to_fault_km": 0.08177808186781868,
+    "road_proximity_km": 0.01924759317459985,
+    "historical_landslide_density": 0.14363688154709098,
+    "slope_stability_factor": 0.025876021718439265,
+    "rain_on_snow_score": 0.05942180278994501
+  },
+  "current_weights": {
+    "slope": 0.011,
+    "curvature": 0.008,
+    "terrain_roughness": 0.0,
+    "relative_relief": 0.0,
+    "twi": 0.018,
+    "rainfall_7d": 0.187,
+    "monthly_rainfall_anomaly": 0.103,
+    "soil_moisture": 0.031,
+    "vegetation_loss": 0.027,
+    "bare_soil_index": 0.013,
+    "drainage_density": 0.061,
+    "toe_erosion_proxy": 0.182,
+    "insar_deformation": 0.0,
+    "freeze_thaw_frequency": 0.018,
+    "deforestation_history": 0.005,
+    "lithology_susceptibility": 0.015,
+    "seismic_activity": 0.029,
+    "distance_to_fault_km": 0.15,
+    "road_proximity_km": 0.0,
+    "historical_landslide_density": 0.162,
+    "slope_stability_factor": 0.043,
+    "rain_on_snow_score": 0.138
+  },
+  "banner": "RECOMMENDATION ONLY -- not auto-applied to any live corridor config."
+}

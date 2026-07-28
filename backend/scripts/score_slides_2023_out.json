@@ -1,0 +1,167 @@
+{
+  "1": {
+    "sno": 1,
+    "location": "Swat",
+    "lat": 35.14069136,
+    "lon": 72.53469599,
+    "date": null,
+    "reason": "flood induced landslides",
+    "skipped": true,
+    "reason_skip": "no parseable date -- dynamic factors need one"
+  },
+  "2": {
+    "sno": 2,
+    "location": "Skardu, 2023",
+    "lat": 35.69000164,
+    "lon": 74.60049818,
+    "date": "2023-07-24",
+    "reason": "flood induced landslides",
+    "skipped": false,
+    "distance_to_corridor_km": 132.8,
+    "nearest_segment": "thakot_dasu_kkh_seg_104",
+    "score": 59.53914377917185,
+    "risk_level": "elevated",
+    "confidence_pct": 95.9266802443992,
+    "flagged_elevated_or_above": true,
+    "factors": [
+      {
+        "name": "slope",
+        "available": true,
+        "raw_value": 36.191678740533355,
+        "normalized_score": 0.8042595275674079,
+        "weight": 0.011,
+        "data_source": "borrowed_segment_terrain"
+      },
+      {
+        "name": "curvature",
+        "available": true,
+        "raw_value": 0.00021229823340643102,
+        "normalized_score": 0.4893850883296785,
+        "weight": 0.008,
+        "data_source": "borrowed_segment_terrain"
+      },
+      {
+        "name": "terrain_roughness",
+        "available": true,
+        "raw_value": 137.17710252295058,
+        "normalized_score": 1.0,
+        "weight": 0.0,
+        "data_source": "borrowed_segment_terrain"
+      },
+      {
+        "name": "relative_relief",
+        "available": true,
+        "raw_value": 2790.529541015625,
+        "normalized_score": 1.0,
+        "weight": 0.0,
+        "data_source": "borrowed_segment_terrain"
+      },
+      {
+        "name": "rainfall_7d",
+        "available": true,
+        "raw_value": 58.9,
+        "normalized_score": 0.2945,
+        "weight": 0.187,
+        "data_source": "historical_open_meteo_archive"
+      },
+      {
+        "name": "monthly_rainfall_anomaly",
+        "available": true,
+        "raw_value": 54.90418297960024,
+        "normalized_score": 0.6531090998430789,
+        "weight": 0.103,
+        "data_source": "historical_archive_vs_climatology"
+      },
+      {
+        "name": "soil_moisture",
+        "available": true,
+        "raw_value": 0.3365112990140915,
+        "normalized_score": 0.7162782475352287,
+        "weight": 0.031,
+        "data_source": "real_era5_reanalysis_31km"
+      },
+      {
+        "name": "vegetation_loss",
+        "available": false,
+        "raw_value": null,
+        "normalized_score": null,
+        "weight": 0.027,
+        "data_source": "historical_sentinel2_stac"
+      },
+      {
+        "name": "bare_soil_index",
+        "available": false,
+        "raw_value": null,
+        "normalized_score": null,
+        "weight": 0.013,
+        "data_source": "historical_sentinel2_stac"
+      },
+      {
+        "name": "drainage_density",
+        "available": true,
+        "raw_value": 14.017479613406282,
+        "normalized_score": 1.0,
+        "weight": 0.061,
+        "data_source": "borrowed_segment_hydrology"
+      },
+      {
+        "name": "toe_erosion_proxy",
+        "available": true,
+        "raw_value": 0.6031946456755559,
+        "normalized_score": 0.6031946456755559,
+        "weight": 0.182,
+        "data_source": "borrowed_segment_hydrology"
+      },
+      {
+        "name": "insar_deformation",
+        "available": false,
+        "raw_value": null,
+        "normalized_score": null,
+        "weight": 0.0,
+        "data_source": "tier2_not_built"
+      },
+      {
+        "name": "seismic_activity",
+        "available": true,
+        "raw_value": 0.0,
+        "normalized_score": 0.0,
+        "weight": 0.029,
+        "data_source": "historical_usgs_window_query"
+      },
+      {
+        "name": "distance_to_fault_km",
+        "available": true,
+        "raw_value": 11.612028245042941,
+        "normalized_score": 0.41939858774785294,
+        "weight": 0.15,
+        "data_source": "borrowed_segment_faults"
+      },
+      {
+        "name": "historical_landslide_density",
+        "available": true,
+        "raw_value": 4.0,
+        "normalized_score": 1.0,
+        "weight": 0.162,
+        "data_source": "nearest_segment_density"
+      },
+      {
+        "name": "freeze_thaw_frequency",
+        "available": true,
+        "raw_value": 1.3098703762269337,
+        "normalized_score": 0.43662345874231123,
+        "weight": 0.018,
+        "data_source": "historical_era5_cds_query+real_smap"
+      }
+    ]
+  },
+  "3": {
+    "sno": 3,
+    "location": "Zhob-Dera Ismail Khan highway",
+    "lat": 31.6047657,
+    "lon": 70.15016133,
+    "date": null,
+    "reason": "moonsoon trigred",
+    "skipped": true,
+    "reason_skip": "no parseable date -- dynamic factors need one"
+  }
+}

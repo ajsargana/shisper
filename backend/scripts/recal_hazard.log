@@ -1,0 +1,458 @@
+2026-07-25 07:01:26,717 INFO: cached HMA tiles: 5
+2026-07-25 07:01:26,832 INFO: segments: 104
+2026-07-25 07:01:26,899 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:28,929 INFO: thakot_dasu_kkh_seg_003 seg3 cell=8.0m slope 27.3->33.4 relief 1646->1542 toe 0.454->0.557
+2026-07-25 07:01:28,964 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:30,650 INFO: thakot_dasu_kkh_seg_004 seg4 cell=8.0m slope 25.9->32.2 relief 1604->1419 toe 0.432->0.537
+2026-07-25 07:01:30,677 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:32,141 INFO: thakot_dasu_kkh_seg_005 seg5 cell=8.0m slope 25.2->31.3 relief 1592->1431 toe 0.420->0.522
+2026-07-25 07:01:32,176 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:34,067 INFO: thakot_dasu_kkh_seg_006 seg6 cell=8.0m slope 27.6->32.7 relief 2141->1922 toe 0.460->0.544
+2026-07-25 07:01:34,099 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:35,530 INFO: thakot_dasu_kkh_seg_007 seg7 cell=8.0m slope 26.9->32.5 relief 2159->1640 toe 0.448->0.542
+2026-07-25 07:01:35,565 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:37,323 INFO: thakot_dasu_kkh_seg_008 seg8 cell=8.0m slope 26.9->32.2 relief 1827->1414 toe 0.448->0.536
+2026-07-25 07:01:37,375 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:39,057 INFO: thakot_dasu_kkh_seg_009 seg9 cell=8.0m slope 27.3->32.6 relief 1774->1304 toe 0.455->0.544
+2026-07-25 07:01:39,087 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:40,797 INFO: thakot_dasu_kkh_seg_010 seg10 cell=8.0m slope 25.4->32.5 relief 1642->1319 toe 0.277->0.541
+2026-07-25 07:01:40,827 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:42,411 INFO: thakot_dasu_kkh_seg_011 seg11 cell=8.0m slope 28.4->33.0 relief 2012->1588 toe 0.473->0.550
+2026-07-25 07:01:42,442 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:44,112 INFO: thakot_dasu_kkh_seg_012 seg12 cell=8.0m slope 28.6->33.3 relief 2092->1574 toe 0.477->0.555
+2026-07-25 07:01:44,143 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:45,904 INFO: thakot_dasu_kkh_seg_013 seg13 cell=8.0m slope 29.9->35.4 relief 2092->1566 toe 0.498->0.589
+2026-07-25 07:01:45,936 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:47,636 INFO: thakot_dasu_kkh_seg_014 seg14 cell=8.0m slope 31.7->37.5 relief 2091->1566 toe 0.529->0.625
+2026-07-25 07:01:47,674 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:49,321 INFO: thakot_dasu_kkh_seg_015 seg15 cell=8.0m slope 33.2->39.0 relief 2121->1596 toe 0.553->0.650
+2026-07-25 07:01:49,352 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:51,038 INFO: thakot_dasu_kkh_seg_016 seg16 cell=8.0m slope 34.3->40.8 relief 2122->1596 toe 0.572->0.680
+2026-07-25 07:01:51,068 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:52,607 INFO: thakot_dasu_kkh_seg_017 seg17 cell=8.0m slope 34.7->41.4 relief 2121->1596 toe 0.578->0.689
+2026-07-25 07:01:52,636 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:54,233 INFO: thakot_dasu_kkh_seg_018 seg18 cell=8.0m slope 35.1->41.6 relief 2256->1708 toe 0.584->0.694
+2026-07-25 07:01:54,267 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:56,013 INFO: thakot_dasu_kkh_seg_019 seg19 cell=8.0m slope 35.4->41.2 relief 2082->1826 toe 0.590->0.687
+2026-07-25 07:01:56,042 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:57,575 INFO: thakot_dasu_kkh_seg_020 seg20 cell=8.0m slope 34.9->41.6 relief 2080->1717 toe 0.582->0.693
+2026-07-25 07:01:57,612 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:01:59,247 INFO: thakot_dasu_kkh_seg_021 seg21 cell=8.0m slope 34.2->40.1 relief 2069->1509 toe 0.571->0.668
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:00,854 INFO: thakot_dasu_kkh_seg_022 seg22 cell=8.0m slope 34.9->41.4 relief 2165->1720 toe 0.582->0.691
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:02,411 INFO: thakot_dasu_kkh_seg_023 seg23 cell=8.0m slope 35.0->41.5 relief 2337->1910 toe 0.583->0.692
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:04,159 INFO: thakot_dasu_kkh_seg_024 seg24 cell=8.0m slope 34.4->41.6 relief 2389->1886 toe 0.573->0.693
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:06,005 INFO: thakot_dasu_kkh_seg_025 seg25 cell=8.0m slope 34.0->40.5 relief 2389->1886 toe 0.567->0.675
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:07,575 INFO: thakot_dasu_kkh_seg_026 seg26 cell=8.0m slope 33.8->40.1 relief 2259->1886 toe 0.564->0.668
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:09,495 INFO: thakot_dasu_kkh_seg_027 seg27 cell=8.0m slope 34.0->39.5 relief 2110->1715 toe 0.567->0.658
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:11,105 INFO: thakot_dasu_kkh_seg_028 seg28 cell=8.0m slope 34.0->38.5 relief 2217->1500 toe 0.567->0.642
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:12,576 INFO: thakot_dasu_kkh_seg_029 seg29 cell=8.1m slope 33.5->38.2 relief 2304->1724 toe 0.558->0.636
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:14,263 INFO: thakot_dasu_kkh_seg_030 seg30 cell=8.0m slope 33.8->38.6 relief 2351->1864 toe 0.564->0.644
+2026-07-25 07:02:14,356 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-400.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-156211.3445606921, right=-1053632.9089601776, top=-56211.34456069209)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:15,878 INFO: thakot_dasu_kkh_seg_031 seg31 cell=8.1m slope 32.9->38.8 relief 2175->1850 toe 0.549->0.646
+2026-07-25 07:02:15,961 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-400.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-156211.3445606921, right=-1053632.9089601776, top=-56211.34456069209)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:17,099 INFO: thakot_dasu_kkh_seg_032 seg32 cell=8.1m slope 33.4->38.7 relief 2394->1993 toe 0.556->0.645
+2026-07-25 07:02:17,203 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-400.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-156211.3445606921, right=-1053632.9089601776, top=-56211.34456069209)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:18,550 INFO: thakot_dasu_kkh_seg_033 seg33 cell=8.0m slope 33.5->39.4 relief 2490->1995 toe 0.559->0.656
+2026-07-25 07:02:18,637 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-400.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-156211.3445606921, right=-1053632.9089601776, top=-56211.34456069209)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:20,126 INFO: thakot_dasu_kkh_seg_034 seg34 cell=8.0m slope 33.7->38.6 relief 2375->1787 toe 0.562->0.644
+2026-07-25 07:02:20,215 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-400.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-156211.3445606921, right=-1053632.9089601776, top=-56211.34456069209)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:21,762 INFO: thakot_dasu_kkh_seg_035 seg35 cell=8.0m slope 33.8->39.8 relief 2351->2017 toe 0.563->0.664
+2026-07-25 07:02:21,856 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-400.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-156211.3445606921, right=-1053632.9089601776, top=-56211.34456069209)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:23,470 INFO: thakot_dasu_kkh_seg_036 seg36 cell=8.0m slope 34.3->40.5 relief 2441->2218 toe 0.571->0.675
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:25,055 INFO: thakot_dasu_kkh_seg_037 seg37 cell=8.0m slope 34.3->40.4 relief 2360->1922 toe 0.571->0.674
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:26,565 INFO: thakot_dasu_kkh_seg_038 seg38 cell=8.1m slope 34.9->40.5 relief 2363->1838 toe 0.581->0.675
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:28,102 INFO: thakot_dasu_kkh_seg_039 seg39 cell=8.1m slope 34.5->40.3 relief 2421->1999 toe 0.576->0.671
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:29,781 INFO: thakot_dasu_kkh_seg_040 seg40 cell=8.0m slope 34.9->39.5 relief 2367->1952 toe 0.581->0.658
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:31,498 INFO: thakot_dasu_kkh_seg_041 seg41 cell=8.0m slope 34.8->39.2 relief 2254->1800 toe 0.579->0.653
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:33,192 INFO: thakot_dasu_kkh_seg_042 seg42 cell=8.0m slope 34.4->39.6 relief 2396->2099 toe 0.573->0.660
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:34,778 INFO: thakot_dasu_kkh_seg_043 seg43 cell=8.0m slope 35.1->39.5 relief 2484->2191 toe 0.585->0.659
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:36,436 INFO: thakot_dasu_kkh_seg_044 seg44 cell=8.0m slope 35.9->39.6 relief 2431->2043 toe 0.598->0.661
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:38,110 INFO: thakot_dasu_kkh_seg_045 seg45 cell=8.0m slope 34.9->37.6 relief 2099->1699 toe 0.581->0.627
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:39,953 INFO: thakot_dasu_kkh_seg_046 seg46 cell=8.0m slope 35.4->37.9 relief 2101->1562 toe 0.590->0.631
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:41,384 INFO: thakot_dasu_kkh_seg_047 seg47 cell=8.0m slope 35.0->37.4 relief 2102->1527 toe 0.584->0.624
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:43,034 INFO: thakot_dasu_kkh_seg_048 seg48 cell=8.0m slope 34.8->37.9 relief 2104->1527 toe 0.580->0.632
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:44,824 INFO: thakot_dasu_kkh_seg_049 seg49 cell=8.0m slope 34.7->38.9 relief 2104->1660 toe 0.579->0.649
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:46,695 INFO: thakot_dasu_kkh_seg_050 seg50 cell=8.0m slope 34.6->38.6 relief 2424->1860 toe 0.577->0.643
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:48,659 INFO: thakot_dasu_kkh_seg_051 seg51 cell=8.0m slope 34.3->38.1 relief 2240->1593 toe 0.572->0.635
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:50,580 INFO: thakot_dasu_kkh_seg_052 seg52 cell=8.0m slope 34.8->38.3 relief 2185->1595 toe 0.581->0.639
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:02:55,336 INFO: thakot_dasu_kkh_seg_053 seg53 cell=8.0m slope 35.8->38.0 relief 2164->1692 toe 0.597->0.633
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:01,494 INFO: thakot_dasu_kkh_seg_054 seg54 cell=8.1m slope 35.1->38.0 relief 2273->1701 toe 0.585->0.634
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:03,989 INFO: thakot_dasu_kkh_seg_055 seg55 cell=8.1m slope 35.4->38.2 relief 2273->1702 toe 0.590->0.637
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:06,014 INFO: thakot_dasu_kkh_seg_056 seg56 cell=8.0m slope 35.3->37.8 relief 2367->1830 toe 0.589->0.630
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:07,809 INFO: thakot_dasu_kkh_seg_057 seg57 cell=8.0m slope 35.2->37.5 relief 2438->1839 toe 0.586->0.625
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:09,819 INFO: thakot_dasu_kkh_seg_058 seg58 cell=8.0m slope 35.1->37.8 relief 2465->1893 toe 0.584->0.630
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:11,571 INFO: thakot_dasu_kkh_seg_059 seg59 cell=8.0m slope 34.9->37.0 relief 2502->1943 toe 0.582->0.616
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:13,375 INFO: thakot_dasu_kkh_seg_060 seg60 cell=8.0m slope 34.9->36.5 relief 2509->1939 toe 0.581->0.609
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:19,030 INFO: thakot_dasu_kkh_seg_061 seg61 cell=8.0m slope 34.6->36.6 relief 2587->1961 toe 0.577->0.609
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:21,085 INFO: thakot_dasu_kkh_seg_062 seg62 cell=8.1m slope 35.1->37.4 relief 2753->2197 toe 0.585->0.623
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:22,797 INFO: thakot_dasu_kkh_seg_063 seg63 cell=8.0m slope 35.6->38.3 relief 2753->2198 toe 0.473->0.638
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:24,357 INFO: thakot_dasu_kkh_seg_064 seg64 cell=8.0m slope 34.9->37.7 relief 2569->2197 toe 0.581->0.628
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:26,003 INFO: thakot_dasu_kkh_seg_065 seg65 cell=8.0m slope 35.8->37.6 relief 2746->2205 toe 0.596->0.627
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:27,789 INFO: thakot_dasu_kkh_seg_066 seg66 cell=8.0m slope 36.3->38.1 relief 2787->2406 toe 0.605->0.635
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:29,734 INFO: thakot_dasu_kkh_seg_067 seg67 cell=8.0m slope 36.0->37.9 relief 2889->2398 toe 0.599->0.631
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:31,606 INFO: thakot_dasu_kkh_seg_068 seg68 cell=8.0m slope 36.5->38.0 relief 2973->2415 toe 0.608->0.633
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:33,410 INFO: thakot_dasu_kkh_seg_069 seg69 cell=8.0m slope 37.1->39.3 relief 2974->2416 toe 0.618->0.655
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:35,025 INFO: thakot_dasu_kkh_seg_070 seg70 cell=8.0m slope 38.1->40.2 relief 2974->2416 toe 0.635->0.671
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:36,589 INFO: thakot_dasu_kkh_seg_071 seg71 cell=8.0m slope 38.9->41.2 relief 2867->2248 toe 0.648->0.687
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:39,075 INFO: thakot_dasu_kkh_seg_072 seg72 cell=8.0m slope 39.2->41.1 relief 2854->2362 toe 0.654->0.686
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:40,847 INFO: thakot_dasu_kkh_seg_073 seg73 cell=8.0m slope 40.0->41.2 relief 2706->2198 toe 0.667->0.686
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:42,544 INFO: thakot_dasu_kkh_seg_074 seg74 cell=8.0m slope 40.6->42.2 relief 2651->2014 toe 0.676->0.703
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:43,863 INFO: thakot_dasu_kkh_seg_075 seg75 cell=8.0m slope 39.7->41.5 relief 2955->2248 toe 0.662->0.691
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:45,572 INFO: thakot_dasu_kkh_seg_076 seg76 cell=8.0m slope 39.6->41.1 relief 3194->2817 toe 0.661->0.684
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:46,947 INFO: thakot_dasu_kkh_seg_077 seg77 cell=8.0m slope 40.1->42.1 relief 3198->2709 toe 0.668->0.701
+2026-07-25 07:03:47,025 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:48,249 INFO: thakot_dasu_kkh_seg_078 seg78 cell=8.0m slope 40.3->42.4 relief 2922->2059 toe 0.671->0.706
+2026-07-25 07:03:48,337 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:50,195 INFO: thakot_dasu_kkh_seg_079 seg79 cell=8.0m slope 40.3->42.6 relief 3141->2631 toe 0.672->0.710
+2026-07-25 07:03:50,372 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:52,599 INFO: thakot_dasu_kkh_seg_080 seg80 cell=8.0m slope 40.5->42.3 relief 3367->2770 toe 0.675->0.705
+2026-07-25 07:03:52,702 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:54,526 INFO: thakot_dasu_kkh_seg_081 seg81 cell=8.0m slope 40.2->42.3 relief 3358->2871 toe 0.670->0.705
+2026-07-25 07:03:54,666 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:56,486 INFO: thakot_dasu_kkh_seg_082 seg82 cell=8.0m slope 40.3->42.1 relief 3279->2861 toe 0.672->0.701
+2026-07-25 07:03:56,604 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:58,094 INFO: thakot_dasu_kkh_seg_083 seg83 cell=8.1m slope 41.0->43.3 relief 3094->2870 toe 0.684->0.722
+2026-07-25 07:03:58,177 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:03:59,865 INFO: thakot_dasu_kkh_seg_084 seg84 cell=8.0m slope 42.3->43.9 relief 3061->2575 toe 0.706->0.732
+2026-07-25 07:03:59,955 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:01,548 INFO: thakot_dasu_kkh_seg_085 seg85 cell=8.1m slope 42.3->44.4 relief 3245->2470 toe 0.705->0.740
+2026-07-25 07:04:01,640 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:03,284 INFO: thakot_dasu_kkh_seg_086 seg86 cell=8.0m slope 42.3->44.2 relief 3443->2829 toe 0.704->0.737
+2026-07-25 07:04:03,369 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:04,862 INFO: thakot_dasu_kkh_seg_087 seg87 cell=8.0m slope 42.1->44.5 relief 3444->2852 toe 0.701->0.742
+2026-07-25 07:04:04,964 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:06,871 INFO: thakot_dasu_kkh_seg_088 seg88 cell=8.0m slope 42.8->45.3 relief 3443->2852 toe 0.714->0.755
+2026-07-25 07:04:06,981 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:08,608 INFO: thakot_dasu_kkh_seg_089 seg89 cell=8.0m slope 42.8->46.2 relief 3442->2914 toe 0.714->0.769
+2026-07-25 07:04:08,708 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:10,289 INFO: thakot_dasu_kkh_seg_090 seg90 cell=8.0m slope 42.3->45.7 relief 3405->3191 toe 0.704->0.762
+2026-07-25 07:04:10,391 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:12,096 INFO: thakot_dasu_kkh_seg_091 seg91 cell=8.0m slope 42.2->46.4 relief 3869->3246 toe 0.704->0.774
+2026-07-25 07:04:12,184 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-368.tif' mode='r'>, bounds=BoundingBox(left=-1053632.9089601776, bottom=-56211.34456069209, right=-953632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:13,880 INFO: thakot_dasu_kkh_seg_092 seg92 cell=8.0m slope 42.4->46.5 relief 3765->3055 toe 0.707->0.775
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:15,713 INFO: thakot_dasu_kkh_seg_093 seg93 cell=8.0m slope 41.5->45.8 relief 3268->2634 toe 0.692->0.763
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:17,722 INFO: thakot_dasu_kkh_seg_094 seg94 cell=8.0m slope 41.2->45.2 relief 3064->2468 toe 0.687->0.753
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:19,507 INFO: thakot_dasu_kkh_seg_095 seg95 cell=8.0m slope 39.8->44.5 relief 2716->2397 toe 0.664->0.742
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:21,142 INFO: thakot_dasu_kkh_seg_096 seg96 cell=8.0m slope 38.9->43.7 relief 2506->1912 toe 0.648->0.728
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:22,958 INFO: thakot_dasu_kkh_seg_097 seg97 cell=8.0m slope 39.4->43.7 relief 3121->2507 toe 0.656->0.728
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:24,602 INFO: thakot_dasu_kkh_seg_098 seg98 cell=8.0m slope 37.4->42.1 relief 2640->2473 toe 0.623->0.701
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:26,397 INFO: thakot_dasu_kkh_seg_099 seg99 cell=8.0m slope 36.9->41.3 relief 2640->2129 toe 0.615->0.688
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:28,277 INFO: thakot_dasu_kkh_seg_100 seg100 cell=8.0m slope 37.5->41.3 relief 2897->2256 toe 0.626->0.689
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:30,091 INFO: thakot_dasu_kkh_seg_101 seg101 cell=8.0m slope 37.2->41.5 relief 2934->2277 toe 0.619->0.691
+2026-07-25 07:04:30,126 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:31,934 INFO: thakot_dasu_kkh_seg_102 seg102 cell=8.0m slope 36.1->41.1 relief 2515->2242 toe 0.602->0.685
+2026-07-25 07:04:31,975 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:33,827 INFO: thakot_dasu_kkh_seg_103 seg103 cell=8.0m slope 36.5->40.6 relief 2753->2055 toe 0.608->0.677
+2026-07-25 07:04:33,864 INFO: Skipping source: src=<open DatasetReader name='/data/_hma_dem_cache/HMA_DEM8m_MOS_20170716_tile-367.tif' mode='r'>, bounds=BoundingBox(left=-1153632.9089601776, bottom=-56211.34456069209, right=-1053632.9089601776, top=43788.65543930791)
+/srv/app/scripts/recalibrate_hazard_to_hma.py:136: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  arr = src.read(1).astype("float64")
+2026-07-25 07:04:35,584 INFO: thakot_dasu_kkh_seg_104 seg104 cell=8.1m slope 36.2->39.9 relief 2791->2305 toe 0.603->0.666
+2026-07-25 07:04:35,584 INFO: done: 104/104 segments recomputed on HMA 8m
+2026-07-25 07:04:35,585 INFO: mean slope delta (HMA-GLO30): +4.041 (n=104)
+2026-07-25 07:04:35,585 INFO: mean relief delta (HMA-GLO30): -481.696 (n=104)
+2026-07-25 07:04:35,585 INFO: mean toe delta (HMA-GLO30): +0.070 (n=104)
+2026-07-25 07:04:35,586 INFO: mean drainage delta (HMA-GLO30): -8.766 (n=104)

@@ -1,0 +1,20 @@
+2026-07-26 14:45:41,895 INFO: 316 points -> 142 unique 0.10deg cells
+2026-07-26 14:45:42,063 INFO: reused 7/142 cells from the corridor cache
+2026-07-26 14:45:42,063 INFO: prioritised 65 positive-event cells ahead of 70 others
+2026-07-26 14:45:42,063 INFO: 135 cells to fetch in 34 requests
+2026-07-26 14:45:42,119 INFO: progress 1/34 chunks (12 cells held)
+2026-07-26 14:45:42,173 INFO: progress 2/34 chunks (16 cells held)
+2026-07-26 14:45:43,124 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.1%2C34.1%2C34.2%2C34.2&longitude=74.0%2C74.1%2C72.9%2C73.2&start_date=2006-01-01&end_date=2026-07-26&daily=precipitation_sum%2Ctemperature_2m_min%2Ctemperature_2m_max&timezone=UTC "HTTP/1.1 429 Too Many Requests"
+2026-07-26 14:45:43,126 INFO: chunk 2 rate limited (429) -- waiting 65s
+2026-07-26 14:46:48,821 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.1%2C34.1%2C34.2%2C34.2&longitude=74.0%2C74.1%2C72.9%2C73.2&start_date=2006-01-01&end_date=2026-07-26&daily=precipitation_sum%2Ctemperature_2m_min%2Ctemperature_2m_max&timezone=UTC "HTTP/1.1 429 Too Many Requests"
+2026-07-26 14:46:48,824 INFO: chunk 2 rate limited (429) -- waiting 130s
+2026-07-26 14:48:59,568 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.1%2C34.1%2C34.2%2C34.2&longitude=74.0%2C74.1%2C72.9%2C73.2&start_date=2006-01-01&end_date=2026-07-26&daily=precipitation_sum%2Ctemperature_2m_min%2Ctemperature_2m_max&timezone=UTC "HTTP/1.1 429 Too Many Requests"
+2026-07-26 14:48:59,570 INFO: chunk 2 rate limited (429) -- waiting 260s
+2026-07-26 14:53:20,287 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.1%2C34.1%2C34.2%2C34.2&longitude=74.0%2C74.1%2C72.9%2C73.2&start_date=2006-01-01&end_date=2026-07-26&daily=precipitation_sum%2Ctemperature_2m_min%2Ctemperature_2m_max&timezone=UTC "HTTP/1.1 429 Too Many Requests"
+2026-07-26 14:53:20,289 INFO: chunk 2 rate limited (429) -- waiting 520s
+2026-07-26 15:02:00,944 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.1%2C34.1%2C34.2%2C34.2&longitude=74.0%2C74.1%2C72.9%2C73.2&start_date=2006-01-01&end_date=2026-07-26&daily=precipitation_sum%2Ctemperature_2m_min%2Ctemperature_2m_max&timezone=UTC "HTTP/1.1 429 Too Many Requests"
+2026-07-26 15:02:00,946 INFO: chunk 2 rate limited (429) -- waiting 1040s
+2026-07-26 15:19:21,618 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.1%2C34.1%2C34.2%2C34.2&longitude=74.0%2C74.1%2C72.9%2C73.2&start_date=2006-01-01&end_date=2026-07-26&daily=precipitation_sum%2Ctemperature_2m_min%2Ctemperature_2m_max&timezone=UTC "HTTP/1.1 429 Too Many Requests"
+2026-07-26 15:19:21,621 WARNING: chunk 2: still rate limited after 6 attempts -- daily quota exhausted, stopping here
+2026-07-26 15:19:23,996 INFO: wrote /srv/app/scripts/landslide_training/output/regional_history/regional_daily_history.csv.gz (112680 rows, 15/142 cells fetched)
+2026-07-26 15:19:23,997 WARNING: 127 cells still unfetched (daily API quota) -- re-run to resume; positive-event cells were fetched first so recall is already computable

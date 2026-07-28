@@ -8,7 +8,12 @@ import math
 import numpy as np
 import rasterio
 from geoalchemy2.shape import to_shape
+from pyproj import Transformer
 from rasterio.warp import Resampling, calculate_default_transform, reproject
+from shapely.geometry import Point
+from shapely.geometry.base import BaseGeometry
+from shapely.ops import nearest_points
+from shapely.ops import transform as shapely_transform
 
 
 def reproject_array(
@@ -70,6 +75,107 @@ def aoi_representative_point(aoi) -> tuple[float, float]:
         raise ValueError(f"AOI '{aoi.code}' has no lake_seed_point and no centroid to fall back to")
     centroid = to_shape(aoi.centroid)
     return centroid.y, centroid.x
+
+
+def slope_representative_point(
+    aoi,
+    offset_m: float = 1500.0,
+    side: str = "left",
+    river_wgs84: BaseGeometry | None = None,
+) -> tuple[float, float]:
+    """A (lat, lon) shifted off a corridor segment's centroid onto the adjacent
+    *slope* -- the real landslide failure surface -- for point-based soil
+    sampling (SoilGrids), instead of the centroid, which for a road-following
+    corridor segment sits on the valley floor next to the river and returns
+    unrepresentative alluvial fines (high clay/silt) rather than the thin
+    coarse colluvium/regolith of the slopes above.
+
+    PROTOTYPE (option 1). Derives everything from the AOI's own buffer polygon --
+    no new DB plumbing, no DEM read.
+
+    `offset_m` defaults to 1500m -- deliberately *larger* than the segment's
+    1200m half-width buffer. The point is to move far enough to genuinely clear
+    the river and the valley floor onto the slope, so the sample intentionally
+    leaves the 2.4km-wide segment footprint (soil on the hazard slope 1.5-2km
+    off the road still characterises that segment's slopes; the segment centroid
+    is not sacred). There is no "stay inside the boundary" cap.
+
+    Offset direction, in order of preference:
+      1. If `river_wgs84` is given (real RiverFeature geometry), search a fan of
+         bearings around "straight away from the nearest river point" and pick
+         the one whose offset point is *farthest from the whole river line*.
+         The fan matters because the Indus is sinuous: a straight 1.5-2km push
+         can curve back toward a downstream meander, and maximising distance to
+         the entire line avoids skimming it. Directly encodes "move well away
+         from the river," robust to the river switching banks along the corridor.
+      2. Else offset along the buffer polygon's principal (longest) axis toward
+         the chosen `side`. NOTE this corridor's segments are ~1km long but
+         buffered +/-1200m, so the polygon is *wider across the corridor than it
+         is long* -- its long axis is the cross-corridor (flank) direction, which
+         is exactly what we want to move along. This fallback assumes that
+         buffer-width >= segment-length; if that ever stops holding, pass the
+         river geometry (path 1) instead of relying on it.
+
+    Returns the centroid unchanged (same as `aoi_representative_point`) if the
+    AOI has no projected CRS or no usable boundary, so this is always a safe
+    drop-in for the soil sampler.
+    """
+    if side not in ("left", "right"):
+        raise ValueError(f"side must be 'left' or 'right', got {side!r}")
+    crs_projected = aoi.config_snapshot.get("crs_projected")
+    if crs_projected is None or aoi.boundary is None:
+        return aoi_representative_point(aoi)
+
+    boundary_wgs84 = to_shape(aoi.boundary)
+    to_proj = Transformer.from_crs("EPSG:4326", crs_projected, always_xy=True)
+    to_wgs = Transformer.from_crs(crs_projected, "EPSG:4326", always_xy=True)
+    boundary_proj = shapely_transform(lambda x, y, z=None: to_proj.transform(x, y), boundary_wgs84)
+    centroid = boundary_proj.centroid
+    cx, cy = centroid.x, centroid.y
+
+    def _point_at(direction: np.ndarray, dist: float) -> Point:
+        return Point(cx + direction[0] * dist, cy + direction[1] * dist)
+
+    if river_wgs84 is not None:
+        river_proj = shapely_transform(lambda x, y, z=None: to_proj.transform(x, y), river_wgs84)
+        nearest_river = nearest_points(river_proj, centroid)[0]
+        base = np.array([cx - nearest_river.x, cy - nearest_river.y], dtype=float)
+        norm = float(np.hypot(*base))
+        if norm == 0:
+            return aoi_representative_point(aoi)
+        base /= norm
+        # Fan +/-60deg around "straight away from the river"; pick the offset
+        # point that ends up farthest from the whole (sinuous) river line.
+        best_pt, best_clearance = None, -1.0
+        for deg in range(-60, 61, 10):
+            rad = math.radians(deg)
+            cos_a, sin_a = math.cos(rad), math.sin(rad)
+            rotated = np.array([base[0] * cos_a - base[1] * sin_a, base[0] * sin_a + base[1] * cos_a])
+            pt = _point_at(rotated, offset_m)
+            clearance = river_proj.distance(pt)
+            if clearance > best_clearance:
+                best_pt, best_clearance = pt, clearance
+        chosen = best_pt
+    else:
+        # Principal (longest) axis of the buffer = cross-corridor flank
+        # direction for this corridor (see docstring). `side` picks which flank.
+        rect_coords = list(boundary_proj.minimum_rotated_rectangle.exterior.coords)
+        edges = [
+            (rect_coords[i], rect_coords[i + 1], math.dist(rect_coords[i], rect_coords[i + 1]))
+            for i in range(len(rect_coords) - 1)
+        ]
+        (ax0, ay0), (ax1, ay1), _ = max(edges, key=lambda e: e[2])
+        direction = np.array([ax1 - ax0, ay1 - ay0], dtype=float)
+        norm = float(np.hypot(*direction))
+        if norm == 0:
+            return aoi_representative_point(aoi)
+        direction /= norm
+        if side == "right":
+            direction = -direction
+        chosen = _point_at(direction, offset_m)
+
+    lon, lat = to_wgs.transform(chosen.x, chosen.y)
+    return lat, lon
 
 
 def lake_window_bbox(aoi) -> tuple[float, float, float, float]:

@@ -151,11 +151,13 @@ async def test_ensure_climatology_with_anchor_date_never_returns_a_cached_row_un
 
 
 # ---- compute_rainfall_forecast_metrics -------------------------------------
-# The forward-looking counterpart to compute_rainfall_metrics: real Open-Meteo
-# forecast rows (WeatherForecast) projected `horizon_hours` ahead, feeding the
-# landslide hazard engine's forecast scoring path. Reuses the exact same
-# cumulative_precipitation_mm/monthly_anomaly_pct pure math already tested
-# above -- these tests cover the new wiring, not new math.
+# The forward-looking counterpart to compute_rainfall_metrics, feeding the
+# landslide hazard engine's forecast scoring path. `rainfall_forecast_mm` is a
+# rolling 7-day accumulation ENDING at the horizon: real observed antecedent
+# rain for the elapsed part of the window plus forecast rain for the part
+# still ahead. Reuses the exact same cumulative_precipitation_mm/
+# monthly_anomaly_pct pure math already tested above -- these tests cover the
+# new wiring, not new math.
 
 async def test_compute_rainfall_forecast_metrics_returns_none_without_ingested_forecast():
     db = AsyncMock()
@@ -167,13 +169,19 @@ async def test_compute_rainfall_forecast_metrics_returns_none_without_ingested_f
     assert result is None
 
 
-async def test_compute_rainfall_forecast_metrics_sums_forecast_precipitation_within_horizon(monkeypatch):
+async def test_compute_rainfall_forecast_metrics_sums_rolling_7d_window_ending_at_horizon(monkeypatch):
     monkeypatch.setattr(rainfall_service, "aoi_representative_point", lambda aoi: (35.0, 74.0))
     monkeypatch.setattr(rainfall_service, "ensure_climatology", AsyncMock(return_value=None))
 
     now = datetime.now(timezone.utc)
     issued_at = now - timedelta(hours=1)
-    in_window = [
+    # A 24h horizon's 7-day window is now-144h .. now+24h: real observed
+    # antecedent rain fills the elapsed part, forecast rain the part ahead.
+    observed_lead_in = [
+        SimpleNamespace(observed_at=now - timedelta(hours=100), precipitation_mm=9.0),
+        SimpleNamespace(observed_at=now - timedelta(hours=50), precipitation_mm=6.0),
+    ]
+    forecast_tail = [
         SimpleNamespace(valid_at=now + timedelta(hours=6), precipitation_mm=4.0),
         SimpleNamespace(valid_at=now + timedelta(hours=12), precipitation_mm=None),  # missing hour -- not treated as 0
         SimpleNamespace(valid_at=now + timedelta(hours=20), precipitation_mm=6.0),
@@ -182,15 +190,17 @@ async def test_compute_rainfall_forecast_metrics_sums_forecast_precipitation_wit
     db = AsyncMock()
     db.execute.side_effect = [
         _ScalarResult(issued_at),  # latest forecast_issued_at
-        _RowsResult(in_window),  # rainfall_forecast_mm rows
+        _RowsResult(observed_lead_in),  # observed antecedent rows (elapsed part of the window)
+        _RowsResult(forecast_tail),  # forecast rows (part of the window still ahead)
         _RowsResult([]),  # month-to-date observed rows (unused, climatology is None)
-        _RowsResult(in_window),  # forecast-within-month rows (unused, climatology is None)
+        _RowsResult(forecast_tail),  # forecast-within-month rows (unused, climatology is None)
     ]
     aoi = SimpleNamespace(id="aoi-1", config_snapshot={})
 
     result = await rainfall_service.compute_rainfall_forecast_metrics(db, aoi, horizon_hours=24)
 
-    assert result["rainfall_forecast_mm"] == pytest.approx(10.0)
+    # 15mm observed lead-in + 10mm forecast tail (None skipped) = full 7-day sum.
+    assert result["rainfall_forecast_mm"] == pytest.approx(25.0)
     assert result["forecast_issued_at"] == issued_at
     assert result["horizon_hours"] == 24
     assert result["projected_monthly_anomaly_pct"] is None
@@ -206,11 +216,16 @@ async def test_compute_rainfall_forecast_metrics_projects_monthly_anomaly_agains
 
     forecast_rows = [SimpleNamespace(valid_at=now + timedelta(minutes=30), precipitation_mm=5.0)]
     observed_rows = [SimpleNamespace(observed_at=now - timedelta(hours=2), precipitation_mm=20.0)]
+    # Antecedent lead-in for the rolling window -- doesn't feed the monthly
+    # anomaly (that uses month-to-date observed + forecast-within-month below),
+    # only rainfall_forecast_mm, which this test doesn't assert on.
+    lead_in_rows = [SimpleNamespace(observed_at=now - timedelta(hours=10), precipitation_mm=8.0)]
 
     db = AsyncMock()
     db.execute.side_effect = [
         _ScalarResult(now - timedelta(hours=1)),  # latest forecast_issued_at
-        _RowsResult(forecast_rows),  # rainfall_forecast_mm rows
+        _RowsResult(lead_in_rows),  # observed antecedent rows (rolling-window lead-in)
+        _RowsResult(forecast_rows),  # forecast-tail rows
         _RowsResult(observed_rows),  # month-to-date observed rows
         _RowsResult(forecast_rows),  # forecast-within-month rows (1h horizon stays within the same month)
     ]

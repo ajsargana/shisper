@@ -89,6 +89,13 @@
   .forecast-note .fc-trend{ font-weight:600; }
   .forecast-note .fc-trend.up{ color:var(--c-high); } .forecast-note .fc-trend.down{ color:var(--c-low); } .forecast-note .fc-trend.flat{ color:var(--txt-faint); }
   .forecast-note.na{ color:var(--txt-faint); font-style:italic; }
+  .forecast-note .fc-fan{ display:flex; gap:6px; margin-top:7px; flex-wrap:wrap; }
+  .forecast-note .fc-chip{ display:flex; flex-direction:column; align-items:center; gap:1px; padding:4px 7px 5px;
+    border:1px solid var(--chip); border-left:3px solid var(--chip); border-radius:5px; background:color-mix(in srgb, var(--chip) 11%, transparent); min-width:44px; }
+  .forecast-note .fc-chip.peak{ background:color-mix(in srgb, var(--chip) 22%, transparent); box-shadow:0 0 0 1px var(--chip); }
+  .forecast-note .fc-chip-lead{ font-size:9.5px; font-weight:700; color:var(--txt-dim); letter-spacing:.02em; }
+  .forecast-note .fc-chip-lvl{ font-size:9.5px; font-weight:700; color:var(--chip); text-transform:capitalize; }
+  .forecast-note .fc-chip-score{ font-size:11px; font-weight:700; color:var(--txt); }
   .hero-empty{ font-size:12.5px; color:var(--txt-dim); line-height:1.5; padding:4px 2px; }
   .hero-empty b{ color:var(--txt); }
 

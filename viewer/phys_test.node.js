@@ -24,10 +24,10 @@ const prelude = `
 `;
 const fn = new Function(prelude + chunk + `
   return { sim, allocSim, resetFlow: null, simStep, coreStep, releaseSlab, growActive,
-           setScenario: (s) => { scenario = s; }, SCENARIOS };
+           seedH, setScenario: (s) => { scenario = s; }, SCENARIOS };
 `);
 const P = fn();
-const { sim, allocSim, simStep, releaseSlab, SCENARIOS } = P;
+const { sim, allocSim, simStep, releaseSlab, seedH, SCENARIOS } = P;
 
 function setup(w, h, cell, bedFn) {
   allocSim(w, h, cell);
@@ -129,3 +129,64 @@ for (let j = 40; j < 80; j++) for (let i = 10; i < 30; i++) {
 sim.bi0 = 10; sim.bi1 = 30; sim.bj0 = 40; sim.bj1 = 80;
 pk = run(120);
 console.log(`  peak water speed ${pk.toFixed(1)} m/s (Manning n=0.05, S=0.02, h~1-2 m predicts ~2.8-4.5 m/s; old model would cap-crawl)`);
+
+// --- Built environment ------------------------------------------------------
+// sim.obs (resolved structures) and sim.bfrac (sub-grid built fraction) are
+// filled from real footprints by rasterizeBuildings() in the viewer; here they
+// are set directly to test the solver-side contract they feed.
+
+// Volume that got past column i, inside a j band.
+function passed(i0, j0, j1) {
+  let v = 0;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i < W; i++) v += sim.d[j * W + i];
+  return v * sim.area;
+}
+
+console.log("== T6: resolved buildings obstruct — 60 m wall across part of the path ==");
+const WALL_I = 85, WJ0 = 50, WJ1 = 70;
+P.setScenario("mudflow");
+setup(W, H, CELL, rampBed);
+sim.mu = 0.14; sim.xi = 300; sim.Es = 0; sim.hmin = 0.03; sim.erosionOn = false;
+releaseSlab(60, 60, 3e5);
+run(400);
+const openBehind = passed(WALL_I + 2, WJ0 + 2, WJ1 - 2);
+const openFlank = passed(WALL_I + 2, WJ1 + 3, WJ1 + 20);
+
+setup(W, H, CELL, rampBed);
+sim.mu = 0.14; sim.xi = 300; sim.Es = 0; sim.hmin = 0.03; sim.erosionOn = false;
+for (let j = WJ0; j <= WJ1; j++) { sim.obs[j * W + WALL_I] = 60; sim.obs[j * W + WALL_I + 1] = 60; }
+sim.obsOn = true;
+seedH();
+releaseSlab(60, 60, 3e5);
+run(400);
+const wallBehind = passed(WALL_I + 2, WJ0 + 2, WJ1 - 2);
+const wallFlank = passed(WALL_I + 2, WJ1 + 3, WJ1 + 20);
+const onWall = (() => { let v = 0; for (let j = WJ0; j <= WJ1; j++) v += sim.d[j * W + WALL_I]; return v; })();
+console.log(`  behind wall: ${(openBehind / 1e3).toFixed(0)}k -> ${(wallBehind / 1e3).toFixed(0)}k m3 (${(100 * (1 - wallBehind / openBehind)).toFixed(0)}% blocked)`);
+console.log(`  past the wall's flank: ${(openFlank / 1e3).toFixed(1)}k -> ${(wallFlank / 1e3).toFixed(1)}k m3 (diverted around, not through)`);
+console.log(`  depth standing on the wall cells: ${onWall.toFixed(2)} m (should be ~0 — it is not a reservoir)`);
+stats("  T6 final");
+
+console.log("== T7: sub-grid building drag — bfrac band on the runout path ==");
+P.setScenario("mudflow");
+setup(W, H, CELL, rampBed);
+sim.mu = 0.14; sim.xi = 300; sim.Es = 0; sim.hmin = 0.03; sim.erosionOn = false;
+sim.dragOn = false;
+releaseSlab(60, 60, 3e5);
+run(600);
+const bareRun = stats("  T7 bare ground");
+
+setup(W, H, CELL, rampBed);
+sim.mu = 0.14; sim.xi = 300; sim.Es = 0; sim.hmin = 0.03; sim.erosionOn = false;
+// 40% of every cell built-up from the slope break onward (a valley-floor town)
+for (let j = 0; j < H; j++) for (let i = 95; i < W; i++) sim.bfrac[j * W + i] = 0.4;
+sim.dragOn = true;
+seedH();
+releaseSlab(60, 60, 3e5);
+run(600);
+const builtRun = stats("  T7 through town");
+// Peak speed is not a useful comparison here: it occurs on the slope above
+// i=95, outside the built band, so it is identical in both runs by construction.
+console.log(`  runout ${bareRun.far.toFixed(0)} -> ${builtRun.far.toFixed(0)} m (${(100 * (1 - builtRun.far / bareRun.far)).toFixed(0)}% shorter), H/L ${bareRun.drop / bareRun.far > 0 ? (bareRun.drop / bareRun.far).toFixed(3) : "-"} -> ${(builtRun.drop / builtRun.far).toFixed(3)}`);
+console.log(`  xi cut to 1/(1+8*0.4) = 1/4.2 in the built band. Modest by design: Voellmy drag is`);
+console.log(`  u^2/(xi*h), so it acts on fast flow, while the distal tail is governed by Coulomb mu.`);

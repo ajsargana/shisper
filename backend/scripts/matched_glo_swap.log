@@ -1,0 +1,326 @@
+2026-07-26 05:22:41,731 INFO: 172 HMA rows; 0 already GLO-swapped
+2026-07-26 05:22:49,149 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.43590000000006&lat=34.342700000000036&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:22:49,165 INFO: [1/172] coolr_5966: HMA slope=30.1 -> GLO slope=32.8  toe=0.34 stab=1.314
+2026-07-26 05:23:09,175 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.22420000000005&lat=35.288200000000074&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:23:09,187 INFO: [2/172] coolr_7379: HMA slope=39.1 -> GLO slope=38.1  toe=0.573 stab=0.856
+2026-07-26 05:23:32,387 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.03570000000008&lat=34.07960000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:23:32,397 INFO: [3/172] coolr_6932: HMA slope=35.4 -> GLO slope=27.1  toe=0.414 stab=1.788
+2026-07-26 05:24:00,756 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02260000000007&lat=34.09420000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:24:00,769 INFO: [4/172] coolr_5377: HMA slope=35.8 -> GLO slope=29.1  toe=0.359 stab=0.917
+2026-07-26 05:24:08,486 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.51484236000005&lat=34.78860947800007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:24:08,496 INFO: [5/172] coolr_9902: HMA slope=36.4 -> GLO slope=33.2  toe=0.454 stab=1.06
+2026-07-26 05:24:27,694 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.21000000000004&lat=35.295900000000074&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:24:27,704 INFO: [6/172] coolr_4873: HMA slope=39.2 -> GLO slope=36.0  toe=0.534 stab=1.486
+2026-07-26 05:25:17,574 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.52060000000006&lat=34.785000000000025&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:25:17,587 INFO: [7/172] coolr_9527: HMA slope=36.2 -> GLO slope=32.2  toe=0.482 stab=1.049
+2026-07-26 05:25:33,141 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.22350000000006&lat=35.27460000000008&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:25:33,151 INFO: [8/172] coolr_4709: HMA slope=38.5 -> GLO slope=34.0  toe=0.481 stab=3.5
+2026-07-26 05:25:46,810 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.43740000000008&lat=34.65340000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:25:46,821 INFO: [9/172] coolr_3096: HMA slope=38.7 -> GLO slope=39.7  toe=0.488 stab=2.062
+2026-07-26 05:26:37,813 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.31830000000008&lat=34.86850000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:26:37,832 INFO: [10/172] coolr_551: HMA slope=26.8 -> GLO slope=26.6  toe=0.089 stab=1.16
+2026-07-26 05:26:46,940 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.36052119500005&lat=34.578296667000075&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:26:47,455 INFO: [11/172] coolr_10935: HMA slope=33.1 -> GLO slope=34.0  toe=0.442 stab=0.984
+2026-07-26 05:27:06,572 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.24949043400005&lat=35.463784806000035&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:27:06,584 INFO: [12/172] coolr_10932: HMA slope=44.2 -> GLO slope=41.5  toe=0.597 stab=7.373
+2026-07-26 05:27:26,446 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.15430000000003&lat=34.56770000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:27:26,464 INFO: [13/172] coolr_3088: HMA slope=35.5 -> GLO slope=25.9  toe=0.155 stab=1.365
+2026-07-26 05:27:51,981 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.12130000000008&lat=34.15100000000007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:27:51,992 INFO: [14/172] coolr_1498: HMA slope=33.7 -> GLO slope=27.8  toe=0.343 stab=3.412
+2026-07-26 05:28:05,902 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.97571516100004&lat=35.081609094000044&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:28:05,914 INFO: [15/172] coolr_10933: HMA slope=37.1 -> GLO slope=37.2  toe=0.477 stab=1.209
+2026-07-26 05:28:26,140 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02560000000005&lat=34.09000000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:28:26,173 INFO: [16/172] coolr_1901: HMA slope=35.4 -> GLO slope=31.3  toe=0.457 stab=1.06
+2026-07-26 05:28:47,330 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.56510000000003&lat=34.84820000000008&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:28:47,341 INFO: [17/172] coolr_7350: HMA slope=42.8 -> GLO slope=38.6  toe=0.59 stab=0.867
+2026-07-26 05:28:49,156 INFO: [18/172] coolr_5964: HMA slope=39.7 -> GLO slope=38.1  toe=0.441 stab=None
+2026-07-26 05:29:06,393 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.17240000000004&lat=35.263100000000065&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:29:06,414 INFO: [19/172] coolr_3095: HMA slope=46.5 -> GLO slope=43.0  toe=0.268 stab=2.134
+2026-07-26 05:29:27,215 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.82570000000004&lat=34.157700000000034&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:29:27,224 INFO: [20/172] coolr_7148: HMA slope=40.2 -> GLO slope=31.7  toe=0.427 stab=1.402
+2026-07-26 05:29:47,280 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.02080000000007&lat=35.354400000000055&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:29:47,290 INFO: [21/172] coolr_118: HMA slope=37.4 -> GLO slope=39.6  toe=0.509 stab=0.77
+2026-07-26 05:30:17,599 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.37310000000008&lat=34.584700000000055&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:30:17,610 INFO: [22/172] coolr_4499: HMA slope=34.5 -> GLO slope=35.8  toe=0.32 stab=0.888
+2026-07-26 05:30:28,725 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.64590000000004&lat=34.90330000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:30:28,776 INFO: [23/172] coolr_1527: HMA slope=35.1 -> GLO slope=33.9  toe=0.444 stab=2.484
+2026-07-26 05:30:46,682 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.19830000000007&lat=34.166000000000054&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:30:46,696 INFO: [24/172] coolr_9218: HMA slope=25.5 -> GLO slope=19.9  toe=0.115 stab=1.403
+2026-07-26 05:31:06,408 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.90670000000006&lat=34.109300000000076&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:31:06,419 INFO: [25/172] coolr_6361: HMA slope=32.6 -> GLO slope=34.1  toe=0.44 stab=0.771
+2026-07-26 05:31:27,023 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.98356806200007&lat=35.44377033100005&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:31:27,363 INFO: [26/172] coolr_10936: HMA slope=28.3 -> GLO slope=28.5  toe=0.317 stab=2.185
+2026-07-26 05:32:03,324 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.97910000000007&lat=35.35990000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:32:03,339 INFO: [27/172] coolr_2235: HMA slope=39.1 -> GLO slope=38.4  toe=0.205 stab=0.827
+2026-07-26 05:32:05,057 INFO: [28/172] coolr_9440: HMA slope=14.6 -> GLO slope=13.1  toe=0.174 stab=None
+2026-07-26 05:32:11,326 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.83190000000008&lat=34.56250000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:32:11,336 INFO: [29/172] coolr_112: HMA slope=46.6 -> GLO slope=37.7  toe=0.327 stab=0.807
+2026-07-26 05:32:30,377 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.34550000000007&lat=34.54740000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:32:30,395 INFO: [30/172] coolr_9529: HMA slope=31.8 -> GLO slope=26.2  toe=0.281 stab=1.266
+2026-07-26 05:32:50,711 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.79989006200003&lat=34.89483946100006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:32:50,724 INFO: [31/172] coolr_10930: HMA slope=43.2 -> GLO slope=36.0  toe=0.573 stab=1.667
+2026-07-26 05:33:11,196 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.16420000000005&lat=35.285600000000045&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:33:11,207 INFO: [32/172] coolr_9373: HMA slope=44.6 -> GLO slope=40.9  toe=0.457 stab=9.87
+2026-07-26 05:33:31,217 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.85410000000007&lat=34.158600000000035&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:33:31,230 INFO: [33/172] coolr_5480: HMA slope=14.0 -> GLO slope=14.0  toe=0.053 stab=2.349
+2026-07-26 05:33:51,135 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.80560000000008&lat=35.50630000000007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:33:51,145 INFO: [34/172] coolr_9377: HMA slope=31.0 -> GLO slope=31.0  toe=0.515 stab=1.622
+2026-07-26 05:34:12,502 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.90150000000006&lat=35.48250000000007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:34:12,512 INFO: [35/172] coolr_5258: HMA slope=24.7 -> GLO slope=24.7  toe=0.227 stab=1.413
+2026-07-26 05:34:42,487 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=71.99750000000006&lat=35.26460000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:34:42,497 INFO: [36/172] coolr_9263: HMA slope=26.8 -> GLO slope=26.8  toe=0.267 stab=3.543
+2026-07-26 05:35:34,588 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.93420000000003&lat=35.44530000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:35:34,597 INFO: [37/172] coolr_4567: HMA slope=35.0 -> GLO slope=35.0  toe=0.307 stab=0.919
+2026-07-26 05:36:37,527 INFO: [38/172] coolr_9043: HMA slope=30.9 -> GLO slope=28.1  toe=0.374 stab=0.969
+2026-07-26 05:37:01,941 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.58940000000007&lat=35.47840000000008&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:37:01,957 INFO: [39/172] coolr_8883: HMA slope=30.0 -> GLO slope=21.9  toe=0.29 stab=1.541
+2026-07-26 05:38:05,513 INFO: [40/172] coolr_5939: HMA slope=36.5 -> GLO slope=33.2  toe=0.333 stab=3.883
+2026-07-26 05:38:39,513 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.05490000000003&lat=34.49890000000005&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:38:39,524 INFO: [41/172] coolr_6296: HMA slope=18.9 -> GLO slope=18.9  toe=0.14 stab=1.773
+2026-07-26 05:39:42,388 INFO: [42/172] coolr_2562: HMA slope=39.3 -> GLO slope=37.3  toe=0.583 stab=0.844
+2026-07-26 05:39:49,185 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.49950000000007&lat=34.096600000000024&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:39:49,204 INFO: [43/172] coolr_3092: HMA slope=30.2 -> GLO slope=30.7  toe=0.485 stab=1.191
+2026-07-26 05:40:23,796 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02270000000004&lat=34.088700000000074&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:40:23,809 INFO: [44/172] coolr_2645: HMA slope=35.7 -> GLO slope=29.2  toe=0.424 stab=1.125
+2026-07-26 05:40:30,018 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.49420000000003&lat=34.095200000000034&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:40:30,030 INFO: [45/172] coolr_1494: HMA slope=31.5 -> GLO slope=30.2  toe=0.475 stab=1.193
+2026-07-26 05:40:52,378 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.03228332400005&lat=34.08327655100004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:40:52,390 INFO: [46/172] coolr_11485: HMA slope=35.0 -> GLO slope=30.8  toe=0.322 stab=1.121
+2026-07-26 05:41:19,695 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.66250000000008&lat=34.87330000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:41:19,740 INFO: [47/172] coolr_1489: HMA slope=37.7 -> GLO slope=35.2  toe=0.385 stab=1.087
+2026-07-26 05:41:32,799 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.31970000000007&lat=35.311000000000035&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:41:32,811 INFO: [48/172] coolr_9442: HMA slope=43.5 -> GLO slope=44.9  toe=0.301 stab=10.585
+2026-07-26 05:42:47,321 INFO: [49/172] coolr_10928: HMA slope=45.5 -> GLO slope=42.9  toe=0.531 stab=1.766
+2026-07-26 05:42:52,952 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.87646406900006&lat=34.11901265700004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:42:52,963 INFO: [50/172] coolr_2168: HMA slope=42.7 -> GLO slope=31.0  toe=0.405 stab=0.853
+2026-07-26 05:43:12,785 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.18790000000007&lat=34.68610000000007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:43:12,797 INFO: [51/172] coolr_493: HMA slope=42.1 -> GLO slope=33.6  toe=0.368 stab=1.664
+2026-07-26 05:43:33,859 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.70560000000006&lat=35.011100000000056&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:43:33,906 INFO: [52/172] coolr_2173: HMA slope=39.4 -> GLO slope=34.3  toe=0.461 stab=0.865
+2026-07-26 05:43:56,844 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.33610000000004&lat=35.50990000000007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:43:56,855 INFO: [53/172] coolr_5257: HMA slope=45.4 -> GLO slope=45.3  toe=0.42 stab=0.689
+2026-07-26 05:43:58,697 INFO: [54/172] coolr_9437: HMA slope=39.7 -> GLO slope=35.2  toe=0.51 stab=None
+2026-07-26 05:44:14,682 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.00616682200007&lat=35.11357355300004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:44:14,692 INFO: [55/172] coolr_10931: HMA slope=36.4 -> GLO slope=32.7  toe=0.356 stab=1.61
+2026-07-26 05:44:32,616 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.56540000000007&lat=34.806700000000035&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:44:32,626 INFO: [56/172] coolr_3094: HMA slope=35.4 -> GLO slope=34.5  toe=0.11 stab=2.411
+2026-07-26 05:44:53,494 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.42580000000004&lat=35.22270000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:44:53,505 INFO: [57/172] coolr_2222: HMA slope=40.9 -> GLO slope=39.6  toe=0.332 stab=0.813
+2026-07-26 05:45:12,719 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.67300000000006&lat=34.22560000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:45:12,730 INFO: [58/172] coolr_3099: HMA slope=37.8 -> GLO slope=35.5  toe=0.192 stab=1.359
+2026-07-26 05:45:36,023 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.87654866500003&lat=34.11897569400003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:45:36,033 INFO: [59/172] coolr_3385: HMA slope=42.7 -> GLO slope=31.8  toe=0.413 stab=1.19
+2026-07-26 05:45:59,676 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.68890000000005&lat=34.80750000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:45:59,687 INFO: [60/172] coolr_2561: HMA slope=37.4 -> GLO slope=33.2  toe=0.116 stab=1.028
+2026-07-26 05:46:21,925 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.03027722100006&lat=34.08452617200004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:46:21,938 INFO: [61/172] coolr_10940: HMA slope=35.0 -> GLO slope=30.7  toe=0.324 stab=1.214
+2026-07-26 05:46:32,357 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.89541201400004&lat=35.038327931000026&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:46:32,367 INFO: [62/172] coolr_10929: HMA slope=37.3 -> GLO slope=40.1  toe=0.605 stab=1.117
+2026-07-26 05:46:53,831 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.36610000000007&lat=34.99260000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:46:54,482 INFO: [63/172] coolr_7010: HMA slope=22.8 -> GLO slope=22.4  toe=0.155 stab=1.531
+2026-07-26 05:47:19,005 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.46000000000004&lat=34.10420000000005&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:47:19,017 INFO: [64/172] coolr_2141: HMA slope=5.8 -> GLO slope=9.3  toe=0.098 stab=3.122
+2026-07-26 05:47:33,336 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.67920000000004&lat=34.46670000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:47:33,354 INFO: [65/172] coolr_9398: HMA slope=33.7 -> GLO slope=34.0  toe=0.34 stab=1.008
+2026-07-26 05:47:53,094 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.34610000000004&lat=34.539600000000064&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:47:53,106 INFO: [66/172] coolr_9042: HMA slope=31.8 -> GLO slope=25.9  toe=0.329 stab=1.146
+2026-07-26 05:48:15,257 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.98300000000006&lat=35.273000000000025&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:48:15,277 INFO: [67/172] coolr_182: HMA slope=43.0 -> GLO slope=41.3  toe=0.136 stab=0.766
+2026-07-26 05:48:31,879 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.45380000000006&lat=34.393200000000036&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:48:31,935 INFO: [68/172] coolr_413: HMA slope=29.6 -> GLO slope=29.6  toe=0.365 stab=1.339
+2026-07-26 05:48:53,472 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.31850000000003&lat=35.79720000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:48:53,513 INFO: [69/172] coolr_2169: HMA slope=42.7 -> GLO slope=42.7  toe=0.581 stab=0.971
+2026-07-26 05:49:12,581 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.05600000000004&lat=34.08230000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:49:12,601 INFO: [70/172] coolr_5943: HMA slope=36.2 -> GLO slope=28.6  toe=0.42 stab=2.148
+2026-07-26 05:49:32,597 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.03512985400005&lat=35.19630407100004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:49:32,617 INFO: [71/172] coolr_5267: HMA slope=36.8 -> GLO slope=33.8  toe=0.424 stab=0.909
+2026-07-26 05:49:53,521 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.75163388200008&lat=34.91321927200005&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:49:53,530 INFO: [72/172] coolr_10934: HMA slope=39.3 -> GLO slope=33.2  toe=0.494 stab=1.269
+2026-07-26 05:50:12,539 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.75410000000005&lat=35.049000000000035&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:50:12,550 INFO: [73/172] coolr_2178: HMA slope=37.8 -> GLO slope=34.8  toe=0.293 stab=0.803
+2026-07-26 05:50:32,147 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02250000000004&lat=34.087600000000066&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:50:32,157 INFO: [74/172] coolr_1487: HMA slope=29.6 -> GLO slope=29.6  toe=0.467 stab=1.652
+2026-07-26 05:50:53,439 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.34470000000005&lat=34.52550000000008&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:50:53,448 INFO: [75/172] coolr_9041: HMA slope=33.2 -> GLO slope=28.6  toe=0.418 stab=1.037
+2026-07-26 05:51:13,085 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.33340000000004&lat=34.03470000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:51:13,096 INFO: [76/172] coolr_3093: HMA slope=36.2 -> GLO slope=32.8  toe=0.182 stab=1.113
+2026-07-26 05:51:31,884 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.86293399400006&lat=34.56101505500004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:51:31,896 INFO: [77/172] coolr_9748: HMA slope=42.6 -> GLO slope=38.0  toe=0.533 stab=0.97
+2026-07-26 05:51:52,271 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.03099027600007&lat=34.08230447700004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:51:52,281 INFO: [78/172] coolr_7174: HMA slope=35.2 -> GLO slope=29.4  toe=0.302 stab=1.501
+2026-07-26 05:52:11,557 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.04280000000006&lat=34.67580000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:52:11,567 INFO: [79/172] coolr_7303: HMA slope=20.8 -> GLO slope=20.8  toe=0.308 stab=1.35
+2026-07-26 05:52:13,364 INFO: [80/172] coolr_4508: HMA slope=25.7 -> GLO slope=21.5  toe=0.291 stab=None
+2026-07-26 05:52:32,160 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.82950000000005&lat=34.93540000000007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:52:32,178 INFO: [81/172] coolr_7349: HMA slope=44.4 -> GLO slope=33.7  toe=0.482 stab=1.232
+2026-07-26 05:52:52,089 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.95930000000004&lat=34.66090000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:52:52,100 INFO: [82/172] coolr_7167: HMA slope=40.2 -> GLO slope=38.0  toe=0.423 stab=3.938
+2026-07-26 05:53:11,398 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02560000000005&lat=34.090100000000064&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:53:11,408 INFO: [83/172] coolr_1946: HMA slope=35.4 -> GLO slope=29.1  toe=0.422 stab=1.069
+2026-07-26 05:53:32,308 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02410000000003&lat=34.08930000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:53:32,325 INFO: [84/172] coolr_6022: HMA slope=35.5 -> GLO slope=29.2  toe=0.412 stab=1.177
+2026-07-26 05:53:51,367 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.65580000000006&lat=34.90020000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:53:51,386 INFO: [85/172] coolr_9528: HMA slope=44.5 -> GLO slope=30.6  toe=0.343 stab=1.168
+2026-07-26 05:54:11,195 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.75421332300004&lat=34.175046784000074&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:54:11,206 INFO: [86/172] coolr_10941: HMA slope=38.6 -> GLO slope=33.2  toe=0.406 stab=0.912
+2026-07-26 05:54:33,498 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.07911112281151&lat=34.926273321262855&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:54:33,509 INFO: [87/172] neg_0000: HMA slope=24.6 -> GLO slope=24.6  toe=0.189 stab=1.549
+2026-07-26 05:54:50,833 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.3989700532837&lat=34.07533860354137&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:54:50,843 INFO: [88/172] neg_0001: HMA slope=38.5 -> GLO slope=33.5  toe=0.388 stab=0.876
+2026-07-26 05:55:11,418 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.22493256083776&lat=34.786688592740916&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:55:11,440 INFO: [89/172] neg_0002: HMA slope=24.8 -> GLO slope=24.5  toe=0.079 stab=1.387
+2026-07-26 05:55:31,215 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.10196091196534&lat=34.61945217942624&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:55:31,234 INFO: [90/172] neg_0003: HMA slope=22.3 -> GLO slope=22.3  toe=0.125 stab=1.539
+2026-07-26 05:55:51,383 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.74538680693153&lat=34.24798681319332&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:55:51,394 INFO: [91/172] neg_0004: HMA slope=30.2 -> GLO slope=26.3  toe=0.073 stab=1.346
+2026-07-26 05:56:11,739 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.12747309699938&lat=34.79925669871968&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:56:11,750 INFO: [92/172] neg_0005: HMA slope=23.3 -> GLO slope=23.3  toe=0.21 stab=1.448
+2026-07-26 05:56:32,298 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.53648588307117&lat=34.84004005561076&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:56:32,323 INFO: [93/172] neg_0006: HMA slope=27.5 -> GLO slope=31.4  toe=0.429 stab=1.068
+2026-07-26 05:56:52,005 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.1412605158109&lat=34.80967965113746&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:56:52,014 INFO: [94/172] neg_0007: HMA slope=28.0 -> GLO slope=28.0  toe=0.196 stab=1.174
+2026-07-26 05:57:11,532 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.98247480725902&lat=35.45955707280594&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:57:11,547 INFO: [95/172] neg_0008: HMA slope=25.3 -> GLO slope=21.2  toe=0.189 stab=1.697
+2026-07-26 05:57:13,326 INFO: [96/172] neg_0009: HMA slope=7.1 -> GLO slope=6.5  toe=0.067 stab=None
+2026-07-26 05:57:32,654 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=71.99540035276958&lat=34.155666627368255&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:57:32,669 INFO: [97/172] neg_0010: HMA slope=5.6 -> GLO slope=5.6  toe=0.013 stab=5.614
+2026-07-26 05:57:34,505 INFO: [98/172] neg_0011: HMA slope=20.1 -> GLO slope=20.1  toe=0.255 stab=None
+2026-07-26 05:57:52,738 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.98161439692878&lat=34.3209771315394&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:57:52,748 INFO: [99/172] neg_0012: HMA slope=27.4 -> GLO slope=27.4  toe=0.059 stab=1.133
+2026-07-26 05:58:12,197 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.87296287693192&lat=34.586088136601035&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:58:12,208 INFO: [100/172] neg_0013: HMA slope=52.3 -> GLO slope=40.5  toe=0.109 stab=0.802
+2026-07-26 05:58:32,116 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.14749044353168&lat=34.27567678105889&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:58:32,125 INFO: [101/172] neg_0014: HMA slope=5.6 -> GLO slope=7.0  toe=0.043 stab=4.331
+2026-07-26 05:58:51,575 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.60194828403239&lat=34.25410891300129&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:58:51,586 INFO: [102/172] neg_0015: HMA slope=32.5 -> GLO slope=28.3  toe=0.255 stab=1.347
+2026-07-26 05:59:11,106 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.49826896019285&lat=35.52958867465084&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:59:11,123 INFO: [103/172] neg_0016: HMA slope=33.0 -> GLO slope=33.0  toe=0.484 stab=1.009
+2026-07-26 05:59:33,543 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.35293200937582&lat=34.19102280634503&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:59:33,552 INFO: [104/172] neg_0017: HMA slope=3.2 -> GLO slope=5.9  toe=0.045 stab=5.685
+2026-07-26 05:59:52,513 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.02844710025622&lat=34.44779478893098&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 05:59:52,523 INFO: [105/172] neg_0018: HMA slope=28.7 -> GLO slope=28.7  toe=0.091 stab=1.185
+2026-07-26 06:00:11,805 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.83730133972148&lat=34.4260857969082&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:00:11,816 INFO: [106/172] neg_0019: HMA slope=27.9 -> GLO slope=27.9  toe=0.155 stab=1.131
+2026-07-26 06:00:31,416 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.10273159709485&lat=34.06862539912548&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:00:31,427 INFO: [107/172] neg_0020: HMA slope=8.1 -> GLO slope=8.1  toe=0.039 stab=3.157
+2026-07-26 06:00:52,764 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.57460793278179&lat=35.53840404099294&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:00:52,787 INFO: [108/172] neg_0021: HMA slope=36.3 -> GLO slope=36.3  toe=0.542 stab=0.946
+2026-07-26 06:01:12,751 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.27119278758848&lat=34.46509753088877&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:01:12,761 INFO: [109/172] neg_0022: HMA slope=19.7 -> GLO slope=12.6  toe=0.184 stab=2.769
+2026-07-26 06:01:32,179 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.36154928548173&lat=34.29416584829016&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:01:32,291 INFO: [110/172] neg_0023: HMA slope=5.1 -> GLO slope=7.6  toe=0.1 stab=4.277
+2026-07-26 06:01:34,049 INFO: [111/172] neg_0024: HMA slope=13.2 -> GLO slope=13.5  toe=0.164 stab=None
+2026-07-26 06:01:51,892 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.47865940680745&lat=34.18483980593185&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:01:51,902 INFO: [112/172] neg_0025: HMA slope=12.1 -> GLO slope=14.2  toe=0.199 stab=2.214
+2026-07-26 06:01:53,798 INFO: [113/172] neg_0026: HMA slope=51.9 -> GLO slope=38.4  toe=0.576 stab=None
+2026-07-26 06:02:11,687 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.11453816869019&lat=34.20525376903067&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:02:11,702 INFO: [114/172] neg_0027: HMA slope=30.3 -> GLO slope=30.3  toe=0.118 stab=1.023
+2026-07-26 06:02:32,792 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.15149962364592&lat=34.06178482168031&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:02:32,802 INFO: [115/172] neg_0028: HMA slope=17.1 -> GLO slope=10.6  toe=0.163 stab=2.937
+2026-07-26 06:02:51,764 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.10660779929242&lat=34.05798445452136&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:02:51,774 INFO: [116/172] neg_0029: HMA slope=7.7 -> GLO slope=7.7  toe=0.034 stab=3.696
+2026-07-26 06:03:12,573 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.16902395220595&lat=34.74329194729164&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:03:12,584 INFO: [117/172] neg_0030: HMA slope=28.7 -> GLO slope=16.7  toe=0.133 stab=1.983
+2026-07-26 06:03:32,280 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.30633602572833&lat=34.835405607882656&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:03:32,293 INFO: [118/172] neg_0031: HMA slope=17.3 -> GLO slope=17.1  toe=0.092 stab=1.995
+2026-07-26 06:03:51,301 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.3445945350011&lat=34.697158266576146&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:03:51,311 INFO: [119/172] neg_0032: HMA slope=30.5 -> GLO slope=28.0  toe=0.423 stab=1.375
+2026-07-26 06:04:11,762 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=71.97641804472696&lat=34.06752565249078&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:04:11,771 INFO: [120/172] neg_0033: HMA slope=7.9 -> GLO slope=7.9  toe=0.028 stab=3.746
+2026-07-26 06:04:32,924 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.63796228278039&lat=34.61202708405441&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:04:32,934 INFO: [121/172] neg_0034: HMA slope=28.0 -> GLO slope=28.0  toe=0.455 stab=1.143
+2026-07-26 06:04:52,134 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.82422693836298&lat=34.39087582892209&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:04:52,145 INFO: [122/172] neg_0035: HMA slope=31.7 -> GLO slope=31.7  toe=0.332 stab=1.033
+2026-07-26 06:05:11,001 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=71.94995739139354&lat=34.20596832439059&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:05:11,010 INFO: [123/172] neg_0036: HMA slope=6.8 -> GLO slope=6.8  toe=0.017 stab=5.216
+2026-07-26 06:05:31,872 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.18589464010087&lat=34.38704641103088&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:05:31,903 INFO: [124/172] neg_0037: HMA slope=10.9 -> GLO slope=10.7  toe=0.112 stab=3.083
+2026-07-26 06:05:33,590 INFO: [125/172] neg_0038: HMA slope=51.3 -> GLO slope=37.2  toe=0.576 stab=None
+2026-07-26 06:05:52,894 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.8452703485082&lat=34.54719509154903&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:05:52,905 INFO: [126/172] neg_0039: HMA slope=46.1 -> GLO slope=36.5  toe=0.506 stab=1.39
+2026-07-26 06:06:12,091 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.7943069876197&lat=34.22075239137367&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:06:12,102 INFO: [127/172] neg_0040: HMA slope=39.1 -> GLO slope=32.3  toe=0.412 stab=0.92
+2026-07-26 06:06:32,298 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.94484004721048&lat=34.43398434799957&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:06:32,594 INFO: [128/172] neg_0041: HMA slope=26.2 -> GLO slope=26.2  toe=0.198 stab=1.072
+2026-07-26 06:06:52,649 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.92219816596509&lat=34.48903466994661&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:06:52,659 INFO: [129/172] neg_0042: HMA slope=31.0 -> GLO slope=31.0  toe=0.094 stab=1.145
+2026-07-26 06:07:13,723 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.08899629097887&lat=35.061517691005534&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:07:13,733 INFO: [130/172] neg_0043: HMA slope=30.8 -> GLO slope=30.7  toe=0.137 stab=0.963
+2026-07-26 06:07:32,888 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.99026699768488&lat=34.99513977536743&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:07:32,899 INFO: [131/172] neg_0044: HMA slope=30.1 -> GLO slope=30.1  toe=0.471 stab=1.164
+2026-07-26 06:07:52,469 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.65837569873855&lat=34.69276558035522&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:07:52,479 INFO: [132/172] neg_0045: HMA slope=28.4 -> GLO slope=29.8  toe=0.345 stab=1.217
+2026-07-26 06:08:11,593 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.5224515159768&lat=35.5423519407725&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:08:11,611 INFO: [133/172] neg_0046: HMA slope=34.0 -> GLO slope=34.0  toe=0.549 stab=1.004
+2026-07-26 06:08:31,005 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.91935001608802&lat=34.155709632946184&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:08:31,014 INFO: [134/172] neg_0047: HMA slope=34.7 -> GLO slope=34.7  toe=0.418 stab=1.345
+2026-07-26 06:08:50,808 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.27656566304361&lat=34.17707453124355&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:08:50,819 INFO: [135/172] neg_0048: HMA slope=21.1 -> GLO slope=17.4  toe=0.101 stab=1.89
+2026-07-26 06:09:11,700 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.12954297834722&lat=34.714845411047556&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:09:11,930 INFO: [136/172] neg_0049: HMA slope=42.5 -> GLO slope=35.8  toe=0.45 stab=0.956
+2026-07-26 06:09:31,159 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.38961043867391&lat=34.44938049951924&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:09:31,169 INFO: [137/172] neg_0050: HMA slope=24.1 -> GLO slope=18.8  toe=0.235 stab=1.794
+2026-07-26 06:09:51,901 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.06138046305581&lat=35.13691143414876&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:09:51,912 INFO: [138/172] neg_0051: HMA slope=41.8 -> GLO slope=40.4  toe=0.627 stab=10.944
+2026-07-26 06:10:11,492 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.59105183706191&lat=34.15548457133438&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:10:11,501 INFO: [139/172] neg_0052: HMA slope=7.6 -> GLO slope=8.0  toe=0.111 stab=4.036
+2026-07-26 06:10:31,676 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.12481694560218&lat=34.32502647458565&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:10:32,650 INFO: [140/172] neg_0053: HMA slope=8.7 -> GLO slope=8.7  toe=0.1 stab=3.697
+2026-07-26 06:10:53,051 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.02400522489727&lat=34.70547686371728&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:10:53,062 INFO: [141/172] neg_0054: HMA slope=13.7 -> GLO slope=13.7  toe=0.183 stab=2.326
+2026-07-26 06:11:12,629 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=71.94083631828153&lat=35.71179650664686&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:11:12,639 INFO: [142/172] neg_0055: HMA slope=44.8 -> GLO slope=35.3  toe=0.48 stab=1.584
+2026-07-26 06:11:14,430 INFO: [143/172] neg_0056: HMA slope=13.0 -> GLO slope=15.8  toe=0.177 stab=None
+2026-07-26 06:11:32,033 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.24551827707339&lat=34.87902705523003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:11:32,053 INFO: [144/172] neg_0057: HMA slope=15.7 -> GLO slope=14.2  toe=0.153 stab=3.943
+2026-07-26 06:11:52,425 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.43843925578692&lat=34.142889217713716&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:11:52,446 INFO: [145/172] neg_0058: HMA slope=4.6 -> GLO slope=5.7  toe=0.06 stab=6.279
+2026-07-26 06:12:11,940 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.23877057652895&lat=35.462956208540895&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:12:11,957 INFO: [146/172] neg_0059: HMA slope=28.5 -> GLO slope=22.3  toe=0.341 stab=1.509
+2026-07-26 06:12:32,767 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.59397748563426&lat=34.08591044439076&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:12:32,785 INFO: [147/172] neg_0060: HMA slope=5.1 -> GLO slope=6.5  toe=0.065 stab=4.95
+2026-07-26 06:12:52,258 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.5227505925653&lat=34.85077139438745&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:12:52,275 INFO: [148/172] neg_0061: HMA slope=27.9 -> GLO slope=27.0  toe=0.206 stab=1.397
+2026-07-26 06:13:12,256 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.28612988089134&lat=34.536964131180255&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:13:12,289 INFO: [149/172] neg_0062: HMA slope=20.0 -> GLO slope=17.9  toe=0.282 stab=1.674
+2026-07-26 06:13:31,994 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.5603073654407&lat=34.25521076575471&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:13:32,011 INFO: [150/172] neg_0063: HMA slope=21.8 -> GLO slope=23.6  toe=0.124 stab=1.18
+2026-07-26 06:13:52,067 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.64727125995927&lat=34.334799348057544&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:13:52,084 INFO: [151/172] neg_0064: HMA slope=27.2 -> GLO slope=26.4  toe=0.405 stab=1.258
+2026-07-26 06:14:12,758 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.90553365300539&lat=34.08348219469093&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:14:12,776 INFO: [152/172] neg_0065: HMA slope=48.4 -> GLO slope=36.0  toe=0.391 stab=1.137
+2026-07-26 06:14:32,357 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.59906910769617&lat=35.481191951349786&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:14:32,372 INFO: [153/172] neg_0066: HMA slope=44.2 -> GLO slope=34.7  toe=0.252 stab=1.025
+2026-07-26 06:14:52,446 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.51145478173973&lat=34.8115368322296&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:14:52,463 INFO: [154/172] neg_0067: HMA slope=33.5 -> GLO slope=30.9  toe=0.281 stab=1.244
+2026-07-26 06:15:12,366 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.02062533592331&lat=34.84324664418642&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:15:12,382 INFO: [155/172] neg_0068: HMA slope=34.0 -> GLO slope=34.0  toe=0.201 stab=0.924
+2026-07-26 06:15:31,463 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.58724797473617&lat=35.47377502567775&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:15:31,478 INFO: [156/172] neg_0069: HMA slope=34.8 -> GLO slope=34.8  toe=0.16 stab=0.952
+2026-07-26 06:15:50,822 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.05423771177385&lat=35.03823167597339&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:15:50,837 INFO: [157/172] neg_0070: HMA slope=28.3 -> GLO slope=26.9  toe=0.148 stab=1.448
+2026-07-26 06:15:53,709 INFO: [158/172] neg_0071: HMA slope=12.9 -> GLO slope=13.9  toe=0.097 stab=None
+2026-07-26 06:16:11,574 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.70865470409062&lat=34.36417183711805&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:16:11,593 INFO: [159/172] neg_0072: HMA slope=28.6 -> GLO slope=28.7  toe=0.211 stab=0.981
+2026-07-26 06:16:14,479 INFO: [160/172] neg_0073: HMA slope=34.9 -> GLO slope=33.6  toe=0.269 stab=None
+2026-07-26 06:16:17,444 INFO: [161/172] neg_0074: HMA slope=35.6 -> GLO slope=35.6  toe=0.245 stab=None
+2026-07-26 06:16:32,521 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.52967128695627&lat=34.64099899814297&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:16:32,539 INFO: [162/172] neg_0075: HMA slope=47.1 -> GLO slope=37.6  toe=0.449 stab=1.993
+2026-07-26 06:16:52,226 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.94627310961924&lat=34.553556796809346&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:16:52,247 INFO: [163/172] neg_0076: HMA slope=33.1 -> GLO slope=33.1  toe=0.089 stab=0.98
+2026-07-26 06:16:56,204 INFO: [164/172] neg_0077: HMA slope=30.2 -> GLO slope=30.2  toe=0.48 stab=None
+2026-07-26 06:17:01,220 INFO: [165/172] neg_0078: HMA slope=44.2 -> GLO slope=40.6  toe=0.604 stab=None
+2026-07-26 06:17:12,456 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.44644954315912&lat=35.15700926549712&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:17:12,474 INFO: [166/172] neg_0079: HMA slope=41.7 -> GLO slope=37.1  toe=0.187 stab=0.993
+2026-07-26 06:17:32,628 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.84459005861613&lat=34.8427116909461&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:17:32,648 INFO: [167/172] neg_0080: HMA slope=51.9 -> GLO slope=36.4  toe=0.11 stab=1.1
+2026-07-26 06:17:52,858 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.77757152163933&lat=34.1306773887128&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:17:52,877 INFO: [168/172] neg_0081: HMA slope=41.0 -> GLO slope=32.3  toe=0.143 stab=1.003
+2026-07-26 06:18:12,809 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.61856178947039&lat=34.7296145621876&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:18:13,208 INFO: [169/172] neg_0082: HMA slope=40.0 -> GLO slope=32.7  toe=0.137 stab=13.946
+2026-07-26 06:18:33,909 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.77360426057075&lat=34.9631872071644&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:18:33,926 INFO: [170/172] neg_0083: HMA slope=36.8 -> GLO slope=34.0  toe=0.152 stab=4.086
+2026-07-26 06:18:51,998 INFO: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.1315261132042&lat=35.90704914794124&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-26 06:18:52,022 INFO: [171/172] neg_0084: HMA slope=35.4 -> GLO slope=35.4  toe=0.21 stab=0.957
+2026-07-26 06:18:54,853 INFO: [172/172] neg_0085: HMA slope=38.4 -> GLO slope=32.8  toe=0.131 stab=None
+2026-07-26 06:18:54,880 INFO: GLO swap done: 172 rows in /srv/app/scripts/landslide_training/output/kkh172_glo_swap_rows.jsonl

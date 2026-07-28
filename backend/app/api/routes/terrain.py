@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 import rasterio
 from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi.responses import FileResponse
 from geoalchemy2.shape import to_shape
 from rasterio.warp import Resampling, reproject, transform as warp_transform, transform_bounds
 from sqlalchemy import select
@@ -314,6 +315,41 @@ def _fuse_with_glo30(grid: np.ndarray, bbox_wgs84, dst_crs, dst_transform, width
     return grid
 
 
+def _fill_from_registered_clip(grid: np.ndarray, clip_path: str, dst_crs, dst_transform,
+                               width, height) -> np.ndarray:
+    """Fills voids in the shared-mosaic grid from the AOI's own registered DEM.
+
+    `_hma_covering` decides coverage from tile *bounding boxes* on a 5x5
+    lattice, which says nothing about whether those pixels carry data. Over the
+    Thakot end of the corridor the shared HMA mosaic is a stereo void: tile-367
+    claims the footprint but warps to 0% valid on seg_019/020 and 1.2% on
+    seg_021, while each AOI's own registered clip is ~71% valid over the same
+    ground. Before this, seg_019/020 raised 422 and — worse — seg_021 through
+    seg_029 passed the `isfinite().any()` check on a handful of real cells and
+    had the rest invented by void dilation, so the viewer and the flow solver
+    ran on fabricated terrain that looked plausible.
+
+    Real measured elevations beat interpolated ones, so holes are filled from
+    the clip, median-shifted onto the mosaic's datum where the two overlap."""
+    holes = ~np.isfinite(grid)
+    if not holes.any():
+        return grid
+    try:
+        band, src_transform, src_crs, nodata, _ = _read_glo30(clip_path)
+    except rasterio.errors.RasterioIOError:
+        return grid
+    clip = _reproject_to_grid(band, src_transform, src_crs, nodata,
+                              dst_crs, dst_transform, width, height)
+    both = np.isfinite(grid) & np.isfinite(clip)
+    # Median offset reconciles vertical datums when the clip is GLO-30 rather
+    # than HMA; with no overlap there is nothing to reconcile and the clip
+    # simply becomes the surface.
+    offset = float(np.median(grid[both] - clip[both])) if both.any() else 0.0
+    fillable = holes & np.isfinite(clip)
+    grid[fillable] = clip[fillable] + offset
+    return grid
+
+
 def _build_grid(cache_tag: str, bbox_wgs84, dst_crs: str, max_side: int, glo30_path: str | None):
     """Returns (heights float32 row0=north, dst_transform, cell_m, source_name).
     Prefers the HMA 8 m mosaic when it fully covers the footprint; otherwise
@@ -326,6 +362,8 @@ def _build_grid(cache_tag: str, bbox_wgs84, dst_crs: str, max_side: int, glo30_p
     dst_transform, width, height, cell = _dst_grid_for_bbox(bbox_wgs84, dst_crs, max_side)
     if hma_paths:
         grid = _warp_tiles_into_grid(hma_paths, dst_crs, dst_transform, width, height, default_nodata=-9999.0)
+        if glo30_path:
+            grid = _fill_from_registered_clip(grid, glo30_path, dst_crs, dst_transform, width, height)
         grid = _fuse_with_glo30(grid, bbox_wgs84, dst_crs, dst_transform, width, height)
         source = "hma_8m"
     elif glo30_path:
@@ -372,6 +410,144 @@ def _meta_payload(heights, transform, cell, dst_crs):
         },
         "proj_rect": {"west": west, "south": south, "east": east, "north": north},
     }
+
+
+# ---------------------------------------------------------------------------
+# Pre-baked satellite drape
+#
+# data/_imagery_cache/{tag}.jpg is Esri World Imagery already fetched at native
+# zoom and warped into this AOI's projected terrain rectangle, so the viewer
+# drops it straight onto the mesh instead of stitching tiles and running a
+# per-pixel mercator warp on the browser's main thread every load. Baked
+# host-side by backend/scripts/bake_terrain_imagery.py (containers have no
+# outbound network). Absent bake -> meta reports imagery: null and the viewer
+# falls back to its in-browser tile path.
+# ---------------------------------------------------------------------------
+_IMAGERY_SIDECAR_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def _imagery_dir() -> Path:
+    return Path(get_settings().data_dir) / "_imagery_cache"
+
+
+def _imagery_paths(tag: str) -> tuple[Path, Path]:
+    d = _imagery_dir()
+    return d / f"{tag}.jpg", d / f"{tag}.json"
+
+
+def _imagery_payload(tag: str, url: str) -> dict | None:
+    """Registration sidecar for a baked drape, or None if it isn't baked."""
+    jpg, sidecar = _imagery_paths(tag)
+    if not jpg.is_file() or not sidecar.is_file():
+        return None
+    key = str(sidecar)
+    mtime = sidecar.stat().st_mtime
+    cached = _IMAGERY_SIDECAR_CACHE.get(key)
+    if cached is None or cached[0] != mtime:
+        try:
+            data = json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        _IMAGERY_SIDECAR_CACHE[key] = (mtime, data)
+    data = _IMAGERY_SIDECAR_CACHE[key][1]
+    return {
+        "url": url,
+        "source": data.get("source"),
+        "zoom": data.get("zoom"),
+        "crs": data.get("crs"),
+        # uv 0..1 of the drape spans exactly this projected rectangle. It is
+        # the rectangle of the grid the bake ran against, which need not be the
+        # one this request built (different `size`), so the viewer offsets the
+        # texture rather than assuming a 1:1 match.
+        "proj_rect": data.get("proj_rect"),
+        "width": data.get("width"),
+        "height": data.get("height"),
+        "resolution_m": data.get("resolution_m"),
+        "baked_at": data.get("baked_at"),
+    }
+
+
+def _pyramid_manifest(tag: str) -> dict | None:
+    path = _imagery_dir() / f"{tag}.pyramid.json"
+    if not path.is_file():
+        return None
+    key = str(path)
+    mtime = path.stat().st_mtime
+    cached = _IMAGERY_SIDECAR_CACHE.get(key)
+    if cached is None or cached[0] != mtime:
+        try:
+            _IMAGERY_SIDECAR_CACHE[key] = (mtime, json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError):
+            return None
+    return _IMAGERY_SIDECAR_CACHE[key][1]
+
+
+def _pyramid_payload(tag: str, base_url: str) -> dict | None:
+    """Summary of the LOD quadtree drape for /terrain/meta, or None if only a
+    flat bake exists.
+
+    Deliberately *without* the node index: that lists every baked node (~10k
+    for the corridor) and belongs behind its own cacheable URL rather than in
+    the payload the viewer blocks on at startup."""
+    data = _pyramid_manifest(tag)
+    if data is None:
+        return None
+    return {
+        "manifest_url": f"{base_url}/pyramid.json",
+        "node_url_template": f"{base_url}/node/{{level}}/{{x}}/{{y}}.jpg",
+        "source": data.get("source"),
+        "crs": data.get("crs"),
+        "proj_rect": data.get("proj_rect"),
+        "root_size_m": data.get("root_size_m"),
+        "node_px": data.get("node_px"),
+        "levels": data.get("levels"),
+        "node_count": len(data.get("nodes", [])),
+        # False while a bake is still deepening the tree. The drape is usable
+        # either way — it just doesn't reach its finest level yet.
+        "complete": data.get("complete", True),
+        "baked_at": data.get("baked_at"),
+    }
+
+
+def _pyramid_manifest_response(tag: str, base_url: str) -> dict:
+    data = _pyramid_manifest(tag)
+    if data is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"no imagery pyramid for '{tag}' — "
+                   "run backend/scripts/bake_terrain_imagery.py --pyramid",
+        )
+    out = dict(data)
+    out["node_url_template"] = f"{base_url}/node/{{level}}/{{x}}/{{y}}.jpg"
+    return out
+
+
+def _pyramid_node_response(tag: str, level: int, x: int, y: int) -> FileResponse:
+    # Path components are ints from the route signature, so they cannot escape
+    # the cache directory.
+    node = _imagery_dir() / tag / str(level) / f"{x}_{y}.jpg"
+    if not node.is_file():
+        raise HTTPException(status_code=404, detail=f"no pyramid node {level}/{x}/{y}")
+    return FileResponse(
+        node, media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=604800"},
+    )
+
+
+def _imagery_response(tag: str) -> FileResponse:
+    jpg, _ = _imagery_paths(tag)
+    if not jpg.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail=f"no baked imagery for '{tag}' — run backend/scripts/bake_terrain_imagery.py",
+        )
+    return FileResponse(
+        jpg,
+        media_type="image/jpeg",
+        # Immutable in practice: a re-bake is a deliberate offline step, and
+        # the viewer only fetches this after meta told it the drape exists.
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 def _heights_response(heights: np.ndarray) -> Response:
@@ -433,6 +609,8 @@ async def aoi_terrain_meta(code: str, db: DbSession, size: int = Query(_DEFAULT_
         dem_source=source,
         lake_seed=lake_seed,
         heights_url=f"/aois/{code}/terrain/heights.bin?size={size}",
+        imagery=_imagery_payload(f"aoi_{code}", f"/aois/{code}/terrain/imagery"),
+        imagery_pyramid=_pyramid_payload(f"aoi_{code}", f"/aois/{code}/terrain/imagery"),
     )
     return payload
 
@@ -443,6 +621,21 @@ async def aoi_terrain_heights(code: str, db: DbSession, size: int = Query(_DEFAU
     _aoi, tile, bbox_wgs84, dst_crs = await _aoi_grid_inputs(db, code)
     heights, _t, _c, _s = _build_grid(f"aoi:{code}", bbox_wgs84, dst_crs, size, tile.file_path)
     return _heights_response(heights)
+
+
+@router.get("/aois/{code}/terrain/imagery")
+async def aoi_terrain_imagery(code: str) -> FileResponse:
+    return _imagery_response(f"aoi_{code}")
+
+
+@router.get("/aois/{code}/terrain/imagery/pyramid.json")
+async def aoi_terrain_pyramid(code: str) -> dict:
+    return _pyramid_manifest_response(f"aoi_{code}", f"/aois/{code}/terrain/imagery")
+
+
+@router.get("/aois/{code}/terrain/imagery/node/{level}/{x}/{y}.jpg")
+async def aoi_terrain_imagery_node(code: str, level: int, x: int, y: int) -> FileResponse:
+    return _pyramid_node_response(f"aoi_{code}", level, x, y)
 
 
 # ---------------------------------------------------------------------------
@@ -486,6 +679,8 @@ async def corridor_terrain_meta(code: str, db: DbSession, size: int = Query(_MAX
         dem_source=source,
         lake_seed=None,
         heights_url=f"/corridors/{code}/terrain/heights.bin?size={size}",
+        imagery=_imagery_payload(f"corridor_{code}", f"/corridors/{code}/terrain/imagery"),
+        imagery_pyramid=_pyramid_payload(f"corridor_{code}", f"/corridors/{code}/terrain/imagery"),
     )
     return payload
 
@@ -496,6 +691,21 @@ async def corridor_terrain_heights(code: str, db: DbSession, size: int = Query(_
     _corridor, _n, bbox_wgs84, dst_crs = await _corridor_grid_inputs(db, code)
     heights, _t, _c, _s = _build_grid(f"corridor:{code}", bbox_wgs84, dst_crs, size, None)
     return _heights_response(heights)
+
+
+@router.get("/corridors/{code}/terrain/imagery")
+async def corridor_terrain_imagery(code: str) -> FileResponse:
+    return _imagery_response(f"corridor_{code}")
+
+
+@router.get("/corridors/{code}/terrain/imagery/pyramid.json")
+async def corridor_terrain_pyramid(code: str) -> dict:
+    return _pyramid_manifest_response(f"corridor_{code}", f"/corridors/{code}/terrain/imagery")
+
+
+@router.get("/corridors/{code}/terrain/imagery/node/{level}/{x}/{y}.jpg")
+async def corridor_terrain_imagery_node(code: str, level: int, x: int, y: int) -> FileResponse:
+    return _pyramid_node_response(f"corridor_{code}", level, x, y)
 
 
 # ---------------------------------------------------------------------------

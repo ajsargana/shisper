@@ -1,0 +1,186 @@
+{
+  "results": [
+    {
+      "config": "rain only            @neg p90",
+      "recall": 0.33,
+      "ci95": [
+        0.25,
+        0.422
+      ],
+      "caught": 37,
+      "n_pos": 112,
+      "neg_fired": 9,
+      "n_neg": 86,
+      "neg_fire_rate": 0.105,
+      "lift": 3.16,
+      "by_rule": {
+        "rain": 37
+      },
+      "caught_only_by": {
+        "rain": 37,
+        "rain_on_snow": 0,
+        "thaw_shallow": 0,
+        "soil_moisture": 0
+      }
+    },
+    {
+      "config": "rain+RoS             @neg p90",
+      "recall": 0.42,
+      "ci95": [
+        0.332,
+        0.512
+      ],
+      "caught": 47,
+      "n_pos": 112,
+      "neg_fired": 20,
+      "n_neg": 86,
+      "neg_fire_rate": 0.233,
+      "lift": 1.8,
+      "by_rule": {
+        "rain": 37,
+        "rain_on_snow": 27
+      },
+      "caught_only_by": {
+        "rain": 20,
+        "rain_on_snow": 10,
+        "thaw_shallow": 0,
+        "soil_moisture": 0
+      }
+    },
+    {
+      "config": "rain+RoS+thaw        @neg p90",
+      "recall": 0.518,
+      "ci95": [
+        0.426,
+        0.608
+      ],
+      "caught": 58,
+      "n_pos": 112,
+      "neg_fired": 25,
+      "n_neg": 86,
+      "neg_fire_rate": 0.291,
+      "lift": 1.78,
+      "by_rule": {
+        "rain": 37,
+        "rain_on_snow": 27,
+        "thaw_shallow": 28
+      },
+      "caught_only_by": {
+        "rain": 13,
+        "rain_on_snow": 7,
+        "thaw_shallow": 11,
+        "soil_moisture": 0
+      }
+    },
+    {
+      "config": "rain+RoS+thaw+SM     @neg p90",
+      "recall": 0.625,
+      "ci95": [
+        0.533,
+        0.709
+      ],
+      "caught": 70,
+      "n_pos": 112,
+      "neg_fired": 28,
+      "n_neg": 86,
+      "neg_fire_rate": 0.326,
+      "lift": 1.92,
+      "by_rule": {
+        "rain": 37,
+        "soil_moisture": 40,
+        "rain_on_snow": 27,
+        "thaw_shallow": 28
+      },
+      "caught_only_by": {
+        "rain": 9,
+        "rain_on_snow": 3,
+        "thaw_shallow": 6,
+        "soil_moisture": 12
+      }
+    },
+    {
+      "config": "rain+RoS+thaw        @neg p75",
+      "recall": 0.714,
+      "ci95": [
+        0.625,
+        0.79
+      ],
+      "caught": 80,
+      "n_pos": 112,
+      "neg_fired": 43,
+      "n_neg": 86,
+      "neg_fire_rate": 0.5,
+      "lift": 1.43,
+      "by_rule": {
+        "rain": 60,
+        "thaw_shallow": 45,
+        "rain_on_snow": 44
+      },
+      "caught_only_by": {
+        "rain": 15,
+        "rain_on_snow": 8,
+        "thaw_shallow": 9,
+        "soil_moisture": 0
+      }
+    },
+    {
+      "config": "rain+RoS+thaw        @neg p95",
+      "recall": 0.411,
+      "ci95": [
+        0.324,
+        0.503
+      ],
+      "caught": 46,
+      "n_pos": 112,
+      "neg_fired": 20,
+      "n_neg": 86,
+      "neg_fire_rate": 0.233,
+      "lift": 1.77,
+      "by_rule": {
+        "rain_on_snow": 27,
+        "rain": 26,
+        "thaw_shallow": 16
+      },
+      "caught_only_by": {
+        "rain": 8,
+        "rain_on_snow": 10,
+        "thaw_shallow": 8,
+        "soil_moisture": 0
+      }
+    }
+  ],
+  "stratified": {
+    "himalaya_kkh": {
+      "n_pos": 101,
+      "caught": 53,
+      "recall": 0.525,
+      "n_neg": 80,
+      "neg_fire": 0.3
+    },
+    "karakoram_north": {
+      "n_pos": 8,
+      "caught": 5,
+      "recall": 0.625,
+      "n_neg": 6,
+      "neg_fire": 0.167
+    },
+    "arid_south": {
+      "n_pos": 3,
+      "caught": 0,
+      "recall": 0.0,
+      "n_neg": 0,
+      "neg_fire": null
+    }
+  },
+  "holdout_slides2023": {
+    "caught": 5,
+    "n": 26,
+    "recall": 0.192
+  },
+  "caveats": [
+    "negatives are road-matched pseudo-absences, NOT confirmed non-events -- firing rate on them is an upper-bound proxy for false alarms, not a measured FP rate",
+    "monthly_rainfall_anomaly is already climatology-relative per site",
+    "thaw rule is inverted (fires on SHALLOW thaw depth)",
+    "no operational alarm-load (days/year) here -- that needs the time-series backfill"
+  ]
+}

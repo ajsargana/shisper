@@ -1,0 +1,255 @@
+{
+  "deployed_engine": [
+    {
+      "cutoff": 60.0,
+      "recall": 0.256,
+      "fn": 64,
+      "fp": 1,
+      "false_alarm_rate": 0.012,
+      "precision": 0.957
+    },
+    {
+      "cutoff": 55.0,
+      "recall": 0.302,
+      "fn": 60,
+      "fp": 1,
+      "false_alarm_rate": 0.012,
+      "precision": 0.963
+    },
+    {
+      "cutoff": 50.0,
+      "recall": 0.407,
+      "fn": 51,
+      "fp": 3,
+      "false_alarm_rate": 0.035,
+      "precision": 0.921
+    },
+    {
+      "cutoff": 45.0,
+      "recall": 0.523,
+      "fn": 41,
+      "fp": 6,
+      "false_alarm_rate": 0.07,
+      "precision": 0.882
+    },
+    {
+      "cutoff": 40.0,
+      "recall": 0.698,
+      "fn": 26,
+      "fp": 13,
+      "false_alarm_rate": 0.151,
+      "precision": 0.822
+    },
+    {
+      "cutoff": 35.0,
+      "recall": 0.837,
+      "fn": 14,
+      "fp": 28,
+      "false_alarm_rate": 0.326,
+      "precision": 0.72
+    },
+    {
+      "cutoff": 30.0,
+      "recall": 0.965,
+      "fn": 3,
+      "fp": 35,
+      "false_alarm_rate": 0.407,
+      "precision": 0.703
+    },
+    {
+      "cutoff": 25.0,
+      "recall": 0.988,
+      "fn": 1,
+      "fp": 51,
+      "false_alarm_rate": 0.593,
+      "precision": 0.625
+    },
+    {
+      "cutoff": 20.0,
+      "recall": 0.988,
+      "fn": 1,
+      "fp": 64,
+      "false_alarm_rate": 0.744,
+      "precision": 0.57
+    }
+  ],
+  "GB_oof": [
+    {
+      "cutoff": 0.7,
+      "recall": 0.616,
+      "fn": 33,
+      "fp": 15,
+      "false_alarm_rate": 0.174,
+      "precision": 0.779
+    },
+    {
+      "cutoff": 0.6,
+      "recall": 0.686,
+      "fn": 27,
+      "fp": 17,
+      "false_alarm_rate": 0.198,
+      "precision": 0.776
+    },
+    {
+      "cutoff": 0.5,
+      "recall": 0.814,
+      "fn": 16,
+      "fp": 18,
+      "false_alarm_rate": 0.209,
+      "precision": 0.795
+    },
+    {
+      "cutoff": 0.4,
+      "recall": 0.86,
+      "fn": 12,
+      "fp": 23,
+      "false_alarm_rate": 0.267,
+      "precision": 0.763
+    },
+    {
+      "cutoff": 0.35,
+      "recall": 0.884,
+      "fn": 10,
+      "fp": 28,
+      "false_alarm_rate": 0.326,
+      "precision": 0.731
+    },
+    {
+      "cutoff": 0.3,
+      "recall": 0.907,
+      "fn": 8,
+      "fp": 29,
+      "false_alarm_rate": 0.337,
+      "precision": 0.729
+    },
+    {
+      "cutoff": 0.25,
+      "recall": 0.919,
+      "fn": 7,
+      "fp": 33,
+      "false_alarm_rate": 0.384,
+      "precision": 0.705
+    },
+    {
+      "cutoff": 0.2,
+      "recall": 0.919,
+      "fn": 7,
+      "fp": 38,
+      "false_alarm_rate": 0.442,
+      "precision": 0.675
+    }
+  ],
+  "RF_oof": [
+    {
+      "cutoff": 0.7,
+      "recall": 0.477,
+      "fn": 45,
+      "fp": 5,
+      "false_alarm_rate": 0.058,
+      "precision": 0.891
+    },
+    {
+      "cutoff": 0.6,
+      "recall": 0.686,
+      "fn": 27,
+      "fp": 10,
+      "false_alarm_rate": 0.116,
+      "precision": 0.855
+    },
+    {
+      "cutoff": 0.5,
+      "recall": 0.791,
+      "fn": 18,
+      "fp": 18,
+      "false_alarm_rate": 0.209,
+      "precision": 0.791
+    },
+    {
+      "cutoff": 0.4,
+      "recall": 0.884,
+      "fn": 10,
+      "fp": 28,
+      "false_alarm_rate": 0.326,
+      "precision": 0.731
+    },
+    {
+      "cutoff": 0.35,
+      "recall": 0.93,
+      "fn": 6,
+      "fp": 35,
+      "false_alarm_rate": 0.407,
+      "precision": 0.696
+    },
+    {
+      "cutoff": 0.3,
+      "recall": 0.942,
+      "fn": 5,
+      "fp": 40,
+      "false_alarm_rate": 0.465,
+      "precision": 0.669
+    },
+    {
+      "cutoff": 0.25,
+      "recall": 0.965,
+      "fn": 3,
+      "fp": 52,
+      "false_alarm_rate": 0.605,
+      "precision": 0.615
+    },
+    {
+      "cutoff": 0.2,
+      "recall": 0.977,
+      "fn": 2,
+      "fp": 62,
+      "false_alarm_rate": 0.721,
+      "precision": 0.575
+    }
+  ],
+  "independent_slides2023": [
+    {
+      "cutoff": 60,
+      "caught": 0,
+      "recall": 0.0
+    },
+    {
+      "cutoff": 55,
+      "caught": 0,
+      "recall": 0.0
+    },
+    {
+      "cutoff": 50,
+      "caught": 2,
+      "recall": 0.111
+    },
+    {
+      "cutoff": 45,
+      "caught": 5,
+      "recall": 0.278
+    },
+    {
+      "cutoff": 40,
+      "caught": 8,
+      "recall": 0.444
+    },
+    {
+      "cutoff": 35,
+      "caught": 11,
+      "recall": 0.611
+    },
+    {
+      "cutoff": 30,
+      "caught": 15,
+      "recall": 0.833
+    },
+    {
+      "cutoff": 25,
+      "caught": 16,
+      "recall": 0.889
+    },
+    {
+      "cutoff": 20,
+      "caught": 16,
+      "recall": 0.889
+    }
+  ]
+}

@@ -39,10 +39,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.aoi import AOI
+from app.db.session import get_sessionmaker
 from app.db.models.geology import FaultTrace
 from app.db.models.hydrology_features import RiverFeature
 from app.db.models.road_features import RoadFeature
 from app.ingestion.copernicus_dem import fetch_dem_for_aoi
+from app.ingestion.hma_terrain import fetch_hma_dem_tile_for_aoi, write_hma_terrain_and_hydrology
 from app.ingestion.forest_loss import fetch_forest_loss_for_aoi
 from app.ingestion.lithology import fetch_lithology_for_aoi
 from app.plugins.hydrology_analysis.core import toe_erosion_proxy
@@ -140,6 +142,7 @@ async def extract_features_for_point(
     fault_geoms_4326: list,
     road_geoms_4326: list,
     river_geoms_4326: list,
+    dem_source: str = "glo30",
 ) -> dict:
     """Returns a flat {factor_name: raw_value} dict covering all live
     hazard-engine factor names, plus point_id/label/reference_date. Missing
@@ -148,12 +151,45 @@ async def extract_features_for_point(
     crs_projected = aoi.config_snapshot["crs_projected"]
     reference_year = point.reference_date.year if point.reference_date else None
 
-    dem_tile = await fetch_dem_for_aoi(db, aoi)
-    await run_segment_terrain_analysis(db, aoi, dem_tile)
-    try:
-        await run_hydrology_analysis(db, aoi)
-    except Exception:  # noqa: BLE001 -- one point's hydrology failure shouldn't abort the whole training run
-        logger.warning("hydrology analysis failed for %s", point.point_id, exc_info=True)
+    # Terrain (+ hydrology) DEM source. hma_8m: real NASA HMA 8m where it
+    # covers this point, nodata-safe (see app/ingestion/hma_terrain.py), with
+    # GLO-30 fallback wherever HMA doesn't reach (much of the wider training
+    # region is inside HMA, but its SW/E edges are not). glo30: original 30m
+    # path for every point.
+    dem_used = "glo30"
+    if dem_source == "hma_8m":
+        # writes BOTH TerrainMetric and HydrologyAnalysisMetric, nodata-safe,
+        # no SEGMENT_TERRAIN_COMPLETED cascade. Any HMA failure -- no tile covers
+        # the point, an all-void clip (the buffered bbox lands entirely in HMA's
+        # -9999 voids), or a transient Earthdata blip on this flaky network --
+        # degrades this point to the GLO-30 path rather than dropping the
+        # training sample, the same fallback the susceptibility service uses.
+        #
+        # All HMA DB work runs in its own short-lived session (with its own AOI
+        # instance -- create_training_aoi already committed the row) so that an
+        # HMA failure can never poison this point's main `db` session. Reusing
+        # `db` after a failed HMA write left its connection outside SQLAlchemy's
+        # async greenlet context, so the GLO-30 fallback's very first query died
+        # with MissingGreenlet and the whole point was dropped. The HMA
+        # metrics/DEMTile are committed there (expire_on_commit=False), so the
+        # later _terrain_factors(db, ...) read sees them across sessions.
+        try:
+            async with get_sessionmaker()() as hma_db:
+                hma_aoi = (await hma_db.execute(select(AOI).where(AOI.id == aoi.id))).scalar_one()
+                hma_tile = await fetch_hma_dem_tile_for_aoi(hma_db, hma_aoi)
+                if hma_tile is not None:
+                    await write_hma_terrain_and_hydrology(hma_db, hma_aoi, hma_tile)
+                    dem_used = "hma_8m"
+        except Exception:  # noqa: BLE001 -- fall back to GLO-30 for this point on any HMA failure
+            logger.warning("HMA terrain failed for %s; falling back to GLO-30", point.point_id, exc_info=True)
+    if dem_used == "glo30":
+        dem_tile = await fetch_dem_for_aoi(db, aoi)
+        await run_segment_terrain_analysis(db, aoi, dem_tile)
+        try:
+            await run_hydrology_analysis(db, aoi)
+        except Exception:  # noqa: BLE001 -- one point's hydrology failure shouldn't abort the whole training run
+            logger.warning("hydrology analysis failed for %s", point.point_id, exc_info=True)
+    logger.info("%s terrain dem_source=%s", point.point_id, dem_used)
 
     try:
         await fetch_forest_loss_for_aoi(db, aoi, reference_year=reference_year)

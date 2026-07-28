@@ -1,0 +1,350 @@
+{
+  "audit": {
+    "slope": {
+      "low": 0,
+      "high": 45,
+      "data_min": 3.199935630718604,
+      "data_max": 52.324407265105364,
+      "norm_std": 0.2437,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.064,
+      "n": 172
+    },
+    "curvature": {
+      "low": 0.01,
+      "high": -0.01,
+      "data_min": -9.07828430458388,
+      "data_max": 0.0020761789409267373,
+      "norm_std": 0.216,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.756,
+      "n": 172
+    },
+    "terrain_roughness": {
+      "low": 0,
+      "high": 15,
+      "data_min": 1.604929799733709,
+      "data_max": 619.9446994171474,
+      "norm_std": 0.1592,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.901,
+      "n": 172
+    },
+    "relative_relief": {
+      "low": 0,
+      "high": 300,
+      "data_min": 15.210552994902855,
+      "data_max": 4527.25341796875,
+      "norm_std": 0.108,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.965,
+      "n": 172
+    },
+    "twi": {
+      "low": 3,
+      "high": 12,
+      "data_min": 5.124197159391124,
+      "data_max": 11.886135883492054,
+      "norm_std": 0.1541,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.0,
+      "n": 172
+    },
+    "rainfall_7d": {
+      "low": 0,
+      "high": 200,
+      "data_min": 0.0,
+      "data_max": 295.3,
+      "norm_std": 0.268,
+      "sat_at_0": 0.076,
+      "sat_at_1": 0.035,
+      "n": 172
+    },
+    "monthly_rainfall_anomaly": {
+      "low": -30,
+      "high": 100,
+      "data_min": -100.0,
+      "data_max": 2252.7454242928457,
+      "norm_std": 0.4183,
+      "sat_at_0": 0.314,
+      "sat_at_1": 0.267,
+      "n": 172
+    },
+    "soil_moisture": {
+      "low": 0.05,
+      "high": 0.45,
+      "data_min": 0.07422655820846558,
+      "data_max": 0.4868115037679672,
+      "norm_std": 0.2345,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.035,
+      "n": 172
+    },
+    "vegetation_loss": {
+      "low": 0,
+      "high": -0.3,
+      "data_min": -0.6972404451647487,
+      "data_max": 0.01262835252006872,
+      "norm_std": 0.7071,
+      "sat_at_0": 0.5,
+      "sat_at_1": 0.5,
+      "n": 2
+    },
+    "bare_soil_index": {
+      "low": -0.2,
+      "high": 0.3,
+      "data_min": -0.2588953740459462,
+      "data_max": 0.10029462741578819,
+      "norm_std": 0.3007,
+      "sat_at_0": 0.333,
+      "sat_at_1": 0.0,
+      "n": 3
+    },
+    "drainage_density": {
+      "low": 0,
+      "high": 5,
+      "data_min": 0.0,
+      "data_max": 19.437878374650957,
+      "norm_std": 0.3905,
+      "sat_at_0": 0.11,
+      "sat_at_1": 0.349,
+      "n": 172
+    },
+    "toe_erosion_proxy": {
+      "low": 0,
+      "high": 1,
+      "data_min": 0.012761375579719462,
+      "data_max": 0.7936686314993703,
+      "norm_std": 0.188,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.0,
+      "n": 172
+    },
+    "insar_deformation": {
+      "low": 0,
+      "high": 30,
+      "data_min": null,
+      "data_max": null,
+      "norm_std": 0.0,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.0,
+      "n": 0
+    },
+    "freeze_thaw_frequency": {
+      "low": 0,
+      "high": 3,
+      "data_min": 0.050029836021652,
+      "data_max": 3.6902273374591146,
+      "norm_std": 0.2729,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.058,
+      "n": 156
+    },
+    "deforestation_history": {
+      "low": 0,
+      "high": 40,
+      "data_min": 0.0,
+      "data_max": 2.462121212121212,
+      "norm_std": 0.0058,
+      "sat_at_0": 0.93,
+      "sat_at_1": 0.0,
+      "n": 172
+    },
+    "lithology_susceptibility": {
+      "low": 0,
+      "high": 1,
+      "data_min": 0.2,
+      "data_max": 0.75,
+      "norm_std": 0.1706,
+      "sat_at_0": 0.0,
+      "sat_at_1": 0.0,
+      "n": 158
+    },
+    "seismic_activity": {
+      "low": 0,
+      "high": 1,
+      "data_min": 0.0,
+      "data_max": 0.3846244237333446,
+      "norm_std": 0.0709,
+      "sat_at_0": 0.651,
+      "sat_at_1": 0.0,
+      "n": 172
+    },
+    "distance_to_fault_km": {
+      "low": 20,
+      "high": 0,
+      "data_min": 0.0564876161439081,
+      "data_max": 77.5479524847708,
+      "norm_std": 0.3794,
+      "sat_at_0": 0.291,
+      "sat_at_1": 0.0,
+      "n": 172
+    },
+    "road_proximity_km": {
+      "low": 5,
+      "high": 0,
+      "data_min": 0.00024359264656601142,
+      "data_max": 9.360836128040692,
+      "norm_std": 0.2605,
+      "sat_at_0": 0.035,
+      "sat_at_1": 0.0,
+      "n": 172
+    },
+    "historical_landslide_density": {
+      "low": 0,
+      "high": 3,
+      "data_min": 0.0,
+      "data_max": 10.0,
+      "norm_std": 0.286,
+      "sat_at_0": 0.756,
+      "sat_at_1": 0.07,
+      "n": 172
+    },
+    "slope_stability_factor": {
+      "low": 4.0,
+      "high": 1.0,
+      "data_min": 0.6070594971495173,
+      "data_max": 12.781295316822483,
+      "norm_std": 0.3345,
+      "sat_at_0": 0.09,
+      "sat_at_1": 0.314,
+      "n": 156
+    },
+    "rain_on_snow_score": {
+      "low": 0,
+      "high": 100,
+      "data_min": 0.0,
+      "data_max": 100.0,
+      "norm_std": 0.347,
+      "sat_at_0": 0.041,
+      "sat_at_1": 0.221,
+      "n": 172
+    }
+  },
+  "dead_or_near_dead": [
+    "terrain_roughness",
+    "relative_relief",
+    "vegetation_loss",
+    "deforestation_history"
+  ],
+  "proposed_thresholds": {
+    "slope": {
+      "low": 7.389032168365714,
+      "high": 45.768855469060234
+    },
+    "curvature": {
+      "low": 0.00037360038026443916,
+      "high": -4.03454295813856
+    },
+    "terrain_roughness": {
+      "low": 9.402984112600446,
+      "high": 301.09351708634745
+    },
+    "relative_relief": {
+      "low": 324.3758209228516,
+      "high": 2494.7922738465722
+    },
+    "twi": {
+      "low": 5.662380134078491,
+      "high": 9.284228099946162
+    },
+    "rainfall_7d": {
+      "low": 0.0,
+      "high": 181.1549999999999
+    },
+    "monthly_rainfall_anomaly": {
+      "low": -100.0,
+      "high": 367.88873132616715
+    },
+    "soil_moisture": {
+      "low": 0.13355117216706278,
+      "high": 0.4415155470371246
+    },
+    "vegetation_loss": {
+      "low": 0,
+      "high": -0.3
+    },
+    "bare_soil_index": {
+      "low": -0.2,
+      "high": 0.3
+    },
+    "drainage_density": {
+      "low": 0.0,
+      "high": 13.0574987883972
+    },
+    "toe_erosion_proxy": {
+      "low": 0.05240070019768714,
+      "high": 0.6237331532823863
+    },
+    "insar_deformation": {
+      "low": 0,
+      "high": 30
+    },
+    "freeze_thaw_frequency": {
+      "low": 0.18335690285278688,
+      "high": 3.1199796048829276
+    },
+    "deforestation_history": {
+      "low": 0.0,
+      "high": 0.12626262626262627
+    },
+    "lithology_susceptibility": {
+      "low": 0.2,
+      "high": 0.75
+    },
+    "seismic_activity": {
+      "low": 0.0,
+      "high": 0.1765304836670382
+    },
+    "distance_to_fault_km": {
+      "low": 38.67103939928317,
+      "high": 0.43014229061200654
+    },
+    "road_proximity_km": {
+      "low": 4.258852133973086,
+      "high": 0.0031722346086242585
+    },
+    "historical_landslide_density": {
+      "low": 0.0,
+      "high": 4.0
+    },
+    "slope_stability_factor": {
+      "low": 6.363171431642751,
+      "high": 0.7654579394841401
+    },
+    "rain_on_snow_score": {
+      "low": 2.838135638757931,
+      "high": 100.0
+    }
+  },
+  "remeasure": {
+    "L2_logreg": {
+      "auc_old": 0.8495,
+      "auc_new": 0.8318,
+      "delta": -0.0177,
+      "fn_old": 21,
+      "fp_old": 19,
+      "fn_new": 22,
+      "fp_new": 21
+    },
+    "GB": {
+      "auc_old": 0.8517,
+      "auc_new": 0.8279,
+      "delta": -0.0237,
+      "fn_old": 16,
+      "fp_old": 18,
+      "fn_new": 23,
+      "fp_new": 19
+    },
+    "RF": {
+      "auc_old": 0.8651,
+      "auc_new": 0.8542,
+      "delta": -0.0108,
+      "fn_old": 18,
+      "fp_old": 18,
+      "fn_new": 17,
+      "fp_new": 17
+    }
+  },
+  "note": "p5/p95 rescale of the calibration data; inversion preserved. Proposal only -- not applied to any live config."
+}

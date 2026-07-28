@@ -1,0 +1,178 @@
+{
+  "events": [
+    {
+      "date": "2007-07-07",
+      "segment": "thakot_dasu_kkh_seg_097",
+      "title": "Kohistan district, NWFP"
+    },
+    {
+      "date": "2007-08-13",
+      "segment": "thakot_dasu_kkh_seg_086",
+      "title": "Rano Mera"
+    },
+    {
+      "date": "2011-02-06",
+      "segment": "thakot_dasu_kkh_seg_097",
+      "title": "Karakoram Highway, Barsin(Barseen)(?) an"
+    },
+    {
+      "date": "2013-01-12",
+      "segment": "thakot_dasu_kkh_seg_104",
+      "title": "Karakoram Hwy, Dasu, Pakistan"
+    },
+    {
+      "date": "2013-05-25",
+      "segment": "thakot_dasu_kkh_seg_104",
+      "title": "Karakoram Highway, Diamer And Kohistan D"
+    },
+    {
+      "date": "2014-03-09",
+      "segment": "thakot_dasu_kkh_seg_067",
+      "title": "Karakoram Hwy Pattan"
+    },
+    {
+      "date": "2015-10-26",
+      "segment": "thakot_dasu_kkh_seg_104",
+      "title": "Kohistan"
+    },
+    {
+      "date": "2016-03-23",
+      "segment": "thakot_dasu_kkh_seg_101",
+      "title": "Kohistan"
+    },
+    {
+      "date": "2016-04-03",
+      "segment": "thakot_dasu_kkh_seg_104",
+      "title": "Othar Nala, Kohistan, Pakistan"
+    },
+    {
+      "date": "2016-04-04",
+      "segment": "thakot_dasu_kkh_seg_097",
+      "title": "Othar Nala area of tehsil Kandiya, nearl"
+    },
+    {
+      "date": "2017-01-08",
+      "segment": "thakot_dasu_kkh_seg_046",
+      "title": "Dubair area Landslide on Karakoram Highw"
+    },
+    {
+      "date": "2017-02-12",
+      "segment": "thakot_dasu_kkh_seg_067",
+      "title": "Karakoram Highway Landslide in Jajal Par"
+    },
+    {
+      "date": "2017-02-22",
+      "segment": "thakot_dasu_kkh_seg_025",
+      "title": "Shangla-Swat Road Landslide in Ranyal Ar"
+    },
+    {
+      "date": "2017-04-24",
+      "segment": "thakot_dasu_kkh_seg_060",
+      "title": "Landslide blocks Karakoram HWY"
+    }
+  ],
+  "event_percentiles": [
+    60.831334932054354,
+    67.13296029842792,
+    99.72022382094325,
+    78.55049293898215,
+    65.34772182254197,
+    77.27151612043698,
+    94.32454036770584,
+    96.86917132960298,
+    99.13402611244338,
+    98.81428190780709,
+    98.361310951239,
+    45.40367705835332,
+    90.99387156941114,
+    81.66799893418599
+  ],
+  "credit_window_days": 3,
+  "n_segments": 104,
+  "results": [
+    {
+      "percentile": 80,
+      "caught": 10,
+      "n": 14,
+      "recall": 0.714,
+      "ci95": [
+        0.454,
+        0.883
+      ],
+      "alarm_rate": 0.2006,
+      "alarm_days_per_year_per_segment": 73.2,
+      "corridor_alarm_days_per_year": 7613.0
+    },
+    {
+      "percentile": 85,
+      "caught": 9,
+      "n": 14,
+      "recall": 0.643,
+      "ci95": [
+        0.388,
+        0.837
+      ],
+      "alarm_rate": 0.1502,
+      "alarm_days_per_year_per_segment": 54.8,
+      "corridor_alarm_days_per_year": 5701.0
+    },
+    {
+      "percentile": 90,
+      "caught": 8,
+      "n": 14,
+      "recall": 0.571,
+      "ci95": [
+        0.326,
+        0.786
+      ],
+      "alarm_rate": 0.1002,
+      "alarm_days_per_year_per_segment": 36.6,
+      "corridor_alarm_days_per_year": 3804.0
+    },
+    {
+      "percentile": 95,
+      "caught": 5,
+      "n": 14,
+      "recall": 0.357,
+      "ci95": [
+        0.163,
+        0.612
+      ],
+      "alarm_rate": 0.0501,
+      "alarm_days_per_year_per_segment": 18.3,
+      "corridor_alarm_days_per_year": 1903.0
+    },
+    {
+      "percentile": 97.5,
+      "caught": 5,
+      "n": 14,
+      "recall": 0.357,
+      "ci95": [
+        0.163,
+        0.612
+      ],
+      "alarm_rate": 0.0251,
+      "alarm_days_per_year_per_segment": 9.2,
+      "corridor_alarm_days_per_year": 955.0
+    },
+    {
+      "percentile": 99,
+      "caught": 2,
+      "n": 14,
+      "recall": 0.143,
+      "ci95": [
+        0.04,
+        0.399
+      ],
+      "alarm_rate": 0.0102,
+      "alarm_days_per_year_per_segment": 3.7,
+      "corridor_alarm_days_per_year": 386.0
+    }
+  ],
+  "caveats": [
+    "14 events only -- recall CIs are wide; treat point estimates as indicative",
+    "rainfall history is per ~11km reanalysis grid cell (11 cells for 104 segments)",
+    "event_date may be a report date, not the failure date; hence the credit window",
+    "alarm load is a rate over 21 years of real weather, not a validated FP rate (no confirmed non-event inventory exists)"
+  ]
+}

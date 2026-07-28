@@ -200,6 +200,31 @@
     body { overflow-y: auto; }
   }
 
+  .kbd {
+    display: inline-block; padding: 0 4px; margin: 0 1px; border-radius: 3px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+    font: 600 10px/16px ui-monospace, monospace; vertical-align: middle;
+  }
+  #flyHud {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    padding: 8px 14px; border-radius: 10px; display: none; z-index: 40;
+    background: rgba(16,22,30,.82); color: #e8eef5; backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.12); font-size: 12px; text-align: center;
+    pointer-events: none;
+  }
+  #flyHud .flyKeys { margin-top: 5px; opacity: .82; }
+  #flyHud .flyKeys span { margin: 0 6px; white-space: nowrap; }
+  /* Reticle: without a fixed aim point, mouse-look has no reference and the
+     camera feels like it drifts rather than points. */
+  #flyCross {
+    position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; z-index: 40;
+    transform: translate(-50%,-50%); display: none; pointer-events: none;
+    background:
+      linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.85)) 50% 50%/1.5px 100% no-repeat,
+      linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.85)) 50% 50%/100% 1.5px no-repeat;
+    mix-blend-mode: difference;
+  }
+  body.flying #flyHud, body.flying #flyCross { display: block; }
   #loadOverlay {
     position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 14px;
@@ -258,6 +283,9 @@
     <button id="armBtn" class="primary">🎯 Click to trigger</button>
   </div>
   <div class="btnRow">
+    <button id="flyBtn">🚁 Fly mode <span class="kbd">F</span></button>
+  </div>
+  <div class="btnRow">
     <button id="pauseBtn">⏸ Pause</button>
     <button id="resetBtn">↺ Reset flow</button>
     <button id="shotBtn">📷 PNG</button>
@@ -265,6 +293,20 @@
 
   <div id="status">initializing…</div>
 </div>
+
+<!-- Fly-mode HUD: only visible while the pointer is locked. -->
+<div id="flyHud">
+  <div class="flyRow"><b>Fly mode</b> — <span id="flySpeedRead">—</span></div>
+  <div class="flyKeys">
+    <span><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> move</span>
+    <span><span class="kbd">Space</span>/<span class="kbd">C</span> up·down</span>
+    <span><span class="kbd">Shift</span> boost</span>
+    <span><span class="kbd">Alt</span> precision</span>
+    <span>scroll = speed</span>
+    <span><span class="kbd">Esc</span> exit</span>
+  </div>
+</div>
+<div id="flyCross"></div>
 
 <!-- Buildings donut: small, always-visible, live-updating -->
 <div id="bldCard">

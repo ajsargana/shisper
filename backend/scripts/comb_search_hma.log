@@ -1,0 +1,120 @@
+base: dem_composite + soil_moisture + slope_stability_factor
+optional pool (14): rainfall_7d, monthly_rainfall_anomaly, vegetation_loss, bare_soil_index, drainage_density, toe_erosion_proxy, insar_deformation, freeze_thaw_frequency, deforestation_history, lithology_susceptibility, seismic_activity, distance_to_fault_km, historical_landslide_density, rain_on_snow_score
+16384 combos x 3 models = 49152 fits; 0 already checkpointed; 10 workers
+16384 combos still to run
+  ~501/49152 fits written
+  ~1002/49152 fits written
+  ~1500/49152 fits written
+  ~2001/49152 fits written
+  ~2502/49152 fits written
+  ~3000/49152 fits written
+  ~3501/49152 fits written
+  ~4002/49152 fits written
+  ~4500/49152 fits written
+  ~5001/49152 fits written
+  ~5502/49152 fits written
+  ~6000/49152 fits written
+  ~6501/49152 fits written
+  ~7002/49152 fits written
+  ~7500/49152 fits written
+  ~8001/49152 fits written
+  ~8502/49152 fits written
+  ~9000/49152 fits written
+  ~9501/49152 fits written
+  ~10002/49152 fits written
+  ~10500/49152 fits written
+  ~11001/49152 fits written
+  ~11502/49152 fits written
+  ~12000/49152 fits written
+  ~12501/49152 fits written
+  ~13002/49152 fits written
+  ~13500/49152 fits written
+  ~14001/49152 fits written
+  ~14502/49152 fits written
+  ~15000/49152 fits written
+  ~15501/49152 fits written
+  ~16002/49152 fits written
+  ~16500/49152 fits written
+  ~17001/49152 fits written
+  ~17502/49152 fits written
+  ~18000/49152 fits written
+  ~18501/49152 fits written
+  ~19002/49152 fits written
+  ~19500/49152 fits written
+  ~20001/49152 fits written
+  ~20502/49152 fits written
+  ~21000/49152 fits written
+  ~21501/49152 fits written
+  ~22002/49152 fits written
+  ~22500/49152 fits written
+  ~23001/49152 fits written
+  ~23502/49152 fits written
+  ~24000/49152 fits written
+  ~24501/49152 fits written
+  ~25002/49152 fits written
+  ~25500/49152 fits written
+  ~26001/49152 fits written
+  ~26502/49152 fits written
+  ~27000/49152 fits written
+  ~27501/49152 fits written
+  ~28002/49152 fits written
+  ~28500/49152 fits written
+  ~29001/49152 fits written
+  ~29502/49152 fits written
+  ~30000/49152 fits written
+  ~30501/49152 fits written
+  ~31002/49152 fits written
+  ~31500/49152 fits written
+  ~32001/49152 fits written
+  ~32502/49152 fits written
+  ~33000/49152 fits written
+  ~33501/49152 fits written
+  ~34002/49152 fits written
+  ~34500/49152 fits written
+  ~35001/49152 fits written
+  ~35502/49152 fits written
+  ~36000/49152 fits written
+  ~36501/49152 fits written
+  ~37002/49152 fits written
+  ~37500/49152 fits written
+  ~38001/49152 fits written
+  ~38502/49152 fits written
+  ~39000/49152 fits written
+  ~39501/49152 fits written
+  ~40002/49152 fits written
+  ~40500/49152 fits written
+  ~41001/49152 fits written
+  ~41502/49152 fits written
+  ~42000/49152 fits written
+  ~42501/49152 fits written
+  ~43002/49152 fits written
+  ~43500/49152 fits written
+  ~44001/49152 fits written
+  ~44502/49152 fits written
+  ~45000/49152 fits written
+  ~45501/49152 fits written
+  ~46002/49152 fits written
+  ~46500/49152 fits written
+  ~47001/49152 fits written
+  ~47502/49152 fits written
+  ~48000/49152 fits written
+  ~48501/49152 fits written
+  ~49002/49152 fits written
+done -- 49152/49152 fits in /srv/app/scripts/landslide_training/output/feature_combination_search_v4_hma.jsonl
+
+=== top 15 by CV AUC ===
+  AUC=0.897 recall=0.871 n= 9 Gradient Boosting        ['deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'insar_deformation', 'monthly_rainfall_anomaly', 'seismic_activity']
+  AUC=0.897 recall=0.871 n= 9 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'monthly_rainfall_anomaly', 'seismic_activity']
+  AUC=0.897 recall=0.871 n=11 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'insar_deformation', 'monthly_rainfall_anomaly', 'seismic_activity', 'vegetation_loss']
+  AUC=0.897 recall=0.859 n=10 Gradient Boosting        ['deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'insar_deformation', 'monthly_rainfall_anomaly', 'seismic_activity', 'vegetation_loss']
+  AUC=0.897 recall=0.859 n=10 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'insar_deformation', 'monthly_rainfall_anomaly', 'seismic_activity']
+  AUC=0.897 recall=0.871 n= 9 Gradient Boosting        ['deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'monthly_rainfall_anomaly', 'seismic_activity', 'vegetation_loss']
+  AUC=0.897 recall=0.859 n= 8 Gradient Boosting        ['deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'monthly_rainfall_anomaly', 'seismic_activity']
+  AUC=0.896 recall=0.859 n=10 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'monthly_rainfall_anomaly', 'seismic_activity', 'vegetation_loss']
+  AUC=0.894 recall=0.859 n=10 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'insar_deformation', 'lithology_susceptibility', 'monthly_rainfall_anomaly']
+  AUC=0.894 recall=0.859 n= 9 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'lithology_susceptibility', 'monthly_rainfall_anomaly']
+  AUC=0.894 recall=0.859 n= 8 Gradient Boosting        ['deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'lithology_susceptibility', 'monthly_rainfall_anomaly']
+  AUC=0.893 recall=0.859 n=10 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'lithology_susceptibility', 'monthly_rainfall_anomaly', 'seismic_activity']
+  AUC=0.893 recall=0.871 n=11 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'insar_deformation', 'lithology_susceptibility', 'monthly_rainfall_anomaly', 'seismic_activity']
+  AUC=0.893 recall=0.871 n=11 Gradient Boosting        ['bare_soil_index', 'deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'lithology_susceptibility', 'monthly_rainfall_anomaly', 'seismic_activity', 'vegetation_loss']
+  AUC=0.893 recall=0.859 n= 9 Gradient Boosting        ['deforestation_history', 'distance_to_fault_km', 'historical_landslide_density', 'insar_deformation', 'lithology_susceptibility', 'monthly_rainfall_anomaly']

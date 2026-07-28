@@ -263,14 +263,28 @@ async def compute_rainfall_metrics(db: AsyncSession, aoi: AOI) -> dict:
 # threshold calibrated for 7 days.
 FORECAST_HORIZON_HOURS = 168
 
+# The rainfall_7d factor's low/high normalization bounds were calibrated
+# against a 7-day cumulative sum, so every forecast horizon must score a
+# 7-day-wide accumulation regardless of its lead time. This is that window
+# length (7 days = 168h). It equals FORECAST_HORIZON_HOURS only by
+# coincidence -- one is the forecast *ceiling* (no forecast row exists past
+# it), this is the *accumulation width* the calibration fixes -- so they're
+# kept as separate names.
+RAINFALL_ACCUMULATION_HOURS = 168
+
 
 async def compute_rainfall_forecast_metrics(db: AsyncSession, aoi: AOI, horizon_hours: int = FORECAST_HORIZON_HOURS) -> dict | None:
-    """Real Open-Meteo forecast precipitation (WeatherForecast), projected
-    `horizon_hours` ahead, plus a projected monthly anomaly -- same math as
-    `compute_rainfall_metrics` (`cumulative_precipitation_mm`,
-    `monthly_anomaly_pct`), just run against future forecast rows instead of
-    past observed ones. Returns None when no forecast has been ingested yet
-    for this AOI (never fabricates a forecast).
+    """`rainfall_forecast_mm` is a real rolling 7-day accumulation ENDING at
+    `horizon_hours` ahead: the observed antecedent rain over the part of that
+    window already in the past (WeatherObservation) plus the forecast rain
+    over the part still ahead (WeatherForecast). This keeps every horizon a
+    true 7-day sum, matching the rainfall_7d factor's 7-day-calibrated bounds
+    (see the RAINFALL_ACCUMULATION_HOURS window below for why). At the 168h
+    horizon the window starts at `now`, so it's purely forecast; shorter
+    horizons blend in the real observed lead-in. Plus a projected monthly
+    anomaly -- same `monthly_anomaly_pct` math as `compute_rainfall_metrics`.
+    Returns None when no forecast has been ingested yet for this AOI (never
+    fabricates a forecast).
 
     Deliberately read-only: unlike `compute_rainfall_metrics`, this does not
     persist a RainfallMetric row or publish an event -- it's a projection
@@ -291,7 +305,37 @@ async def compute_rainfall_forecast_metrics(db: AsyncSession, aoi: AOI, horizon_
 
     lat, lon = aoi_representative_point(aoi)
 
-    rainfall_forecast_mm = cumulative_precipitation_mm(
+    # Rolling 7-day accumulation window ENDING at the horizon, not a
+    # future-only window sized to the lead time. The rainfall_7d factor's
+    # low/high bounds are calibrated for a 7-day sum (RAINFALL_ACCUMULATION_HOURS),
+    # so a 24h horizon scoring only 24h of forecast rain against that bound
+    # would collapse -- reading "improving tomorrow" when nothing improved,
+    # only the window shrank. Instead the window's past portion is the real
+    # observed antecedent rain and its future portion the forecast tail; they
+    # meet at `now`. At the 168h horizon window_start == now, so this
+    # degenerates to the original pure-forecast 7-day window (unchanged
+    # behaviour there); at shorter horizons the observed lead-in fills the
+    # remainder -- the antecedent-rainfall treatment a landslide model needs,
+    # since a slide responds to days of accumulated soil wetting, not just the
+    # rain still in the forecast.
+    window_start = horizon_end - timedelta(hours=RAINFALL_ACCUMULATION_HOURS)
+    observed_lead_in_mm = cumulative_precipitation_mm(
+        [
+            (row.observed_at, row.precipitation_mm)
+            for row in (
+                await db.execute(
+                    select(WeatherObservation.observed_at, WeatherObservation.precipitation_mm).where(
+                        WeatherObservation.aoi_id == aoi.id,
+                        WeatherObservation.source == "open_meteo",
+                        WeatherObservation.observed_at > window_start,
+                        WeatherObservation.observed_at <= now,
+                    )
+                )
+            ).all()
+        ],
+        window_start,
+    )
+    forecast_tail_mm = cumulative_precipitation_mm(
         [
             (row.valid_at, row.precipitation_mm)
             for row in (
@@ -308,6 +352,7 @@ async def compute_rainfall_forecast_metrics(db: AsyncSession, aoi: AOI, horizon_
         ],
         now,
     )
+    rainfall_forecast_mm = observed_lead_in_mm + forecast_tail_mm
 
     # Projected monthly anomaly: real month-to-date observed rainfall so far,
     # plus real forecast rainfall for the remainder of the horizon that falls

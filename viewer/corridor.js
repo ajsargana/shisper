@@ -317,8 +317,8 @@
   // once per segment selection rather than on every simulation tweak.
   function renderForecastNote() {
     const el = $("forecastNote");
-    const hf = selected ? selected.hf : null;
-    if (!hf) {
+    const hfAll = selected ? (selected.hfAll || []) : [];
+    if (!hfAll.length) {
       el.style.display = "block";
       el.classList.add("na");
       el.style.removeProperty("--fc-color");
@@ -326,25 +326,46 @@
       return;
     }
     el.classList.remove("na");
-    const color = RISK_COLORS[hf.risk_level] || "#9aa5b1";
-    el.style.setProperty("--fc-color", color);
-    const leadDays = (hf.horizon_hours / 24).toFixed(0);
+    const order = ["low", "moderate", "elevated", "high", "critical"];
+
+    // Peak horizon drives the left accent + headline (the worst the next 7 days
+    // are projected to get, not just the most imminent 24 h).
+    const peak = hfAll.reduce((a, b) => (order.indexOf(b.risk_level) > order.indexOf(a.risk_level) ? b : a));
+    const peakColor = RISK_COLORS[peak.risk_level] || "#9aa5b1";
+    el.style.setProperty("--fc-color", peakColor);
+    const peakDays = (peak.horizon_hours / 24).toFixed(0);
 
     const ha = selected.ha;
-    const order = ["low", "moderate", "elevated", "high", "critical"];
     let trendHtml = "";
     if (ha) {
-      const d = order.indexOf(hf.risk_level) - order.indexOf(ha.risk_level);
+      const d = order.indexOf(peak.risk_level) - order.indexOf(ha.risk_level);
       const trendCls = d > 0 ? "up" : d < 0 ? "down" : "flat";
       const trendTxt = d > 0 ? "▲ worsening" : d < 0 ? "▼ improving" : "≈ steady vs current";
       trendHtml = ` · <span class="fc-trend ${trendCls}">${trendTxt}</span>`;
     }
 
+    // Per-lead-time fan: one chip per horizon so you can see *when* the hazard
+    // rises across the 7-day window, not just the peak.
+    const chips = hfAll
+      .map((f) => {
+        const c = RISK_COLORS[f.risk_level] || "#9aa5b1";
+        const d = (f.horizon_hours / 24).toFixed(0);
+        const isPeak = f === peak && hfAll.length > 1;
+        return (
+          `<span class="fc-chip${isPeak ? " peak" : ""}" style="--chip:${c}">` +
+          `<span class="fc-chip-lead">${d}d</span>` +
+          `<span class="fc-chip-lvl">${f.risk_level}</span>` +
+          `<span class="fc-chip-score">${f.overall_score.toFixed(1)}</span>` +
+          `</span>`
+        );
+      })
+      .join("");
+
     el.style.display = "block";
     el.innerHTML =
-      `<b>${leadDays}-day forecast:</b> <span class="fc-level">${hf.risk_level}</span> ` +
-      `(score ${hf.overall_score.toFixed(1)}, ${hf.confidence_pct.toFixed(0)}% confidence)${trendHtml}<br>` +
-      `if projected rainfall materializes · issued ${hf.assessed_at.replace("T", " ").slice(0, 16)}`;
+      `<b>7-day forecast fan</b> — peak <span class="fc-level">${peak.risk_level}</span> ` +
+      `at ${peakDays} d${trendHtml}` +
+      `<div class="fc-fan">${chips}</div>`;
   }
 
   function renderHero(a) {
@@ -529,10 +550,13 @@
     const haInfo = hazardByAoiId.get(aoiId);
     const ha = haInfo ? haInfo.hazard_assessment : null;
     const hf = haInfo ? haInfo.hazard_forecast : null;
+    // Full multi-horizon fan (24/48/72/168 h), shortest lead first. `hf`
+    // (singular) is just hfAll[0], kept for back-compat.
+    const hfAll = haInfo && haInfo.hazard_forecasts ? haInfo.hazard_forecasts : (hf ? [hf] : []);
     const liveFactors = {};
     if (ha && ha.factors) for (const f of ha.factors) liveFactors[f.factor_name] = { raw: f.raw_value, available: f.available, weight: f.weight };
     selected = {
-      aoiId, seg: entry.seg, ha, hf, live: liveFactors,
+      aoiId, seg: entry.seg, ha, hf, hfAll, live: liveFactors,
       baseline: ha ? ha.overall_score : 0,
       susceptRow: susceptibilityByAoiCode.get(entry.seg.code) || null,
       sim: {},

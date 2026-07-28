@@ -99,6 +99,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     p.add_argument("--seed", type=int, default=None, help="random seed for negative-sample generation, for reproducibility")
     p.add_argument(
+        "--dem-source", choices=("glo30", "hma_8m"), default="glo30",
+        help="terrain DEM for feature extraction. 'hma_8m' uses the real NASA HMA 8m DEM "
+             "(nodata-safe) wherever it covers a training point, with GLO-30 fallback off-coverage; "
+             "'glo30' (default) uses Copernicus GLO-30 30m for every point, as originally calibrated.",
+    )
+    p.add_argument(
         "--run-id", default=None,
         help="reuse a specific run id to resume a previous run after an interruption (network outage, "
              "killed process, etc.) -- each point is checkpointed to {run_id}_rows.jsonl as soon as it "
@@ -111,7 +117,7 @@ def parse_args() -> argparse.Namespace:
 async def _process_point(
     sessionmaker, semaphore: asyncio.Semaphore, run_id: str, index: int, total: int, point,
     density_inventory: list, fault_geoms: list, road_geoms: list, river_geoms: list, crs_projected: str,
-    progress: list[int], checkpoint_path: Path, checkpoint_lock: asyncio.Lock,
+    progress: list[int], checkpoint_path: Path, checkpoint_lock: asyncio.Lock, dem_source: str = "glo30",
 ) -> dict | None:
     """One training point's full pipeline (AOI provisioning + extraction),
     bounded by `semaphore` and using its own DB session -- safe to run
@@ -134,7 +140,7 @@ async def _process_point(
         async with sessionmaker() as db:
             try:
                 aoi = await create_training_aoi(db, run_id, point.label, index, point.lat, point.lon, crs_projected)
-                row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms)
+                row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
             except Exception:  # noqa: BLE001 -- one point's total extraction failure shouldn't abort the whole run
                 logger.exception("feature extraction failed for %s -- skipping", point.point_id)
         if row is not None:
@@ -267,7 +273,7 @@ async def main() -> None:
         _process_point(
             sessionmaker, semaphore, run_id, i, len(all_points), point,
             density_inventory, fault_geoms, road_geoms, river_geoms, crs_projected, progress,
-            checkpoint_path, checkpoint_lock,
+            checkpoint_path, checkpoint_lock, args.dem_source,
         )
         for i, point in remaining
     ))

@@ -1,0 +1,1350 @@
+2026-07-25 07:23:15,626 INFO train_landslide_weights: training run kkh172_hma starting for corridor 'thakot_dasu_kkh'
+2026-07-25 07:23:15,776 INFO train_landslide_weights: training bbox (corridor + 75km buffer): (71.9338280273697, 34.02685222432431, 74.14987988902918, 36.054962132439115)
+2026-07-25 07:23:15,777 INFO train_landslide_weights: fetching real regional COOLR positives...
+2026-07-25 07:23:17,664 INFO httpx: HTTP Request: GET https://gis.earthdata.nasa.gov/gis05/rest/services/Landslides/COOLR_Reports_Points/MapServer/0/query?geometry=71.9338280273697%2C34.02685222432431%2C74.14987988902918%2C36.054962132439115&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&f=json "HTTP/1.1 200 "
+2026-07-25 07:23:18,586 INFO train_landslide_weights: 86 real positives (source=live)
+2026-07-25 07:23:18,587 INFO train_landslide_weights: fetching real faults/roads/rivers for the training region (scaffold corridor 'kkh_training_region')...
+2026-07-25 07:23:19,890 INFO httpx: HTTP Request: GET https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults_harmonized.geojson "HTTP/1.1 200 OK"
+2026-07-25 07:24:06,501 INFO httpx: HTTP Request: POST https://overpass-api.de/api/interpreter "HTTP/1.1 504 Gateway Timeout"
+2026-07-25 07:24:22,672 INFO httpx: HTTP Request: POST https://overpass-api.de/api/interpreter "HTTP/1.1 200 OK"
+2026-07-25 07:26:54,026 INFO httpx: HTTP Request: POST https://overpass-api.de/api/interpreter "HTTP/1.1 504 Gateway Timeout"
+2026-07-25 07:27:13,594 INFO httpx: HTTP Request: POST https://overpass-api.de/api/interpreter "HTTP/1.1 504 Gateway Timeout"
+2026-07-25 07:27:26,677 INFO httpx: HTTP Request: POST https://overpass-api.de/api/interpreter "HTTP/1.1 200 OK"
+2026-07-25 07:27:42,396 INFO train_landslide_weights: 30 fault traces / 13248 road ways / 3552 river features in training bbox
+2026-07-25 07:27:42,396 INFO train_landslide_weights: generating 86 road-distance-matched negatives...
+2026-07-25 07:27:44,318 INFO train_landslide_weights: 86 generated negatives (sampling=road_matched)
+2026-07-25 07:27:44,325 INFO train_landslide_weights: extracting features for 172/172 remaining points (0 already done) -- 3 concurrent workers, each with its own DB session...
+2026-07-25 07:27:44,326 INFO train_landslide_weights: extracting features 1/172: coolr_7379 (label=1)
+2026-07-25 07:27:44,327 INFO train_landslide_weights: extracting features 2/172: coolr_5966 (label=1)
+2026-07-25 07:27:44,328 INFO train_landslide_weights: extracting features 3/172: coolr_5480 (label=1)
+2026-07-25 07:27:46,806 INFO earthaccess.auth: You're now authenticated with NASA Earthdata Login
+2026-07-25 07:27:46,806 INFO earthaccess.auth: Using token with expiration date 09/04/2026
+2026-07-25 07:27:46,939 INFO earthaccess.auth: You're now authenticated with NASA Earthdata Login
+2026-07-25 07:27:46,939 INFO earthaccess.auth: Using token with expiration date 09/04/2026
+2026-07-25 07:27:46,950 INFO earthaccess.auth: You're now authenticated with NASA Earthdata Login
+2026-07-25 07:27:46,950 INFO earthaccess.auth: Using token with expiration date 09/04/2026
+2026-07-25 07:27:49,890 INFO earthaccess.api: Granules found: 1
+2026-07-25 07:27:49,911 INFO earthaccess.api: Granules found: 1
+2026-07-25 07:27:49,918 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:27:53,335 WARNING scripts.landslide_training.feature_extraction: HMA terrain failed for coolr_5480; falling back to GLO-30
+Traceback (most recent call last):
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 169, in extract_features_for_point
+    await write_hma_terrain_and_hydrology(db, aoi, hma_tile)
+  File "/srv/app/app/ingestion/hma_terrain.py", line 142, in write_hma_terrain_and_hydrology
+    raise ValueError(f"HMA clip all-void for {aoi.code}")
+ValueError: HMA clip all-void for training_kkh172_hma_pos_0002
+2026-07-25 07:27:53,348 ERROR train_landslide_weights: feature extraction failed for coolr_5480 -- skipping
+Traceback (most recent call last):
+  File "/srv/app/scripts/train_landslide_weights.py", line 143, in _process_point
+    row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 175, in extract_features_for_point
+    dem_tile = await fetch_dem_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/copernicus_dem.py", line 79, in fetch_dem_for_aoi
+    dem_cfg = aoi.config_snapshot["data_sources"]["copernicus_dem"]
+              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 569, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1096, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1126, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state.py", line 828, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 1674, in load_scalar_attributes
+    result = load_on_ident(
+             ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 510, in load_on_ident
+    return load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2373, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2261, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2113, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in _connection_for_bind
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1371, in _checkout
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1309, in _checkout
+    result = pool._dialect._do_ping_w_event(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 729, in _do_ping_w_event
+    return self.do_ping(dbapi_connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1164, in do_ping
+    dbapi_connection.ping()
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 818, in ping
+    self._handle_exception(error)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 799, in _handle_exception
+    raise error
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 816, in ping
+    _ = self.await_(self._async_ping())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 123, in await_only
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)
+2026-07-25 07:27:53,383 INFO train_landslide_weights: finished 1/172: coolr_5480 (failed)
+2026-07-25 07:27:53,383 INFO train_landslide_weights: extracting features 4/172: coolr_6932 (label=1)
+2026-07-25 07:27:53,488 INFO scripts.landslide_training.feature_extraction: coolr_7379 terrain dem_source=hma_8m
+2026-07-25 07:28:03,889 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:28:04,712 INFO app.ingestion.hma_dem: HMA 8m DEM: downloading 1 tile(s) (~200-350MB each, one-time)
+2026-07-25 07:28:15,239 INFO scripts.landslide_training.feature_extraction: coolr_5966 terrain dem_source=hma_8m
+2026-07-25 07:28:27,580 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.288200000000074&longitude=73.22420000000005&start_date=2015-09-21&end_date=2015-10-26&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:28:27,633 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.342700000000036&longitude=73.43590000000006&start_date=2014-02-12&end_date=2014-03-19&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:28:28,841 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.342700000000036&longitude=73.43590000000006&maxradiuskm=150&minmagnitude=3.0&starttime=2014-02-17T00%3A00%3A00&endtime=2014-03-19T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:28:29,244 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.288200000000074&longitude=73.22420000000005&maxradiuskm=150&minmagnitude=3.0&starttime=2015-09-26T00%3A00%3A00&endtime=2015-10-26T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:29:45,491 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.43590000000006&lat=34.342700000000036&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:29:52,626 INFO train_landslide_weights: finished 2/172: coolr_5966 (ok)
+2026-07-25 07:29:52,627 INFO train_landslide_weights: extracting features 5/172: coolr_9902 (label=1)
+2026-07-25 07:29:59,780 INFO earthaccess.api: Granules found: 1
+2026-07-25 07:30:01,882 INFO scripts.landslide_training.feature_extraction: coolr_9902 terrain dem_source=hma_8m
+2026-07-25 07:30:08,879 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.78860947800007&longitude=73.51484236000005&start_date=2017-05-25&end_date=2017-06-29&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:30:10,626 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.78860947800007&longitude=73.51484236000005&maxradiuskm=150&minmagnitude=3.0&starttime=2017-05-30T00%3A00%3A00&endtime=2017-06-29T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:34:48,800 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.22420000000005&lat=35.288200000000074&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:34:56,778 INFO train_landslide_weights: finished 3/172: coolr_7379 (ok)
+2026-07-25 07:34:56,780 INFO train_landslide_weights: extracting features 6/172: coolr_9527 (label=1)
+2026-07-25 07:35:02,008 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:35:03,805 INFO scripts.landslide_training.feature_extraction: coolr_9527 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:35:09,780 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.785000000000025&longitude=73.52060000000006&start_date=2016-08-27&end_date=2016-10-01&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:35:11,170 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.785000000000025&longitude=73.52060000000006&maxradiuskm=150&minmagnitude=3.0&starttime=2016-09-01T00%3A00%3A00&endtime=2016-10-01T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:36:17,424 INFO scripts.landslide_training.feature_extraction: coolr_6932 terrain dem_source=hma_8m
+2026-07-25 07:36:24,286 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.07960000000003&longitude=74.03570000000008&start_date=2015-02-16&end_date=2015-03-23&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:36:26,680 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.07960000000003&longitude=74.03570000000008&maxradiuskm=150&minmagnitude=3.0&starttime=2015-02-21T00%3A00%3A00&endtime=2015-03-23T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:36:28,729 WARNING multiurl.retry: Recovering from HTTP error [502 Bad Gateway], attempt 1 of 500
+2026-07-25 07:36:28,729 WARNING multiurl.retry: Retrying in 120 seconds
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:37:52,850 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.03570000000008&lat=34.07960000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:38:00,275 INFO train_landslide_weights: finished 4/172: coolr_6932 (ok)
+2026-07-25 07:38:00,275 INFO train_landslide_weights: extracting features 7/172: coolr_5377 (label=1)
+2026-07-25 07:38:05,917 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:38:07,557 INFO scripts.landslide_training.feature_extraction: coolr_5377 terrain dem_source=hma_8m
+2026-07-25 07:38:17,028 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.09420000000006&longitude=74.02260000000007&start_date=2013-07-15&end_date=2013-08-19&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:38:18,461 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.09420000000006&longitude=74.02260000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2013-07-20T00%3A00%3A00&endtime=2013-08-19T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:38:28,723 INFO multiurl.retry: Retrying now...
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:39:22,656 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/6a8a912dce3acdb6a7b62fe3f2372057.nc
+6a8a912dce3acdb6a7b62fe3f2372057.nc:   0%|          | 0.00/44.4k [00:00<?, ?B/s]6a8a912dce3acdb6a7b62fe3f2372057.nc: 100%|██████████| 44.4k/44.4k [00:01<00:00, 22.9kB/s]                                                                                         2026-07-25 07:39:29,371 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.51484236000005&lat=34.78860947800007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:39:56,845 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02260000000007&lat=34.09420000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:40:04,539 INFO train_landslide_weights: finished 5/172: coolr_5377 (ok)
+2026-07-25 07:40:04,539 INFO train_landslide_weights: extracting features 8/172: coolr_4873 (label=1)
+2026-07-25 07:40:10,964 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:40:13,072 INFO scripts.landslide_training.feature_extraction: coolr_4873 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:40:25,992 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.295900000000074&longitude=73.21000000000004&start_date=2013-04-20&end_date=2013-05-25&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:40:27,665 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.295900000000074&longitude=73.21000000000004&maxradiuskm=150&minmagnitude=3.0&starttime=2013-04-25T00%3A00%3A00&endtime=2013-05-25T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:40:59,458 INFO train_landslide_weights: finished 6/172: coolr_9902 (ok)
+2026-07-25 07:40:59,459 INFO train_landslide_weights: extracting features 9/172: coolr_9377 (label=1)
+2026-07-25 07:41:10,753 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:41:11,936 WARNING scripts.landslide_training.feature_extraction: HMA terrain failed for coolr_9377; falling back to GLO-30
+Traceback (most recent call last):
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 169, in extract_features_for_point
+    await write_hma_terrain_and_hydrology(db, aoi, hma_tile)
+  File "/srv/app/app/ingestion/hma_terrain.py", line 142, in write_hma_terrain_and_hydrology
+    raise ValueError(f"HMA clip all-void for {aoi.code}")
+ValueError: HMA clip all-void for training_kkh172_hma_pos_0008
+2026-07-25 07:41:11,940 ERROR train_landslide_weights: feature extraction failed for coolr_9377 -- skipping
+Traceback (most recent call last):
+  File "/srv/app/scripts/train_landslide_weights.py", line 143, in _process_point
+    row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 175, in extract_features_for_point
+    dem_tile = await fetch_dem_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/copernicus_dem.py", line 79, in fetch_dem_for_aoi
+    dem_cfg = aoi.config_snapshot["data_sources"]["copernicus_dem"]
+              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 569, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1096, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1126, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state.py", line 828, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 1674, in load_scalar_attributes
+    result = load_on_ident(
+             ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 510, in load_on_ident
+    return load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2373, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2261, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2113, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in _connection_for_bind
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1371, in _checkout
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1309, in _checkout
+    result = pool._dialect._do_ping_w_event(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 729, in _do_ping_w_event
+    return self.do_ping(dbapi_connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1164, in do_ping
+    dbapi_connection.ping()
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 818, in ping
+    self._handle_exception(error)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 799, in _handle_exception
+    raise error
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 816, in ping
+    _ = self.await_(self._async_ping())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 123, in await_only
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)
+2026-07-25 07:41:11,946 INFO train_landslide_weights: finished 7/172: coolr_9377 (failed)
+2026-07-25 07:41:11,946 INFO train_landslide_weights: extracting features 10/172: coolr_4709 (label=1)
+2026-07-25 07:41:19,113 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:41:21,055 INFO scripts.landslide_training.feature_extraction: coolr_4709 terrain dem_source=hma_8m
+2026-07-25 07:41:27,837 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.27460000000008&longitude=73.22350000000006&start_date=2012-12-08&end_date=2013-01-12&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:41:29,124 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.27460000000008&longitude=73.22350000000006&maxradiuskm=150&minmagnitude=3.0&starttime=2012-12-13T00%3A00%3A00&endtime=2013-01-12T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:42:05,916 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.21000000000004&lat=35.295900000000074&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:42:06,574 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-1/2026-07-25/3c0fc0ae1a26cea37bc11637b048f3f.nc
+3c0fc0ae1a26cea37bc11637b048f3f.nc:   0%|          | 0.00/44.5k [00:00<?, ?B/s]3c0fc0ae1a26cea37bc11637b048f3f.nc: 100%|██████████| 44.5k/44.5k [00:02<00:00, 22.5kB/s]                                                                                        2026-07-25 07:42:12,667 INFO train_landslide_weights: finished 8/172: coolr_4873 (ok)
+2026-07-25 07:42:12,668 INFO train_landslide_weights: extracting features 11/172: coolr_3096 (label=1)
+2026-07-25 07:42:19,129 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.52060000000006&lat=34.785000000000025&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:42:24,621 INFO train_landslide_weights: finished 9/172: coolr_9527 (ok)
+2026-07-25 07:42:24,621 INFO train_landslide_weights: extracting features 12/172: coolr_10935 (label=1)
+2026-07-25 07:42:33,019 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:42:34,916 INFO scripts.landslide_training.feature_extraction: coolr_3096 terrain dem_source=hma_8m
+2026-07-25 07:42:34,977 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:42:40,527 INFO scripts.landslide_training.feature_extraction: coolr_10935 terrain dem_source=hma_8m
+2026-07-25 07:42:46,086 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.65340000000003&longitude=73.43740000000008&start_date=2011-01-02&end_date=2011-02-06&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:42:46,243 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.578296667000075&longitude=73.36052119500005&start_date=2016-12-04&end_date=2017-01-08&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:42:47,297 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.578296667000075&longitude=73.36052119500005&maxradiuskm=150&minmagnitude=3.0&starttime=2016-12-09T00%3A00%3A00&endtime=2017-01-08T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:42:47,507 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.65340000000003&longitude=73.43740000000008&maxradiuskm=150&minmagnitude=3.0&starttime=2011-01-07T00%3A00%3A00&endtime=2011-02-06T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:42:54,539 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.22350000000006&lat=35.27460000000008&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:43:00,470 INFO train_landslide_weights: finished 10/172: coolr_4709 (ok)
+2026-07-25 07:43:00,470 INFO train_landslide_weights: extracting features 13/172: coolr_10932 (label=1)
+2026-07-25 07:43:15,511 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:43:18,145 INFO scripts.landslide_training.feature_extraction: coolr_10932 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:43:24,556 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.463784806000035&longitude=73.24949043400005&start_date=2017-02-15&end_date=2017-03-22&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:43:26,487 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.463784806000035&longitude=73.24949043400005&maxradiuskm=150&minmagnitude=3.0&starttime=2017-02-20T00%3A00%3A00&endtime=2017-03-22T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:44:37,192 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.43740000000008&lat=34.65340000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:44:44,833 INFO train_landslide_weights: finished 11/172: coolr_3096 (ok)
+2026-07-25 07:44:44,834 INFO train_landslide_weights: extracting features 14/172: coolr_551 (label=1)
+2026-07-25 07:44:59,276 INFO earthaccess.api: Granules found: 2
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:45:02,282 INFO scripts.landslide_training.feature_extraction: coolr_551 terrain dem_source=hma_8m
+2026-07-25 07:45:10,846 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.86850000000004&longitude=72.31830000000008&start_date=2008-04-19&end_date=2008-05-24&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:45:13,277 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.86850000000004&longitude=72.31830000000008&maxradiuskm=150&minmagnitude=3.0&starttime=2008-04-24T00%3A00%3A00&endtime=2008-05-24T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:47:01,879 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.31830000000008&lat=34.86850000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:47:09,503 INFO train_landslide_weights: finished 12/172: coolr_551 (ok)
+2026-07-25 07:47:09,503 INFO train_landslide_weights: extracting features 15/172: coolr_10933 (label=1)
+2026-07-25 07:47:17,264 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:47:19,817 INFO scripts.landslide_training.feature_extraction: coolr_10933 terrain dem_source=hma_8m
+2026-07-25 07:47:29,776 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.081609094000044&longitude=72.97571516100004&start_date=2017-03-20&end_date=2017-04-24&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:47:32,362 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.081609094000044&longitude=72.97571516100004&maxradiuskm=150&minmagnitude=3.0&starttime=2017-03-25T00%3A00%3A00&endtime=2017-04-24T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:50:08,448 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/17610d08ca8109089678c7eadf87f2a1.nc
+17610d08ca8109089678c7eadf87f2a1.nc:   0%|          | 0.00/44.1k [00:00<?, ?B/s]17610d08ca8109089678c7eadf87f2a1.nc: 100%|██████████| 44.1k/44.1k [00:06<00:00, 6.55kB/s]                                                                                         2026-07-25 07:50:24,317 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.36052119500005&lat=34.578296667000075&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:50:33,663 INFO train_landslide_weights: finished 13/172: coolr_10935 (ok)
+2026-07-25 07:50:33,663 INFO train_landslide_weights: extracting features 16/172: coolr_5258 (label=1)
+2026-07-25 07:50:40,726 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:50:41,970 WARNING scripts.landslide_training.feature_extraction: HMA terrain failed for coolr_5258; falling back to GLO-30
+Traceback (most recent call last):
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 169, in extract_features_for_point
+    await write_hma_terrain_and_hydrology(db, aoi, hma_tile)
+  File "/srv/app/app/ingestion/hma_terrain.py", line 142, in write_hma_terrain_and_hydrology
+    raise ValueError(f"HMA clip all-void for {aoi.code}")
+ValueError: HMA clip all-void for training_kkh172_hma_pos_0015
+2026-07-25 07:50:41,976 ERROR train_landslide_weights: feature extraction failed for coolr_5258 -- skipping
+Traceback (most recent call last):
+  File "/srv/app/scripts/train_landslide_weights.py", line 143, in _process_point
+    row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 175, in extract_features_for_point
+    dem_tile = await fetch_dem_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/copernicus_dem.py", line 79, in fetch_dem_for_aoi
+    dem_cfg = aoi.config_snapshot["data_sources"]["copernicus_dem"]
+              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 569, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1096, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1126, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state.py", line 828, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 1674, in load_scalar_attributes
+    result = load_on_ident(
+             ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 510, in load_on_ident
+    return load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2373, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2261, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2113, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in _connection_for_bind
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1371, in _checkout
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1309, in _checkout
+    result = pool._dialect._do_ping_w_event(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 729, in _do_ping_w_event
+    return self.do_ping(dbapi_connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1164, in do_ping
+    dbapi_connection.ping()
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 818, in ping
+    self._handle_exception(error)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 799, in _handle_exception
+    raise error
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 816, in ping
+    _ = self.await_(self._async_ping())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 123, in await_only
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)
+2026-07-25 07:50:41,982 INFO train_landslide_weights: finished 14/172: coolr_5258 (failed)
+2026-07-25 07:50:41,983 INFO train_landslide_weights: extracting features 17/172: coolr_7350 (label=1)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:50:49,706 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:50:51,913 INFO scripts.landslide_training.feature_extraction: coolr_7350 terrain dem_source=hma_8m
+2026-07-25 07:51:01,353 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.84820000000008&longitude=73.56510000000003&start_date=2015-09-21&end_date=2015-10-26&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:51:03,539 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.84820000000008&longitude=73.56510000000003&maxradiuskm=150&minmagnitude=3.0&starttime=2015-09-26T00%3A00%3A00&endtime=2015-10-26T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:52:23,145 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/84e5ea1a2c092528b4d95c922690cd99.nc
+84e5ea1a2c092528b4d95c922690cd99.nc:   0%|          | 0.00/44.1k [00:00<?, ?B/s]84e5ea1a2c092528b4d95c922690cd99.nc: 100%|██████████| 44.1k/44.1k [00:01<00:00, 24.0kB/s]                                                                                         2026-07-25 07:52:29,280 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.24949043400005&lat=35.463784806000035&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:52:36,005 INFO train_landslide_weights: finished 15/172: coolr_10932 (ok)
+2026-07-25 07:52:36,006 INFO train_landslide_weights: extracting features 18/172: coolr_3088 (label=1)
+2026-07-25 07:52:40,385 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:52:42,184 INFO scripts.landslide_training.feature_extraction: coolr_3088 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:52:49,752 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.56770000000006&longitude=73.15430000000003&start_date=2011-01-01&end_date=2011-02-05&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:52:51,355 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.56770000000006&longitude=73.15430000000003&maxradiuskm=150&minmagnitude=3.0&starttime=2011-01-06T00%3A00%3A00&endtime=2011-02-05T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:54:09,413 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.15430000000003&lat=34.56770000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:54:15,590 INFO train_landslide_weights: finished 16/172: coolr_3088 (ok)
+2026-07-25 07:54:15,590 INFO train_landslide_weights: extracting features 19/172: coolr_1498 (label=1)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:54:28,129 INFO earthaccess.api: Granules found: 2
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:54:30,000 INFO scripts.landslide_training.feature_extraction: coolr_1498 terrain dem_source=hma_8m
+2026-07-25 07:54:38,278 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.15100000000007&longitude=74.12130000000008&start_date=2010-01-06&end_date=2010-02-10&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:54:41,480 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.15100000000007&longitude=74.12130000000008&maxradiuskm=150&minmagnitude=3.0&starttime=2010-01-11T00%3A00%3A00&endtime=2010-02-10T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:55:59,548 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/67c747ae3501c61f7d36d340a1832c03.nc
+67c747ae3501c61f7d36d340a1832c03.nc:   0%|          | 0.00/44.1k [00:00<?, ?B/s]67c747ae3501c61f7d36d340a1832c03.nc: 100%|██████████| 44.1k/44.1k [00:01<00:00, 26.9kB/s]                                                                                         2026-07-25 07:56:05,530 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.97571516100004&lat=35.081609094000044&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:56:25,686 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.12130000000008&lat=34.15100000000007&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:56:32,250 INFO train_landslide_weights: finished 17/172: coolr_1498 (ok)
+2026-07-25 07:56:32,250 INFO train_landslide_weights: extracting features 20/172: coolr_1901 (label=1)
+2026-07-25 07:56:40,629 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:56:42,557 INFO scripts.landslide_training.feature_extraction: coolr_1901 terrain dem_source=hma_8m
+2026-07-25 07:56:49,552 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.09000000000003&longitude=74.02560000000005&start_date=2010-04-20&end_date=2010-05-25&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:56:51,445 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.09000000000003&longitude=74.02560000000005&maxradiuskm=150&minmagnitude=3.0&starttime=2010-04-25T18%3A00%3A00&endtime=2010-05-25T18%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:57:36,214 INFO train_landslide_weights: finished 18/172: coolr_10933 (ok)
+2026-07-25 07:57:36,214 INFO train_landslide_weights: extracting features 21/172: coolr_7148 (label=1)
+2026-07-25 07:58:03,029 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:58:05,506 INFO scripts.landslide_training.feature_extraction: coolr_7148 terrain dem_source=hma_8m
+2026-07-25 07:58:14,628 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.157700000000034&longitude=73.82570000000004&start_date=2015-03-10&end_date=2015-04-14&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:58:15,115 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=74.02560000000005&lat=34.09000000000003&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:58:16,787 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.157700000000034&longitude=73.82570000000004&maxradiuskm=150&minmagnitude=3.0&starttime=2015-03-15T00%3A00%3A00&endtime=2015-04-14T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:58:20,943 INFO train_landslide_weights: finished 19/172: coolr_1901 (ok)
+2026-07-25 07:58:20,944 INFO train_landslide_weights: extracting features 22/172: coolr_5964 (label=1)
+2026-07-25 07:58:24,777 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:58:26,507 INFO scripts.landslide_training.feature_extraction: coolr_5964 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:58:32,970 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.66510000000005&longitude=73.96100000000007&start_date=2014-02-11&end_date=2014-03-18&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:58:34,120 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.66510000000005&longitude=73.96100000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2014-02-16T00%3A00%3A00&endtime=2014-03-18T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 07:59:35,277 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-1/2026-07-25/7a5ce79810b499ef3de8630aa29edeb6.nc
+7a5ce79810b499ef3de8630aa29edeb6.nc:   0%|          | 0.00/44.4k [00:00<?, ?B/s]7a5ce79810b499ef3de8630aa29edeb6.nc: 100%|██████████| 44.4k/44.4k [00:01<00:00, 36.0kB/s]                                                                                         2026-07-25 07:59:40,741 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.56510000000003&lat=34.84820000000008&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 07:59:47,697 INFO train_landslide_weights: finished 20/172: coolr_7350 (ok)
+2026-07-25 07:59:47,698 INFO train_landslide_weights: extracting features 23/172: coolr_9218 (label=1)
+2026-07-25 07:59:50,933 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 07:59:54,037 INFO scripts.landslide_training.feature_extraction: coolr_9218 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 07:59:58,776 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.166000000000054&longitude=73.19830000000007&start_date=2016-06-22&end_date=2016-07-27&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 07:59:59,714 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.166000000000054&longitude=73.19830000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2016-06-27T00%3A00%3A00&endtime=2016-07-27T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 08:00:24,978 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/b8039f77dfbd6a0ba3243adab444e557.nc
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+b8039f77dfbd6a0ba3243adab444e557.nc:   0%|          | 0.00/44.1k [00:00<?, ?B/s]b8039f77dfbd6a0ba3243adab444e557.nc: 100%|██████████| 44.1k/44.1k [00:01<00:00, 27.3kB/s]                                                                                         /usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:02:03,609 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/c9e8c11d8efc2a8a4922fbcfcf0f870f.nc
+c9e8c11d8efc2a8a4922fbcfcf0f870f.nc:   0%|          | 0.00/44.0k [00:00<?, ?B/s]c9e8c11d8efc2a8a4922fbcfcf0f870f.nc: 100%|██████████| 44.0k/44.0k [00:01<00:00, 31.7kB/s]                                                                                         /usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:03:10,137 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/b39732adc03ca7fe6a29820860889a37.nc
+b39732adc03ca7fe6a29820860889a37.nc:   0%|          | 0.00/43.9k [00:00<?, ?B/s]b39732adc03ca7fe6a29820860889a37.nc: 100%|██████████| 43.9k/43.9k [00:00<00:00, 58.3kB/s]                                                                                         /usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:04:12,056 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-1/2026-07-25/5a9afc36684ddf45149589d8618b8a95.nc
+5a9afc36684ddf45149589d8618b8a95.nc:   0%|          | 0.00/43.2k [00:00<?, ?B/s]5a9afc36684ddf45149589d8618b8a95.nc: 100%|██████████| 43.2k/43.2k [00:02<00:00, 20.8kB/s]                                                                                         2026-07-25 08:04:23,082 INFO train_landslide_weights: finished 21/172: coolr_5964 (ok)
+2026-07-25 08:04:23,082 INFO train_landslide_weights: extracting features 24/172: coolr_3095 (label=1)
+2026-07-25 08:04:28,873 INFO earthaccess.api: Granules found: 2
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:04:30,854 INFO scripts.landslide_training.feature_extraction: coolr_3095 terrain dem_source=hma_8m
+2026-07-25 08:04:38,150 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.263100000000065&longitude=73.17240000000004&start_date=2011-01-02&end_date=2011-02-06&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:04:39,865 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.263100000000065&longitude=73.17240000000004&maxradiuskm=150&minmagnitude=3.0&starttime=2011-01-07T00%3A00%3A00&endtime=2011-02-06T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:06:03,242 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.17240000000004&lat=35.263100000000065&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:06:08,498 INFO train_landslide_weights: finished 22/172: coolr_3095 (ok)
+2026-07-25 08:06:08,499 INFO train_landslide_weights: extracting features 25/172: coolr_118 (label=1)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:06:11,580 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:06:13,418 INFO scripts.landslide_training.feature_extraction: coolr_118 terrain dem_source=hma_8m
+2026-07-25 08:06:20,455 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.354400000000055&longitude=73.02080000000007&start_date=2007-06-02&end_date=2007-07-07&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:06:21,752 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.354400000000055&longitude=73.02080000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2007-06-07T00%3A00%3A00&endtime=2007-07-07T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 08:06:51,182 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/82dc72adb8a417424e0defc423942b3a.nc
+82dc72adb8a417424e0defc423942b3a.nc:   0%|          | 0.00/44.1k [00:00<?, ?B/s]82dc72adb8a417424e0defc423942b3a.nc: 100%|██████████| 44.1k/44.1k [00:00<00:00, 46.2kB/s]                                                                                         2026-07-25 08:06:56,006 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.82570000000004&lat=34.157700000000034&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:07:02,733 INFO train_landslide_weights: finished 23/172: coolr_7148 (ok)
+2026-07-25 08:07:02,733 INFO train_landslide_weights: extracting features 26/172: coolr_4499 (label=1)
+2026-07-25 08:07:06,031 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:07:07,785 INFO scripts.landslide_training.feature_extraction: coolr_4499 terrain dem_source=hma_8m
+2026-07-25 08:07:14,497 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.584700000000055&longitude=73.37310000000008&start_date=2012-07-15&end_date=2012-08-19&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:07:15,795 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.584700000000055&longitude=73.37310000000008&maxradiuskm=150&minmagnitude=3.0&starttime=2012-07-20T00%3A00%3A00&endtime=2012-08-19T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 08:07:43,723 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.02080000000007&lat=35.354400000000055&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:07:50,200 INFO train_landslide_weights: finished 24/172: coolr_118 (ok)
+2026-07-25 08:07:50,200 INFO train_landslide_weights: extracting features 27/172: coolr_10936 (label=1)
+2026-07-25 08:07:54,023 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:07:55,398 INFO scripts.landslide_training.feature_extraction: coolr_10936 terrain dem_source=hma_8m
+2026-07-25 08:08:00,979 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.44377033100005&longitude=73.98356806200007&start_date=2017-03-02&end_date=2017-04-06&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:08:02,039 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.44377033100005&longitude=73.98356806200007&maxradiuskm=150&minmagnitude=3.0&starttime=2017-03-07T00%3A00%3A00&endtime=2017-04-06T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:08:12,372 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.37310000000008&lat=34.584700000000055&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:08:17,548 INFO train_landslide_weights: finished 25/172: coolr_4499 (ok)
+2026-07-25 08:08:17,549 INFO train_landslide_weights: extracting features 28/172: coolr_1527 (label=1)
+2026-07-25 08:08:27,977 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/302a5debedfadbe75612e260f99162.nc
+2026-07-25 08:08:33,808 INFO earthaccess.api: Granules found: 2
+302a5debedfadbe75612e260f99162.nc:   0%|          | 0.00/44.6k [00:00<?, ?B/s]/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:08:37,378 INFO scripts.landslide_training.feature_extraction: coolr_1527 terrain dem_source=hma_8m
+302a5debedfadbe75612e260f99162.nc: 100%|██████████| 44.6k/44.6k [00:04<00:00, 10.2kB/s]                                                                                       2026-07-25 08:08:54,022 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.90330000000006&longitude=72.64590000000004&start_date=2010-01-22&end_date=2010-02-26&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:08:57,239 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.90330000000006&longitude=72.64590000000004&maxradiuskm=150&minmagnitude=3.0&starttime=2010-01-27T00%3A00%3A00&endtime=2010-02-26T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:09:51,778 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/97672e80d370f7e9101b36e54fb5ba0f.nc
+97672e80d370f7e9101b36e54fb5ba0f.nc:   0%|          | 0.00/44.4k [00:00<?, ?B/s]97672e80d370f7e9101b36e54fb5ba0f.nc: 100%|██████████| 44.4k/44.4k [00:01<00:00, 27.4kB/s]                                                                                         2026-07-25 08:10:22,714 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.64590000000004&lat=34.90330000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:10:30,621 INFO train_landslide_weights: finished 26/172: coolr_1527 (ok)
+2026-07-25 08:10:30,621 INFO train_landslide_weights: extracting features 29/172: coolr_9263 (label=1)
+2026-07-25 08:10:38,157 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:10:38,989 INFO app.ingestion.hma_dem: HMA 8m DEM: downloading 1 tile(s) (~200-350MB each, one-time)
+2026-07-25 08:10:41,669 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/8ba464b22cdc9633f1a0050e01dc7471.nc
+8ba464b22cdc9633f1a0050e01dc7471.nc:   0%|          | 0.00/44.9k [00:00<?, ?B/s]8ba464b22cdc9633f1a0050e01dc7471.nc: 100%|██████████| 44.9k/44.9k [00:01<00:00, 39.9kB/s]                                                                                         /usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:11:43,655 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-1/2026-07-25/d61f7298465d5bc9007f1bef43e4cb6e.nc
+d61f7298465d5bc9007f1bef43e4cb6e.nc:   0%|          | 0.00/44.7k [00:00<?, ?B/s]d61f7298465d5bc9007f1bef43e4cb6e.nc: 100%|██████████| 44.7k/44.7k [00:03<00:00, 12.1kB/s]                                                                                         2026-07-25 08:11:51,389 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.19830000000007&lat=34.166000000000054&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:11:58,201 INFO train_landslide_weights: finished 27/172: coolr_9218 (ok)
+2026-07-25 08:11:58,201 INFO train_landslide_weights: extracting features 30/172: coolr_4567 (label=1)
+2026-07-25 08:12:04,483 INFO earthaccess.api: Granules found: 1
+2026-07-25 08:12:05,693 WARNING scripts.landslide_training.feature_extraction: HMA terrain failed for coolr_4567; falling back to GLO-30
+Traceback (most recent call last):
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 169, in extract_features_for_point
+    await write_hma_terrain_and_hydrology(db, aoi, hma_tile)
+  File "/srv/app/app/ingestion/hma_terrain.py", line 142, in write_hma_terrain_and_hydrology
+    raise ValueError(f"HMA clip all-void for {aoi.code}")
+ValueError: HMA clip all-void for training_kkh172_hma_pos_0029
+2026-07-25 08:12:05,698 ERROR train_landslide_weights: feature extraction failed for coolr_4567 -- skipping
+Traceback (most recent call last):
+  File "/srv/app/scripts/train_landslide_weights.py", line 143, in _process_point
+    row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 175, in extract_features_for_point
+    dem_tile = await fetch_dem_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/copernicus_dem.py", line 79, in fetch_dem_for_aoi
+    dem_cfg = aoi.config_snapshot["data_sources"]["copernicus_dem"]
+              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 569, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1096, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1126, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state.py", line 828, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 1674, in load_scalar_attributes
+    result = load_on_ident(
+             ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 510, in load_on_ident
+    return load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2373, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2261, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2113, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in _connection_for_bind
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1371, in _checkout
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1309, in _checkout
+    result = pool._dialect._do_ping_w_event(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 729, in _do_ping_w_event
+    return self.do_ping(dbapi_connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1164, in do_ping
+    dbapi_connection.ping()
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 818, in ping
+    self._handle_exception(error)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 799, in _handle_exception
+    raise error
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 816, in ping
+    _ = self.await_(self._async_ping())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 123, in await_only
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)
+2026-07-25 08:12:05,705 INFO train_landslide_weights: finished 28/172: coolr_4567 (failed)
+2026-07-25 08:12:05,706 INFO train_landslide_weights: extracting features 31/172: coolr_6361 (label=1)
+2026-07-25 08:12:10,905 INFO earthaccess.api: Granules found: 2
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:12:12,493 INFO scripts.landslide_training.feature_extraction: coolr_6361 terrain dem_source=hma_8m
+2026-07-25 08:12:20,320 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.109300000000076&longitude=73.90670000000006&start_date=2014-08-01&end_date=2014-09-05&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:12:22,464 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.109300000000076&longitude=73.90670000000006&maxradiuskm=150&minmagnitude=3.0&starttime=2014-08-06T18%3A00%3A00&endtime=2014-09-05T18%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:14:33,223 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.90670000000006&lat=34.109300000000076&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:14:41,732 INFO train_landslide_weights: finished 29/172: coolr_6361 (ok)
+2026-07-25 08:14:41,732 INFO train_landslide_weights: extracting features 32/172: coolr_9043 (label=1)
+2026-07-25 08:14:59,684 WARNING scripts.landslide_training.feature_extraction: HMA terrain failed for coolr_9043; falling back to GLO-30
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/urllib3/connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+  File "/usr/local/lib/python3.12/site-packages/urllib3/connectionpool.py", line 1106, in _validate_conn
+    conn.connect()
+  File "/usr/local/lib/python3.12/site-packages/urllib3/connection.py", line 796, in connect
+    sock_and_verified = _ssl_wrap_socket_and_match_hostname(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/urllib3/connection.py", line 975, in _ssl_wrap_socket_and_match_hostname
+    ssl_sock = ssl_wrap_socket(
+               ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/urllib3/util/ssl_.py", line 433, in ssl_wrap_socket
+    ssl_sock = _ssl_wrap_socket_impl(sock, context, tls_in_tls, server_hostname)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/urllib3/util/ssl_.py", line 477, in _ssl_wrap_socket_impl
+    return ssl_context.wrap_socket(sock, server_hostname=server_hostname)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/ssl.py", line 1041, in _create
+    self.do_handshake()
+  File "/usr/local/lib/python3.12/ssl.py", line 1319, in do_handshake
+    self._sslobj.do_handshake()
+ssl.SSLEOFError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/urllib3/connectionpool.py", line 788, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/urllib3/connectionpool.py", line 488, in _make_request
+    raise new_e
+urllib3.exceptions.SSLError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/urllib3/connectionpool.py", line 842, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/urllib3/util/retry.py", line 543, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='urs.earthdata.nasa.gov', port=443): Max retries exceeded with url: /profile (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)')))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 167, in extract_features_for_point
+    hma_tile = await fetch_hma_dem_tile_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/hma_terrain.py", line 94, in fetch_hma_dem_tile_for_aoi
+    tile_paths = await asyncio.to_thread(fetch_hma_tiles_for_bbox, bbox)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/hma_dem.py", line 66, in fetch_hma_tiles_for_bbox
+    auth = earthaccess.login(strategy="environment")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/earthaccess/api.py", line 375, in login
+    earthaccess.__store__ = Store(earthaccess.__auth__)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/earthaccess/store.py", line 255, in __init__
+    self.set_requests_session(oauth_profile)
+  File "/usr/local/lib/python3.12/site-packages/earthaccess/store.py", line 317, in set_requests_session
+    resp = self._http_session.request(method, url, allow_redirects=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests/adapters.py", line 727, in send
+    raise SSLError(e, request=request)
+requests.exceptions.SSLError: HTTPSConnectionPool(host='urs.earthdata.nasa.gov', port=443): Max retries exceeded with url: /profile (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)')))
+2026-07-25 08:14:59,761 ERROR train_landslide_weights: feature extraction failed for coolr_9043 -- skipping
+Traceback (most recent call last):
+  File "/srv/app/scripts/train_landslide_weights.py", line 143, in _process_point
+    row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 175, in extract_features_for_point
+    dem_tile = await fetch_dem_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/copernicus_dem.py", line 79, in fetch_dem_for_aoi
+    dem_cfg = aoi.config_snapshot["data_sources"]["copernicus_dem"]
+              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 569, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1096, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1126, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state.py", line 828, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 1674, in load_scalar_attributes
+    result = load_on_ident(
+             ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 510, in load_on_ident
+    return load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2373, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2261, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2113, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in _connection_for_bind
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1371, in _checkout
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1309, in _checkout
+    result = pool._dialect._do_ping_w_event(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 729, in _do_ping_w_event
+    return self.do_ping(dbapi_connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1164, in do_ping
+    dbapi_connection.ping()
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 818, in ping
+    self._handle_exception(error)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 799, in _handle_exception
+    raise error
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 816, in ping
+    _ = self.await_(self._async_ping())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 123, in await_only
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)
+2026-07-25 08:14:59,767 INFO train_landslide_weights: finished 30/172: coolr_9043 (failed)
+2026-07-25 08:14:59,767 INFO train_landslide_weights: extracting features 33/172: coolr_9440 (label=1)
+2026-07-25 08:15:10,692 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:15:12,472 INFO scripts.landslide_training.feature_extraction: coolr_9440 terrain dem_source=hma_8m
+2026-07-25 08:15:26,676 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.33310000000006&longitude=73.20200000000006&start_date=2016-02-14&end_date=2016-03-20&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:15:27,886 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.33310000000006&longitude=73.20200000000006&maxradiuskm=150&minmagnitude=3.0&starttime=2016-02-19T00%3A00%3A00&endtime=2016-03-20T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:16:29,948 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/ed7523eac2efff184302fdd51c89a3fa.nc
+ed7523eac2efff184302fdd51c89a3fa.nc:   0%|          | 0.00/44.3k [00:00<?, ?B/s]ed7523eac2efff184302fdd51c89a3fa.nc: 100%|██████████| 44.3k/44.3k [00:04<00:00, 10.8kB/s]                                                                                         /usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:17:40,845 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/1acee7a0e2ad65e0b6877d8dd41e7d21.nc
+1acee7a0e2ad65e0b6877d8dd41e7d21.nc:   0%|          | 0.00/44.5k [00:00<?, ?B/s]1acee7a0e2ad65e0b6877d8dd41e7d21.nc: 100%|██████████| 44.5k/44.5k [00:01<00:00, 29.6kB/s]                                                                                         2026-07-25 08:18:27,056 WARNING scripts.landslide_training.feature_extraction: HMA terrain failed for coolr_9263; falling back to GLO-30
+Traceback (most recent call last):
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 169, in extract_features_for_point
+    await write_hma_terrain_and_hydrology(db, aoi, hma_tile)
+  File "/srv/app/app/ingestion/hma_terrain.py", line 142, in write_hma_terrain_and_hydrology
+    raise ValueError(f"HMA clip all-void for {aoi.code}")
+ValueError: HMA clip all-void for training_kkh172_hma_pos_0028
+2026-07-25 08:18:27,061 ERROR train_landslide_weights: feature extraction failed for coolr_9263 -- skipping
+Traceback (most recent call last):
+  File "/srv/app/scripts/train_landslide_weights.py", line 143, in _process_point
+    row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 175, in extract_features_for_point
+    dem_tile = await fetch_dem_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/copernicus_dem.py", line 79, in fetch_dem_for_aoi
+    dem_cfg = aoi.config_snapshot["data_sources"]["copernicus_dem"]
+              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 569, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1096, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1126, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state.py", line 828, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 1674, in load_scalar_attributes
+    result = load_on_ident(
+             ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 510, in load_on_ident
+    return load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2373, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2261, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2113, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in _connection_for_bind
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1371, in _checkout
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1309, in _checkout
+    result = pool._dialect._do_ping_w_event(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 729, in _do_ping_w_event
+    return self.do_ping(dbapi_connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1164, in do_ping
+    dbapi_connection.ping()
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 818, in ping
+    self._handle_exception(error)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 799, in _handle_exception
+    raise error
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 816, in ping
+    _ = self.await_(self._async_ping())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 123, in await_only
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)
+2026-07-25 08:18:27,069 INFO train_landslide_weights: finished 31/172: coolr_9263 (failed)
+2026-07-25 08:18:27,069 INFO train_landslide_weights: extracting features 34/172: coolr_9529 (label=1)
+2026-07-25 08:18:30,526 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:18:32,260 INFO scripts.landslide_training.feature_extraction: coolr_9529 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:18:37,923 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.54740000000004&longitude=73.34550000000007&start_date=2016-08-27&end_date=2016-10-01&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:18:38,728 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.54740000000004&longitude=73.34550000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2016-09-01T00%3A00%3A00&endtime=2016-10-01T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 08:18:41,536 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/c837fe28361fcf4e2cb786e4bbf50246.nc
+c837fe28361fcf4e2cb786e4bbf50246.nc:   0%|          | 0.00/43.8k [00:00<?, ?B/s]c837fe28361fcf4e2cb786e4bbf50246.nc: 100%|██████████| 43.8k/43.8k [00:00<00:00, 58.2kB/s]                                                                                         /usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:19:42,984 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/7ba24a495f6279716eb97bd38f35b7bf.nc
+7ba24a495f6279716eb97bd38f35b7bf.nc:   0%|          | 0.00/44.5k [00:00<?, ?B/s]7ba24a495f6279716eb97bd38f35b7bf.nc: 100%|██████████| 44.5k/44.5k [00:03<00:00, 12.8kB/s]                                                                                         /usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:20:34,737 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.98356806200007&lat=35.44377033100005&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:20:42,004 INFO train_landslide_weights: finished 32/172: coolr_10936 (ok)
+2026-07-25 08:20:42,004 INFO train_landslide_weights: extracting features 35/172: coolr_2235 (label=1)
+2026-07-25 08:20:48,375 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:20:50,111 INFO scripts.landslide_training.feature_extraction: coolr_2235 terrain dem_source=hma_8m
+2026-07-25 08:21:02,527 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.35990000000004&longitude=73.97910000000007&start_date=2010-07-07&end_date=2010-08-11&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:21:04,750 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.35990000000004&longitude=73.97910000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2010-07-12T00%3A00%3A00&endtime=2010-08-11T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:22:36,337 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.97910000000007&lat=35.35990000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:22:44,941 INFO train_landslide_weights: finished 33/172: coolr_2235 (ok)
+2026-07-25 08:22:44,942 INFO train_landslide_weights: extracting features 36/172: coolr_112 (label=1)
+2026-07-25 08:22:49,104 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:22:51,093 INFO scripts.landslide_training.feature_extraction: coolr_112 terrain dem_source=hma_8m
+2026-07-25 08:23:03,134 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.56250000000006&longitude=73.83190000000008&start_date=2007-05-28&end_date=2007-07-02&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:23:11,049 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.56250000000006&longitude=73.83190000000008&maxradiuskm=150&minmagnitude=3.0&starttime=2007-06-02T00%3A00%3A00&endtime=2007-07-02T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:23:51,222 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-1/2026-07-25/8bc921280e0338e20295c587a541129c.nc
+8bc921280e0338e20295c587a541129c.nc:   0%|          | 0.00/44.3k [00:00<?, ?B/s]8bc921280e0338e20295c587a541129c.nc: 100%|██████████| 44.3k/44.3k [00:01<00:00, 25.8kB/s]                                                                                         2026-07-25 08:23:57,415 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.20200000000006&lat=34.33310000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:24:05,204 INFO train_landslide_weights: finished 34/172: coolr_9440 (ok)
+2026-07-25 08:24:05,204 INFO train_landslide_weights: extracting features 37/172: coolr_9373 (label=1)
+2026-07-25 08:24:10,476 INFO earthaccess.api: Granules found: 2
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:24:12,693 INFO scripts.landslide_training.feature_extraction: coolr_9373 terrain dem_source=hma_8m
+2026-07-25 08:24:18,851 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.285600000000045&longitude=73.16420000000005&start_date=2016-02-29&end_date=2016-04-04&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:24:21,991 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.285600000000045&longitude=73.16420000000005&maxradiuskm=150&minmagnitude=3.0&starttime=2016-03-05T00%3A00%3A00&endtime=2016-04-04T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 08:24:30,046 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.83190000000008&lat=34.56250000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:24:37,300 INFO train_landslide_weights: finished 35/172: coolr_112 (ok)
+2026-07-25 08:24:37,301 INFO train_landslide_weights: extracting features 38/172: coolr_10930 (label=1)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:24:41,582 INFO earthaccess.api: Granules found: 2
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:24:43,840 INFO scripts.landslide_training.feature_extraction: coolr_10930 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:24:49,973 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.89483946100006&longitude=72.79989006200003&start_date=2017-01-18&end_date=2017-02-22&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:24:51,801 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.89483946100006&longitude=72.79989006200003&maxradiuskm=150&minmagnitude=3.0&starttime=2017-01-23T00%3A00%3A00&endtime=2017-02-22T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:26:48,239 WARNING multiurl.retry: Recovering from connection error [('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))], attempt 1 of 500
+2026-07-25 08:26:48,239 WARNING multiurl.retry: Retrying in 120 seconds
+2026-07-25 08:27:05,910 WARNING multiurl.retry: Recovering from connection error [HTTPSConnectionPool(host='cds.climate.copernicus.eu', port=443): Max retries exceeded with url: /api/catalogue/v1/messages (Caused by NameResolutionError("HTTPSConnection(host='cds.climate.copernicus.eu', port=443): Failed to resolve 'cds.climate.copernicus.eu' ([Errno -5] No address associated with hostname)"))], attempt 1 of 500
+2026-07-25 08:27:05,910 WARNING multiurl.retry: Retrying in 120 seconds
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:28:48,235 INFO multiurl.retry: Retrying now...
+2026-07-25 08:28:49,925 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-1/2026-07-25/261e758d55db10ce1a12d78848d78bfa.nc
+261e758d55db10ce1a12d78848d78bfa.nc:   0%|          | 0.00/44.4k [00:00<?, ?B/s]261e758d55db10ce1a12d78848d78bfa.nc: 100%|██████████| 44.4k/44.4k [00:01<00:00, 33.2kB/s]                                                                                         2026-07-25 08:28:55,417 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.34550000000007&lat=34.54740000000004&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:29:01,940 INFO train_landslide_weights: finished 36/172: coolr_9529 (ok)
+2026-07-25 08:29:01,941 INFO train_landslide_weights: extracting features 39/172: coolr_8883 (label=1)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:29:04,891 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:29:05,906 INFO multiurl.retry: Retrying now...
+2026-07-25 08:29:06,868 INFO scripts.landslide_training.feature_extraction: coolr_8883 terrain dem_source=hma_8m
+2026-07-25 08:29:12,612 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.47840000000008&longitude=72.58940000000007&start_date=2015-09-22&end_date=2015-10-27&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:29:15,103 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.47840000000008&longitude=72.58940000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2015-09-27T00%3A00%3A00&endtime=2015-10-27T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:30:28,586 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-25/b651eca66c14d6d08e13ca63a79e6b26.nc
+b651eca66c14d6d08e13ca63a79e6b26.nc:   0%|          | 0.00/43.5k [00:00<?, ?B/s]b651eca66c14d6d08e13ca63a79e6b26.nc: 100%|██████████| 43.5k/43.5k [00:01<00:00, 35.4kB/s]                                                                                         2026-07-25 08:30:36,396 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=72.79989006200003&lat=34.89483946100006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:32:06,532 INFO train_landslide_weights: finished 37/172: coolr_10930 (ok)
+2026-07-25 08:32:06,532 INFO train_landslide_weights: extracting features 40/172: coolr_5939 (label=1)
+2026-07-25 08:32:19,323 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:32:22,810 INFO scripts.landslide_training.feature_extraction: coolr_5939 terrain dem_source=hma_8m
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:32:29,837 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.11480000000006&longitude=73.00680000000006&start_date=2014-02-02&end_date=2014-03-09&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:32:30,689 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.11480000000006&longitude=73.00680000000006&maxradiuskm=150&minmagnitude=3.0&starttime=2014-02-07T09%3A00%3A00&endtime=2014-03-09T09%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+2026-07-25 08:32:31,986 INFO multiurl.base: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-25/242609b30d2018eb264c065eabc9dc75.nc
+242609b30d2018eb264c065eabc9dc75.nc:   0%|          | 0.00/44.0k [00:00<?, ?B/s]242609b30d2018eb264c065eabc9dc75.nc: 100%|██████████| 44.0k/44.0k [00:01<00:00, 24.7kB/s]                                                                                         2026-07-25 08:32:42,085 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.16420000000005&lat=35.285600000000045&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+2026-07-25 08:32:53,743 INFO train_landslide_weights: finished 38/172: coolr_9373 (ok)
+2026-07-25 08:32:53,743 INFO train_landslide_weights: extracting features 41/172: coolr_6296 (label=1)
+2026-07-25 08:33:13,364 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:33:14,661 WARNING scripts.landslide_training.feature_extraction: HMA terrain failed for coolr_6296; falling back to GLO-30
+Traceback (most recent call last):
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 169, in extract_features_for_point
+    await write_hma_terrain_and_hydrology(db, aoi, hma_tile)
+  File "/srv/app/app/ingestion/hma_terrain.py", line 142, in write_hma_terrain_and_hydrology
+    raise ValueError(f"HMA clip all-void for {aoi.code}")
+ValueError: HMA clip all-void for training_kkh172_hma_pos_0040
+2026-07-25 08:33:14,665 ERROR train_landslide_weights: feature extraction failed for coolr_6296 -- skipping
+Traceback (most recent call last):
+  File "/srv/app/scripts/train_landslide_weights.py", line 143, in _process_point
+    row = await extract_features_for_point(db, aoi, point, density_inventory, fault_geoms, road_geoms, river_geoms, dem_source=dem_source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/scripts/landslide_training/feature_extraction.py", line 175, in extract_features_for_point
+    dem_tile = await fetch_dem_for_aoi(db, aoi)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/app/ingestion/copernicus_dem.py", line 79, in fetch_dem_for_aoi
+    dem_cfg = aoi.config_snapshot["data_sources"]["copernicus_dem"]
+              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 569, in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1096, in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py", line 1126, in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state.py", line 828, in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 1674, in load_scalar_attributes
+    result = load_on_ident(
+             ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 510, in load_on_ident
+    return load_on_pk_identity(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2373, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2261, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 2113, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 2, in _connection_for_bind
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1371, in _checkout
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1309, in _checkout
+    result = pool._dialect._do_ping_w_event(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 729, in _do_ping_w_event
+    return self.do_ping(dbapi_connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 1164, in do_ping
+    dbapi_connection.ping()
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 818, in ping
+    self._handle_exception(error)
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 799, in _handle_exception
+    raise error
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 816, in ping
+    _ = self.await_(self._async_ping())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 123, in await_only
+    raise exc.MissingGreenlet(
+sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)
+2026-07-25 08:33:14,672 INFO train_landslide_weights: finished 39/172: coolr_6296 (failed)
+2026-07-25 08:33:14,672 INFO train_landslide_weights: extracting features 42/172: coolr_2562 (label=1)
+2026-07-25 08:33:19,348 INFO earthaccess.api: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-25 08:33:21,881 INFO scripts.landslide_training.feature_extraction: coolr_2562 terrain dem_source=hma_8m
+2026-07-25 08:33:28,229 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=34.66440000000006&longitude=73.46370000000007&start_date=2010-09-02&end_date=2010-10-07&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-25 08:33:29,673 INFO httpx: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=34.66440000000006&longitude=73.46370000000007&maxradiuskm=150&minmagnitude=3.0&starttime=2010-09-07T00%3A00%3A00&endtime=2010-10-07T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-25 08:34:07,352 INFO httpx: HTTP Request: GET https://rest.isric.org/soilgrids/v2.0/properties/query?lon=73.00680000000006&lat=35.11480000000006&property=clay&property=sand&property=silt&property=soc&property=bdod&depth=0-5cm&value=mean "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 74 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

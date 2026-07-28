@@ -1,0 +1,86 @@
+2026-07-24 10:07:51,818 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2023-06-19&end_date=2023-07-24&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:07:52,474 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2013-07-01&end_date=2013-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:07:54,604 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2014-07-01&end_date=2014-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:07:57,127 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2015-07-01&end_date=2015-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:07:59,935 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2016-07-01&end_date=2016-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:08:00,716 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2017-07-01&end_date=2017-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:08:01,391 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2018-07-01&end_date=2018-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:08:02,109 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2019-07-01&end_date=2019-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:08:02,916 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2020-07-01&end_date=2020-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:08:03,658 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2021-07-01&end_date=2021-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:08:04,557 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=35.69000164&longitude=74.60049818&start_date=2022-07-01&end_date=2022-07-31&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:08:05,711 INFO: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=35.69000164&longitude=74.60049818&maxradiuskm=150&minmagnitude=3.0&starttime=2023-06-24T00%3A00%3A00&endtime=2023-07-24T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-24 10:15:36,406 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/c8a9f5c501f1788614981c3b9403e73d.nc
+c8a9f5c501f1788614981c3b9403e73d.nc:   0%|          | 0.00/44.9k [00:00<?, ?B/s]c8a9f5c501f1788614981c3b9403e73d.nc: 100%|██████████| 44.9k/44.9k [00:02<00:00, 21.5kB/s]                                                                                         2026-07-24 10:16:53,331 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-24/d89e858a79770d0127a4ed6084c2c3a1.nc
+d89e858a79770d0127a4ed6084c2c3a1.nc:   0%|          | 0.00/44.1k [00:00<?, ?B/s]d89e858a79770d0127a4ed6084c2c3a1.nc: 100%|██████████| 44.1k/44.1k [00:04<00:00, 10.7kB/s]                                                                                         2026-07-24 10:18:23,972 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/abf95f9423533f8dea2c5c554b479d8c.nc
+abf95f9423533f8dea2c5c554b479d8c.nc:   0%|          | 0.00/44.4k [00:00<?, ?B/s]abf95f9423533f8dea2c5c554b479d8c.nc: 100%|██████████| 44.4k/44.4k [00:04<00:00, 10.0kB/s]                                                                                         2026-07-24 10:19:31,088 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-24/b1d298667f48be166f76e5404408b0c3.nc
+b1d298667f48be166f76e5404408b0c3.nc:   0%|          | 0.00/44.6k [00:00<?, ?B/s]b1d298667f48be166f76e5404408b0c3.nc: 100%|██████████| 44.6k/44.6k [00:03<00:00, 12.8kB/s]                                                                                         2026-07-24 10:21:06,180 INFO: #2 Skardu, 2023 -> 59.53914377917185 (elevated) d=132.8km
+2026-07-24 10:21:08,047 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2023-10-03&end_date=2023-11-07&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:08,742 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2013-11-01&end_date=2013-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:09,493 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2014-11-01&end_date=2014-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:10,108 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2015-11-01&end_date=2015-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:12,004 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2016-11-01&end_date=2016-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:14,234 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2017-11-01&end_date=2017-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:14,885 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2018-11-01&end_date=2018-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:15,527 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2019-11-01&end_date=2019-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:16,301 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2020-11-01&end_date=2020-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:17,016 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2021-11-01&end_date=2021-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:17,680 INFO: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=29.92403387&longitude=69.9773751&start_date=2022-11-01&end_date=2022-11-30&daily=precipitation_sum&timezone=UTC "HTTP/1.1 200 OK"
+2026-07-24 10:21:18,618 INFO: HTTP Request: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=29.92403387&longitude=69.9773751&maxradiuskm=150&minmagnitude=3.0&starttime=2023-10-08T00%3A00%3A00&endtime=2023-11-07T00%3A00%3A00&orderby=time "HTTP/1.1 200 OK"
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+/usr/local/lib/python3.12/site-packages/earthaccess/store.py:523: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum([granule.size() for granule in granules]) / 1024, 2)
+2026-07-24 10:29:41,693 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/b93ad42b09fbbded5108723fc1b88bf6.nc
+b93ad42b09fbbded5108723fc1b88bf6.nc:   0%|          | 0.00/44.9k [00:00<?, ?B/s]                                                                                2026-07-24 10:31:02,885 WARNING: Recovering from connection error [HTTPSConnectionPool(host='object-store.os-api.cci2.ecmwf.int', port=443): Read timed out.], attempt 1 of 500
+2026-07-24 10:31:02,885 WARNING: Retrying in 120 seconds
+2026-07-24 10:33:02,881 INFO: Retrying now...
+2026-07-24 10:33:02,883 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/b93ad42b09fbbded5108723fc1b88bf6.nc
+b93ad42b09fbbded5108723fc1b88bf6.nc:   0%|          | 0.00/44.9k [00:00<?, ?B/s]                                                                                2026-07-24 10:34:06,713 WARNING: Recovering from connection error [HTTPSConnectionPool(host='object-store.os-api.cci2.ecmwf.int', port=443): Read timed out.], attempt 2 of 500
+2026-07-24 10:34:06,713 WARNING: Retrying in 120 seconds
+2026-07-24 10:36:06,711 INFO: Retrying now...
+2026-07-24 10:36:06,729 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/b93ad42b09fbbded5108723fc1b88bf6.nc
+b93ad42b09fbbded5108723fc1b88bf6.nc:   0%|          | 0.00/44.9k [00:00<?, ?B/s]b93ad42b09fbbded5108723fc1b88bf6.nc: 100%|██████████| 44.9k/44.9k [00:14<00:00, 5.37kB/s]                                                                                         2026-07-24 10:37:39,770 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/76ac6f94d8f3a19282cb22d138b4268f.nc
+76ac6f94d8f3a19282cb22d138b4268f.nc:   0%|          | 0.00/45.1k [00:00<?, ?B/s]                                                                                2026-07-24 10:38:52,949 WARNING: Recovering from connection error [HTTPSConnectionPool(host='object-store.os-api.cci2.ecmwf.int', port=443): Read timed out.], attempt 1 of 500
+2026-07-24 10:38:52,950 WARNING: Retrying in 120 seconds
+2026-07-24 10:40:52,944 INFO: Retrying now...
+2026-07-24 10:40:52,946 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/76ac6f94d8f3a19282cb22d138b4268f.nc
+76ac6f94d8f3a19282cb22d138b4268f.nc:   0%|          | 0.00/45.1k [00:00<?, ?B/s]76ac6f94d8f3a19282cb22d138b4268f.nc: 100%|██████████| 45.1k/45.1k [00:39<00:00, 1.17kB/s]                                                                                         2026-07-24 10:42:27,155 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-24/f46cfe5ea81b8492e9e64b923bc4a7e5.nc
+f46cfe5ea81b8492e9e64b923bc4a7e5.nc:   0%|          | 0.00/44.9k [00:00<?, ?B/s]                                                                                2026-07-24 10:43:33,028 WARNING: Recovering from connection error [HTTPSConnectionPool(host='object-store.os-api.cci2.ecmwf.int', port=443): Read timed out.], attempt 1 of 500
+2026-07-24 10:43:33,029 WARNING: Retrying in 120 seconds
+2026-07-24 10:45:34,691 INFO: Retrying now...
+2026-07-24 10:45:42,047 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-3/2026-07-24/f46cfe5ea81b8492e9e64b923bc4a7e5.nc
+f46cfe5ea81b8492e9e64b923bc4a7e5.nc: 0.00B [00:00, ?B/s]f46cfe5ea81b8492e9e64b923bc4a7e5.nc: 44.9kB [00:36, 1.27kB/s]                                                             2026-07-24 11:13:30,940 INFO: Downloading https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-cache-2/2026-07-24/f7d7d5c95e53ade54d98a14e47e4d162.nc
+f7d7d5c95e53ade54d98a14e47e4d162.nc:   0%|          | 0.00/45.2k [00:00<?, ?B/s]

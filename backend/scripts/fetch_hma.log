@@ -1,0 +1,6 @@
+2026-07-24 10:25:57,210 INFO: You're now authenticated with NASA Earthdata Login
+2026-07-24 10:25:57,210 INFO: Using token with expiration date 09/04/2026
+2026-07-24 10:26:04,382 INFO: Granules found: 1
+/usr/local/lib/python3.12/site-packages/earthaccess/results.py:348: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+2026-07-24 10:26:05,047 INFO: HMA 8m DEM: downloading 1 tile(s) (~200-350MB each, one-time)
