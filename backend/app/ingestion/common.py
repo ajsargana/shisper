@@ -38,13 +38,30 @@ def group_aois_by_gridpoint(aois: list[AOI], precision: int = 1) -> dict[tuple[f
     return groups
 
 
+def raise_if_all_failed(source_key: str, results: dict[str, dict]) -> None:
+    """Raises if every AOI in a per-AOI ingest batch came back {"error": ...}.
+
+    Per-AOI isolation (see run_for_active_aois) is correct for a single bad
+    segment, but when the whole batch fails -- e.g. the upstream API is down
+    -- returning a dict full of "error" entries still reads as a normal
+    return to arq's cron runner: no exception means no retry, no failure
+    count, and the poll silently sits on stale data until the next scheduled
+    tick. Raising here lets arq's normal retry/backoff handle real outages."""
+    errors = {code: r["error"] for code, r in results.items() if isinstance(r, dict) and "error" in r}
+    if results and errors and len(errors) == len(results):
+        raise RuntimeError(
+            f"{source_key} ingest failed for all {len(errors)} AOI(s): {next(iter(errors.values()))}"
+        )
+
+
 async def run_for_active_aois(db: AsyncSession, source_key: str, per_aoi) -> dict[str, dict]:
     """Runs `await per_aoi(db, aoi)` for every active AOI of `source_key`,
     isolating per-AOI failures so a single transient error (a network blip on
     one segment) can't abort the whole batch and leave every AOI after it
     permanently stale. Each per_aoi is expected to commit its own rows, so work
     completed before a failure persists; on failure the session is rolled back
-    and the error recorded in the result."""
+    and the error recorded in the result. Raises if EVERY AOI failed -- see
+    raise_if_all_failed."""
     results: dict[str, dict] = {}
     for aoi in await active_aois_for_source(db, source_key):
         try:
@@ -53,4 +70,5 @@ async def run_for_active_aois(db: AsyncSession, source_key: str, per_aoi) -> dic
             logger.warning("%s ingest failed for %s (%s)", source_key, aoi.code, exc)
             await db.rollback()
             results[aoi.code] = {"error": f"{type(exc).__name__}: {exc}"}
+    raise_if_all_failed(source_key, results)
     return results

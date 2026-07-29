@@ -25,7 +25,7 @@ from app.config import get_settings
 from app.db.models.aoi import AOI
 from app.db.models.scenes import SatelliteScene
 from app.db.session import get_sessionmaker
-from app.ingestion.common import active_aois_for_source
+from app.ingestion.common import active_aois_for_source, raise_if_all_failed
 
 CATALOG_URL = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
 TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
@@ -143,6 +143,7 @@ async def ingest_cdse_for_all_active_aois() -> dict[str, dict]:
                 logger.warning("CDSE ingest failed for %s (%s)", aoi.code, exc)
                 await db.rollback()
                 results[aoi.code] = {"error": f"{type(exc).__name__}: {exc}"}
+    raise_if_all_failed("cdse_sentinel", results)
     return results
 
 

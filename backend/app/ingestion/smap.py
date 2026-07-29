@@ -188,4 +188,17 @@ async def ingest_smap_for_all_active_aois() -> dict[str, dict]:
 
 
 async def poll_smap(ctx) -> dict[str, dict]:
-    return await ingest_smap_for_all_active_aois()
+    results = await ingest_smap_for_all_active_aois()
+    # Same failure-swallowing shape as the other pollers (see
+    # raise_if_all_failed) but SMAP's result dict carries a per-AOI "errors"
+    # list instead of a single "error" string, so it needs its own check:
+    # every AOI attempted a day and got zero observations with at least one
+    # error means the whole poll failed (e.g. Earthdata auth/outage), and
+    # that must not read as a normal "nothing new today" success to arq.
+    if results and all(
+        r["days_checked"] > 0 and r["new_observations"] == 0 and r["errors"]
+        for r in results.values()
+    ):
+        sample = next(iter(results.values()))["errors"][0]
+        raise RuntimeError(f"smap ingest failed for all {len(results)} AOI(s): {sample}")
+    return results

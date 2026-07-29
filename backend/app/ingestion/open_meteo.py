@@ -17,7 +17,7 @@ from app.db.models.weather import WeatherForecast, WeatherObservation
 from app.db.session import get_sessionmaker
 from app.events.bus import publish_event
 from app.events.types import EventPayload, EventType
-from app.ingestion.common import active_aois_for_source
+from app.ingestion.common import active_aois_for_source, raise_if_all_failed
 
 logger = logging.getLogger(__name__)
 
@@ -251,4 +251,13 @@ async def ingest_open_meteo_for_all_active_aois() -> dict[str, dict]:
 
 
 async def poll_open_meteo(ctx) -> dict[str, dict]:
-    return await ingest_open_meteo_for_all_active_aois()
+    results = await ingest_open_meteo_for_all_active_aois()
+    # ingest_open_meteo_for_all_active_aois() swallows fetch failures into
+    # per-AOI {"error": ...} dicts so the admin run-now endpoint doesn't 500
+    # -- but that same swallowing left arq's cron with no way to tell a
+    # whole-batch outage (e.g. a 503 from Open-Meteo) apart from a normal
+    # run, so the failed tick was silently treated as a success: no retry,
+    # no failure count, weather data going stale until the next hourly tick
+    # with zero visibility. raise_if_all_failed surfaces that to arq.
+    raise_if_all_failed("open_meteo", results)
+    return results
