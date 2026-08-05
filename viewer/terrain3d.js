@@ -1821,27 +1821,64 @@ function buildSusceptMesh() {
 
 // Fetches the corridor's per-segment susceptibility summary (real
 // per-pixel raster, already computed server-side — see
-// susceptibility_mapping/core.py) and paints its hotspot_polygons onto
-// susceptMesh via the exact same lon/lat-to-sim-cell mapping
-// triggerFromRiskModel and triggerWhatIf already use. Non-corridor AOIs
-// have no aggregate endpoint here, so this is a no-op for them (matches
-// triggerFromRiskModel's own "corridor segments only" posture).
+// susceptibility_mapping/core.py) and paints it onto susceptMesh in two
+// layers, via the exact same lon/lat-to-sim-cell mapping
+// triggerFromRiskModel and triggerWhatIf already use:
+//
+//  1. A baseline wash across each processed segment's own real boundary
+//     (from /corridors/{code}/segments), tinted by that segment's own
+//     mean_score. This is the part the earlier hotspot-only version was
+//     missing: absolute susceptibility cutoffs commonly leave EVERY
+//     segment's hotspot_polygons empty (a terrain-only floor around
+//     score 30 is normal here -- see the corridor trigger design notes),
+//     which made the overlay paint nothing even when real, displayable
+//     per-segment scores existed.
+//  2. The real vectorized hotspot polygons painted on top with their own
+//     (generally higher) mean_score, so genuine worst-patches stand out
+//     brighter/redder against the segment wash wherever they exist.
+//
+// Non-corridor AOIs have no aggregate endpoint here, so this is a no-op
+// for them (matches triggerFromRiskModel's own "corridor segments only"
+// posture). Any failure (fetch or mesh build) leaves susceptLoadState at
+// "unavailable" rather than stuck mid-state, so the checkbox handler can
+// retry on the next toggle instead of silently doing nothing forever.
 async function loadSusceptibilityOverlay() {
   if (!isCorridor) { susceptLoadState = "unavailable"; return 0; }
   susceptLoadState = "loading";
-  let rows;
+  let susceptRows, segmentRows;
   try {
-    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/susceptibility`);
-    if (!r.ok) throw new Error(r.statusText);
-    rows = await r.json();
-  } catch {
+    const [sr, gr] = await Promise.all([
+      fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/susceptibility`),
+      fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/segments`),
+    ]);
+    if (!sr.ok) throw new Error(`susceptibility fetch: ${sr.statusText}`);
+    if (!gr.ok) throw new Error(`segments fetch: ${gr.statusText}`);
+    susceptRows = await sr.json();
+    segmentRows = await gr.json();
+  } catch (err) {
+    console.error("susceptibility overlay: fetch failed", err);
     susceptLoadState = "unavailable";
     return 0;
   }
-  if (!susceptMesh) buildSusceptMesh();
+
+  try {
+    if (!susceptMesh) buildSusceptMesh();
+  } catch (err) {
+    console.error("susceptibility overlay: mesh build failed", err);
+    susceptLoadState = "unavailable";
+    return 0;
+  }
+
   susceptData.fill(NaN);
+  const boundaryByAoi = new Map(segmentRows.map((s) => [s.aoi_code, s.boundary]));
   let painted = 0;
-  for (const row of rows) {
+  for (const row of susceptRows) {
+    const boundary = boundaryByAoi.get(row.aoi_code);
+    if (boundary && row.mean_score != null) {
+      for (const k of polygonToSimCells(boundary)) { susceptData[k] = row.mean_score; painted++; }
+    }
+  }
+  for (const row of susceptRows) {
     for (const hs of row.hotspot_polygons || []) {
       for (const k of polygonToSimCells(hs.geometry)) { susceptData[k] = hs.mean_score; painted++; }
     }
@@ -2758,11 +2795,18 @@ function setupUI() {
   $("suscToggle").addEventListener("change", async () => {
     const on = $("suscToggle").checked;
     if (!on) { if (susceptMesh) susceptMesh.visible = false; return; }
-    if (susceptLoadState === "unloaded") {
-      status("loading susceptibility hotspots…");
+    // Retry on "unavailable" too (not just the first-ever "unloaded"), so a
+    // transient fetch failure or a corridor with no processed segments yet
+    // doesn't permanently wedge the toggle into silently doing nothing.
+    if (susceptLoadState === "unloaded" || susceptLoadState === "unavailable") {
+      status("loading susceptibility overlay…");
       const painted = await loadSusceptibilityOverlay();
-      status(painted ? `susceptibility overlay: ${painted} cell(s) across real hotspot patches`
-                      : "no susceptibility hotspots available for this corridor");
+      if (susceptLoadState === "unavailable") {
+        status("susceptibility overlay failed to load — see browser console for details");
+      } else {
+        status(painted ? `susceptibility overlay: ${painted} cell(s) painted (segment wash + hotspots)`
+                        : "no susceptibility data processed for this corridor yet");
+      }
     }
     if (susceptMesh) susceptMesh.visible = true;
   });
