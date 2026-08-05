@@ -1768,40 +1768,54 @@ function buildSusceptMesh() {
   geo.rotateX(-Math.PI / 2);
   remapUvToTexelCentres(geo, w, h);
 
+  // Bake real per-vertex elevation from the full-resolution DEM (`heights`,
+  // the same array the displayed terrain/LOD drape renders from) rather
+  // than sim.bed: in corridor mode sim.bed is the downsampled PHYSICS grid
+  // (SIM_MAX cells across a 60km corridor -- much coarser than the render
+  // grid/LOD drape), so a height baked from it can sit measurably below the
+  // real, peakier displayed surface and get depth-occluded by it -- this
+  // was reported as "the overlay isn't showing" after the first cut of this
+  // mesh sourced its height from the sim state texture instead. Static
+  // (baked once, not updated with sim.bed/erosion): the susceptibility
+  // raster is a pre-trigger, terrain-only product, not a live sim quantity.
+  const W = meta.grid.width, H = meta.grid.height;
+  const pos = geo.attributes.position, uvAttr = geo.attributes.uv;
+  for (let k = 0; k < pos.count; k++) {
+    const u = uvAttr.getX(k), v = 1 - uvAttr.getY(k);   // uv.y=1 is north; heights' v=0 is north
+    pos.setY(k, bilinearSample(heights, W, H, u, v) - minElev + 2.0);
+  }
+  pos.needsUpdate = true;
+
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
-    uniforms: {
-      uState: { value: stateTex },
-      uScore: { value: susceptTex },
-      uMinElev: { value: minElev },
-    },
+    // Informational highlight layer, not a physical surface: always visible
+    // rather than depth-tested against the terrain, so it can never end up
+    // hidden by a resolution mismatch between this grid and whichever
+    // drape/LOD tile happens to be rendering underneath it.
+    depthTest: false,
+    uniforms: { uScore: { value: susceptTex } },
     vertexShader: `
-      uniform sampler2D uState;
-      uniform sampler2D uScore;
-      uniform float uMinElev;
-      varying float vScore;
+      varying vec2 vUv;
       void main() {
-        vec4 st = texture2D(uState, uv);
-        vScore = texture2D(uScore, uv).r;
-        vec3 p = position;
-        p.y = (st.a + st.b + st.r) - uMinElev + 0.6;   // just above the flow/deform surface
-        vec4 wp = modelMatrix * vec4(p, 1.0);
-        gl_Position = projectionMatrix * viewMatrix * wp;
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: `
-      varying float vScore;
+      uniform sampler2D uScore;
+      varying vec2 vUv;
       void main() {
-        if (vScore != vScore) discard;   // NaN = not part of any real hotspot patch
+        float s = texture2D(uScore, vUv).r;
+        if (s != s) discard;   // NaN = not part of any real hotspot patch
         vec3 lo = vec3(0.96, 0.86, 0.20), hi = vec3(0.88, 0.10, 0.10);
-        float t = clamp(vScore / 100.0, 0.0, 1.0);
+        float t = clamp(s / 100.0, 0.0, 1.0);
         gl_FragColor = vec4(mix(lo, hi, t), 0.18 + 0.45 * t);
       }`,
   });
   susceptMesh = new THREE.Mesh(geo, mat);
   susceptMesh.frustumCulled = false;
   susceptMesh.visible = false;
+  susceptMesh.renderOrder = 10;   // after terrain/buildings/flow -- never drawn under them
   terrainGroup.add(susceptMesh);
 }
 
