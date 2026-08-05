@@ -44,6 +44,7 @@
   #panel h1 { font-size: 15px; margin: 0 0 2px; font-weight: 700; letter-spacing: .1px; }
   #panel .sub { font-size: 11px; color: #8fa0b5; margin-bottom: 8px; }
   #panel label { display: block; font-size: 11px; color: #aaa; margin-top: 10px; }
+  #panel .fieldHeading { display: block; font-size: 11px; color: #aaa; margin-top: 10px; }
   #panel input[type="range"] { width: 100%; accent-color: #4d8dff; }
   #panel select {
     width: 100%; margin-top: 4px; background: rgba(255,255,255,0.05); color: #ddd;
@@ -248,10 +249,12 @@
   <h1 id="aoiTitle">3D Terrain Simulator</h1>
   <div class="sub"><a class="backlink" href="index.html">&larr; 2D twin</a></div>
 
-  <label>Area of interest</label>
+  <label for="aoiSelect">Area of interest</label>
   <select id="aoiSelect"></select>
 
-  <label style="margin-top:12px;">Scenario</label>
+  <!-- Not a form-field label -- it heads a row of scenario buttons, not a
+       single associated control -- so it's a plain heading element, not a label. -->
+  <div class="fieldHeading" style="margin-top:12px;">Scenario</div>
   <div class="scenarioRow">
     <button id="scnLandslide" class="active">Landslide</button>
     <button id="scnMudflow">Mudflow</button>
@@ -259,17 +262,17 @@
   </div>
 
   <div id="slideParams">
-    <label>Release volume <span class="valRead" id="volRead"></span></label>
+    <label for="volume">Release volume <span class="valRead" id="volRead"></span></label>
     <input type="range" id="volume" min="0" max="100" value="55">
-    <label>Friction φ <span class="valRead" id="phiRead"></span></label>
+    <label for="phi">Friction φ <span class="valRead" id="phiRead"></span></label>
     <input type="range" id="phi" min="25" max="42" value="33" step="0.5">
-    <label>Saturation <span class="valRead" id="wetRead"></span></label>
+    <label for="wet">Saturation <span class="valRead" id="wetRead"></span></label>
     <input type="range" id="wet" min="0" max="85" value="40">
     <div id="muRead" style="font-size:10px;color:#8fa0b5;margin-top:3px;"></div>
     <div class="btnRow"><button id="riskBtn">⚡ Top risk zones</button></div>
-    <label>Hotspots <span class="valRead" id="nRiskRead">3</span></label>
+    <label for="nRisk">Hotspots <span class="valRead" id="nRiskRead">3</span></label>
     <input type="range" id="nRisk" min="1" max="8" value="3">
-    <label>Forecast lead time</label>
+    <label for="horizon">Forecast lead time</label>
     <select id="horizon">
       <option value="0" selected>Now (live)</option>
       <option value="24">+24 h</option>
@@ -280,11 +283,11 @@
     <div id="horizonInfo" style="font-size:10px;color:#8fa0b5;margin-top:3px;"></div>
   </div>
   <div id="glofParams" style="display:none;">
-    <label>Lake depth <span class="valRead" id="ldRead"></span></label>
+    <label for="lakeDepth">Lake depth <span class="valRead" id="ldRead"></span></label>
     <input type="range" id="lakeDepth" min="5" max="60" value="20">
-    <label>Breach depth <span class="valRead" id="bdRead"></span></label>
+    <label for="breachDepth">Breach depth <span class="valRead" id="bdRead"></span></label>
     <input type="range" id="breachDepth" min="5" max="40" value="15">
-    <label>Breach time <span class="valRead" id="durRead"></span></label>
+    <label for="duration">Breach time <span class="valRead" id="durRead"></span></label>
     <input type="range" id="duration" min="2" max="60" value="15">
   </div>
 
@@ -369,9 +372,9 @@
   <label>Bed erosion / entrainment <span class="valRead"><input type="checkbox" id="erosion" checked style="vertical-align:middle;"></span></label>
   <label>3D buildings + damage (GlobalBuildingAtlas) <span class="valRead"><input type="checkbox" id="bldToggle" checked style="vertical-align:middle;"></span></label>
   <label>Susceptibility overlay (raster + hotspots) <span class="valRead"><input type="checkbox" id="suscToggle" style="vertical-align:middle;"></span></label>
-  <label>Simulation speed <span class="valRead" id="speedRead">4×</span></label>
+  <label for="simSpeed">Simulation speed <span class="valRead" id="speedRead">4×</span></label>
   <input type="range" id="simSpeed" min="1" max="12" value="4">
-  <label>Vertical exaggeration <span class="valRead" id="exagRead">1.3×</span></label>
+  <label for="exag">Vertical exaggeration <span class="valRead" id="exagRead">1.3×</span></label>
   <input type="range" id="exag" min="10" max="30" value="13">
 </div>
 
