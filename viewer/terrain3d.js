@@ -737,6 +737,18 @@ function lonLatToUV(lon, lat) {
   return [(dx * B1 - dy * B0) / det, (A0 * dy - A1 * dx) / det];
 }
 
+// Forward of lonLatToUV's affine (same corner frame) -- turns a terrain uv
+// coordinate back into WGS84 lon/lat. Used to walk the susceptibility
+// raster overlay's output grid and ask "what real lon/lat does this cell
+// cover", the opposite direction from every other lon/lat-driven lookup
+// in this file.
+function uvToLonLat(u, v) {
+  const c = meta.corners_wgs84;
+  const A0 = c.ne[0] - c.nw[0], A1 = c.ne[1] - c.nw[1];
+  const B0 = c.sw[0] - c.nw[0], B1 = c.sw[1] - c.nw[1];
+  return [c.nw[0] + u * A0 + v * B0, c.nw[1] + u * A1 + v * B1];
+}
+
 // Lazily fetches and caches the corridor's per-segment, per-lead-time
 // hazard fan (nowcast + FORECAST_HORIZONS, see landslide_hazard_engine's
 // gather_factors_forecast) -- the same data corridor.html's hazard panel
@@ -850,6 +862,13 @@ let renderer, scene, camera, controls, terrainGroup, terrainMesh, flowMesh, mark
 // toggle-on since most sessions never open it. Corridor AOIs only — no
 // aggregate susceptibility endpoint exists for a single non-corridor AOI.
 let susceptMesh = null, susceptTex = null, susceptData = null, susceptLoadState = "unloaded";
+// The same real per-pixel colorized susceptibility PNGs corridor.html
+// already drapes onto its Cesium globe (image_url + bounds from
+// /corridors/{code}/susceptibility) -- composited here into one texture
+// over the sim grid so the 3D view shows the identical raster, not a
+// reconstruction of it. Separate toggle/mesh from the hotspot overlay
+// above so both can be shown independently.
+let susceptRasterMesh = null, susceptRasterTex = null, susceptRasterData = null, susceptRasterLoadState = "unloaded";
 // Real ingested infrastructure (bridges, power lines/towers, hospitals,
 // schools, settlements — see INFRASTRUCTURE_OBJECT_TYPES) pre-resolved to
 // sim cells once at load, so the per-frame stats tick only has to check
@@ -1817,6 +1836,128 @@ function buildSusceptMesh() {
   susceptMesh.visible = false;
   susceptMesh.renderOrder = 10;   // after terrain/buildings/flow -- never drawn under them
   terrainGroup.add(susceptMesh);
+}
+
+// Companion mesh for the real per-pixel raster (see loadSusceptibilityRaster
+// below) -- same lazy-build, real-height-baked, depth-test-immune pattern as
+// buildSusceptMesh, but an RGBA byte texture holding actual composited
+// image pixels rather than a score driving a fixed color ramp.
+function buildSusceptRasterMesh() {
+  const { w, h } = sim;
+  susceptRasterData = new Uint8Array(w * h * 4);
+  susceptRasterTex = new THREE.DataTexture(susceptRasterData, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
+  susceptRasterTex.magFilter = THREE.LinearFilter;
+  susceptRasterTex.minFilter = THREE.LinearFilter;
+  susceptRasterTex.needsUpdate = true;
+
+  const geo = new THREE.PlaneGeometry(extentX, extentZ, w - 1, h - 1);
+  geo.rotateX(-Math.PI / 2);
+  remapUvToTexelCentres(geo, w, h);
+
+  const W = meta.grid.width, H = meta.grid.height;
+  const pos = geo.attributes.position, uvAttr = geo.attributes.uv;
+  for (let k = 0; k < pos.count; k++) {
+    const u = uvAttr.getX(k), v = 1 - uvAttr.getY(k);
+    pos.setY(k, bilinearSample(heights, W, H, u, v) - minElev + 1.4);   // just under the hotspot wash's own +2.0 lift
+  }
+  pos.needsUpdate = true;
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: susceptRasterTex, transparent: true, depthWrite: false, depthTest: false,
+    opacity: 0.82,
+  });
+  susceptRasterMesh = new THREE.Mesh(geo, mat);
+  susceptRasterMesh.frustumCulled = false;
+  susceptRasterMesh.visible = false;
+  susceptRasterMesh.renderOrder = 9;   // under the hotspot wash (10), still after terrain/buildings/flow
+  terrainGroup.add(susceptRasterMesh);
+}
+
+// Fetches the SAME real per-pixel colorized susceptibility PNGs
+// corridor.html's Cesium view drapes (image_url + bounds per processed
+// segment), decodes each to real pixel data, and composites them directly
+// into susceptRasterData -- actual image colors, not a reconstruction from
+// mean_score. For each output cell this walks only the small lon/lat
+// bounding box of segments that could plausibly cover it (via
+// lonLatToUV on each tile's four corners), rather than testing every
+// segment against every cell.
+async function loadSusceptibilityRaster() {
+  if (!isCorridor) { susceptRasterLoadState = "unavailable"; return 0; }
+  susceptRasterLoadState = "loading";
+  let rows;
+  try {
+    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/susceptibility`);
+    if (!r.ok) throw new Error(r.statusText);
+    rows = await r.json();
+  } catch (err) {
+    console.error("susceptibility raster: fetch failed", err);
+    susceptRasterLoadState = "unavailable";
+    return 0;
+  }
+
+  const tiles = [];
+  for (const row of rows) {
+    if (!row.bounds || !row.image_url) continue;
+    try {
+      const resp = await fetch(`${API}${row.image_url}`);
+      if (!resp.ok) throw new Error(resp.statusText);
+      const bitmap = await createImageBitmap(await resp.blob());
+      const cv = document.createElement("canvas");
+      cv.width = bitmap.width; cv.height = bitmap.height;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0);
+      tiles.push({ bounds: row.bounds, img: ctx.getImageData(0, 0, bitmap.width, bitmap.height) });
+    } catch (err) {
+      console.warn(`susceptibility raster: image for ${row.aoi_code} unavailable`, err);
+    }
+  }
+  if (!tiles.length) { susceptRasterLoadState = "empty"; return 0; }
+
+  try {
+    if (!susceptRasterMesh) buildSusceptRasterMesh();
+  } catch (err) {
+    console.error("susceptibility raster: mesh build failed", err);
+    susceptRasterLoadState = "unavailable";
+    return 0;
+  }
+
+  const { w, h } = sim;
+  susceptRasterData.fill(0);
+  let painted = 0;
+  for (const tile of tiles) {
+    const b = tile.bounds, img = tile.img;
+    let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity;
+    for (const [lon, lat] of [[b.west, b.south], [b.west, b.north], [b.east, b.south], [b.east, b.north]]) {
+      const [u, v] = lonLatToUV(lon, lat);
+      uMin = Math.min(uMin, u); uMax = Math.max(uMax, u);
+      vMin = Math.min(vMin, v); vMax = Math.max(vMax, v);
+    }
+    const i0 = Math.max(0, Math.floor(uMin * (w - 1))), i1 = Math.min(w - 1, Math.ceil(uMax * (w - 1)));
+    const j0 = Math.max(0, Math.floor((1 - vMax) * (h - 1))), j1 = Math.min(h - 1, Math.ceil((1 - vMin) * (h - 1)));
+    for (let j = j0; j <= j1; j++) {
+      const uvY = 1 - j / (h - 1);
+      for (let i = i0; i <= i1; i++) {
+        const [lon, lat] = uvToLonLat(i / (w - 1), uvY);
+        if (lon < b.west || lon > b.east || lat < b.south || lat > b.north) continue;
+        const px = (lon - b.west) / (b.east - b.west);
+        const py = 1 - (lat - b.south) / (b.north - b.south);   // image row 0 = north
+        const ix = Math.min(img.width - 1, Math.max(0, Math.round(px * (img.width - 1))));
+        const iy = Math.min(img.height - 1, Math.max(0, Math.round(py * (img.height - 1))));
+        const srcIdx = (iy * img.width + ix) * 4;
+        const a = img.data[srcIdx + 3];
+        if (a === 0) continue;   // transparent/nodata pixel in the source raster -- leave uncovered
+        const dstIdx = (j * w + i) * 4;
+        susceptRasterData[dstIdx] = img.data[srcIdx];
+        susceptRasterData[dstIdx + 1] = img.data[srcIdx + 1];
+        susceptRasterData[dstIdx + 2] = img.data[srcIdx + 2];
+        susceptRasterData[dstIdx + 3] = a;
+        painted++;
+      }
+    }
+  }
+  susceptRasterTex.needsUpdate = true;
+  susceptRasterLoadState = painted > 0 ? "loaded" : "empty";
+  return painted;
 }
 
 // Fetches the corridor's per-segment susceptibility summary (real
@@ -2809,6 +2950,21 @@ function setupUI() {
       }
     }
     if (susceptMesh) susceptMesh.visible = true;
+  });
+  $("suscRasterToggle").addEventListener("change", async () => {
+    const on = $("suscRasterToggle").checked;
+    if (!on) { if (susceptRasterMesh) susceptRasterMesh.visible = false; return; }
+    if (susceptRasterLoadState === "unloaded" || susceptRasterLoadState === "unavailable") {
+      status("loading susceptibility raster imagery…");
+      const painted = await loadSusceptibilityRaster();
+      if (susceptRasterLoadState === "unavailable") {
+        status("susceptibility raster failed to load — see browser console for details");
+      } else {
+        status(painted ? `susceptibility raster: ${painted} cell(s) draped from real per-pixel imagery`
+                        : "no susceptibility raster imagery available for this corridor yet");
+      }
+    }
+    if (susceptRasterMesh) susceptRasterMesh.visible = true;
   });
 
   $("armBtn").onclick = () => {
