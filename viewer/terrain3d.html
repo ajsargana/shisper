@@ -269,6 +269,15 @@
     <div class="btnRow"><button id="riskBtn">⚡ Top risk zones</button></div>
     <label>Hotspots <span class="valRead" id="nRiskRead">3</span></label>
     <input type="range" id="nRisk" min="1" max="8" value="3">
+    <label>Forecast lead time</label>
+    <select id="horizon">
+      <option value="0" selected>Now (live)</option>
+      <option value="24">+24 h</option>
+      <option value="48">+48 h</option>
+      <option value="72">+72 h</option>
+      <option value="168">+7 d</option>
+    </select>
+    <div id="horizonInfo" style="font-size:10px;color:#8fa0b5;margin-top:3px;"></div>
   </div>
   <div id="glofParams" style="display:none;">
     <label>Lake depth <span class="valRead" id="ldRead"></span></label>
@@ -345,6 +354,8 @@
     <div class="stat"><span>H/L reach</span><b id="stHL">—</b></div>
     <div class="stat"><span>Breach Q</span><b id="stQ">—</b></div>
     <div class="stat" style="grid-column:1 / -1;"><span>Terrain eroded</span><b id="stEro">0 m³</b></div>
+    <div class="stat" style="grid-column:1 / -1;"><span>Infrastructure hit</span><b id="stInfra">— / —</b></div>
+    <div class="sub" id="stInfraList" style="grid-column:1 / -1;">—</div>
   </div>
 </div>
 
@@ -357,6 +368,7 @@
 <div id="optionsFlyout">
   <label>Bed erosion / entrainment <span class="valRead"><input type="checkbox" id="erosion" checked style="vertical-align:middle;"></span></label>
   <label>3D buildings + damage (GlobalBuildingAtlas) <span class="valRead"><input type="checkbox" id="bldToggle" checked style="vertical-align:middle;"></span></label>
+  <label>Susceptibility hotspot overlay <span class="valRead"><input type="checkbox" id="suscToggle" style="vertical-align:middle;"></span></label>
   <label>Simulation speed <span class="valRead" id="speedRead">4×</span></label>
   <input type="range" id="simSpeed" min="1" max="12" value="4">
   <label>Vertical exaggeration <span class="valRead" id="exagRead">1.3×</span></label>
@@ -379,6 +391,11 @@
     <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#ed9947;margin-right:2px;"></i>moderate</span>
     <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#db5145;margin-right:2px;"></i>severe</span>
     <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#851a1a;margin-right:2px;"></i>destroyed</span>
+  </div>
+  <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;align-items:center;">
+    <span>Susceptibility:</span>
+    <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#f5db33;margin-right:2px;"></i>elevated</span>
+    <span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#e01a1a;margin-right:2px;"></i>worst</span>
   </div>
 </div>
 

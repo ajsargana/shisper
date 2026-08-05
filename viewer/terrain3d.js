@@ -512,6 +512,45 @@ function polygonToSimCells(geometry) {
   return [...set];
 }
 
+// General GeoJSON -> sim-cell-index lookup, covering the point/line shapes
+// real OSM infrastructure comes in as (bridges and power lines are
+// LineStrings, hospitals/schools are often Points) in addition to the
+// polygon case polygonToSimCells already handles. Lines are walked in
+// sim-cell steps (never coarser than one cell) so a bridge spanning many
+// cells doesn't only register at its two endpoints.
+function geometryToSimCells(geometry) {
+  if (!geometry) return [];
+  const { w, h } = sim;
+  const clampI = (i) => Math.max(0, Math.min(w - 1, i));
+  const clampJ = (j) => Math.max(0, Math.min(h - 1, j));
+  const toCell = ([lon, lat]) => {
+    const uv = lonLatToUV(lon, lat);
+    return [uv[0] * (w - 1), (1 - uv[1]) * (h - 1)];
+  };
+  const set = new Set();
+  const addPoint = (lon, lat) => {
+    const [i, j] = toCell([lon, lat]);
+    set.add(clampJ(Math.round(j)) * w + clampI(Math.round(i)));
+  };
+  const addLine = (coords) => {
+    for (let k = 0; k < coords.length - 1; k++) {
+      const [i0, j0] = toCell(coords[k]), [i1, j1] = toCell(coords[k + 1]);
+      const steps = Math.max(1, Math.round(Math.max(Math.abs(i1 - i0), Math.abs(j1 - j0))));
+      for (let s = 0; s <= steps; s++) {
+        const i = clampI(Math.round(i0 + (i1 - i0) * s / steps));
+        const j = clampJ(Math.round(j0 + (j1 - j0) * s / steps));
+        set.add(j * w + i);
+      }
+    }
+  };
+  if (geometry.type === "Point") addPoint(...geometry.coordinates);
+  else if (geometry.type === "MultiPoint") geometry.coordinates.forEach((pt) => addPoint(...pt));
+  else if (geometry.type === "LineString") addLine(geometry.coordinates);
+  else if (geometry.type === "MultiLineString") geometry.coordinates.forEach(addLine);
+  else if (geometry.type === "Polygon" || geometry.type === "MultiPolygon") polygonToSimCells(geometry).forEach((k) => set.add(k));
+  return [...set];
+}
+
 // Detach ONE contiguous source patch of `volume` m³ and let it go from REST.
 // No artificial momentum: the failed mass sits at the pre-failure ground
 // surface (ero drops the bed, d fills it back, so bed+d = bed0 at t=0) and is
@@ -698,13 +737,59 @@ function lonLatToUV(lon, lat) {
   return [(dx * B1 - dy * B0) / det, (A0 * dy - A1 * dx) / det];
 }
 
+// Lazily fetches and caches the corridor's per-segment, per-lead-time
+// hazard fan (nowcast + FORECAST_HORIZONS, see landslide_hazard_engine's
+// gather_factors_forecast) -- the same data corridor.html's hazard panel
+// reads. null for non-corridor AOIs, where no per-segment hazard record
+// applies to a single terrain window.
+async function fetchHazardFan() {
+  if (!isCorridor || hazardFanFetched) return hazardFan;
+  hazardFanFetched = true;
+  try {
+    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/hazard`);
+    if (r.ok) hazardFan = await r.json();
+  } catch { /* hazardFan stays null -- forecast scaling degrades to 1x, disclosed in status */ }
+  return hazardFan;
+}
+
+// Reduces the hazard fan to a single corridor-wide scale factor for a given
+// forecast lead time: the ratio of summed forecast overall_score to summed
+// nowcast overall_score across every segment carrying both, at that
+// horizon. This is deliberately a MAGNITUDE scale on the CURRENT nowcast
+// hotspot locations, not a re-run of the spatial susceptibility model at a
+// projected factor set -- gather_factors_forecast only projects 5 of 21
+// factors (see its own docstring), and per-pixel susceptibility-sim has no
+// forecast-horizon variant at all. Disclosed here rather than presented as
+// "the terrain will fail exactly here at +72h", which would overstate what
+// the underlying data supports.
+function horizonScale(fan, horizonHours) {
+  if (!fan || !horizonHours) return { scale: 1, info: "" };
+  let sumNow = 0, sumFc = 0, n = 0, worst = null;
+  for (const row of fan) {
+    const now = row.hazard_assessment;
+    const fc = (row.hazard_forecasts || []).find((f) => f.horizon_hours === horizonHours);
+    if (!now || !fc) continue;
+    sumNow += now.overall_score; sumFc += fc.overall_score; n++;
+    if (!worst || fc.overall_score > worst.overall_score) worst = { ...fc, code: row.code };
+  }
+  if (!n || sumNow <= 0) return { scale: 1, info: "" };
+  const scale = Math.max(0.4, Math.min(2.2, sumFc / sumNow));
+  const info = worst ? ` — worst segment projects ${worst.code} → ${worst.risk_level} (${worst.overall_score.toFixed(0)}/100)` : "";
+  return { scale, info };
+}
+
 // Risk-model coupling: the susceptibility raster picks WHERE the slope fails,
 // the flow physics animates what happens next. Landslide/mudflow only — GLOF
 // release points come from the lake, not the susceptibility model.
-async function triggerFromRiskModel() {
+//
+// horizonHours (0 = live/nowcast) scales the released volume by how much the
+// corridor's projected hazard score at that lead time differs from today's —
+// see horizonScale's docstring for exactly what is and isn't projected.
+async function triggerFromRiskModel(horizonHours = 0) {
   const n = Number($("nRisk").value);
   status("querying susceptibility model…");
   let data = null;
+  const fanPromise = horizonHours ? fetchHazardFan() : Promise.resolve(null);
   try {
     const r = await fetch(`${TERRAIN_BASE}/risk-hotspots?count=${n}`);
     if (r.ok) data = await r.json();
@@ -714,6 +799,8 @@ async function triggerFromRiskModel() {
     return;
   }
   pendingBuildingReset = false;
+  const fan = await fanPromise;
+  const { scale, info } = horizonScale(fan, horizonHours);
   const maxScore = data.max_score || data.hotspots[0].score;
   const released = [];
   for (const hs of data.hotspots) {
@@ -721,8 +808,10 @@ async function triggerFromRiskModel() {
     if (u < 0 || u > 1 || v < 0 || v > 1) continue;
     const ci = Math.max(0, Math.min(sim.w - 1, Math.round(u * (sim.w - 1))));
     const cj = Math.max(0, Math.min(sim.h - 1, Math.round((1 - v) * (sim.h - 1))));
-    // Higher-scoring slopes release more: scale the slider volume by score.
-    releaseSlab(ci, cj, volumeVal() * (0.4 + 0.6 * hs.score / maxScore));
+    // Higher-scoring slopes release more: scale the slider volume by score,
+    // then by the forecast horizon's corridor-wide magnitude scale (1x for
+    // "now").
+    releaseSlab(ci, cj, volumeVal() * (0.4 + 0.6 * hs.score / maxScore) * scale);
     released.push(hs.score);
   }
   if (!released.length) {
@@ -732,7 +821,8 @@ async function triggerFromRiskModel() {
   placeMarker(sim.lastSource.i, sim.lastSource.j);
   sim.running = true;
   $("pauseBtn").textContent = "⏸ Pause";
-  status(`released ${released.length} slide(s) at susceptibility hotspots — scores ${released.map((s) => s.toFixed(0)).join(", ")} / 100`);
+  const horizonNote = horizonHours ? ` — sized for the +${horizonHours}h forecast (×${scale.toFixed(2)})${info}` : "";
+  status(`released ${released.length} slide(s) at susceptibility hotspots — scores ${released.map((s) => s.toFixed(0)).join(", ")} / 100${horizonNote}`);
 }
 
 function triggerAt(ci, cj) {
@@ -753,6 +843,22 @@ function triggerAt(ci, cj) {
 // Three.js scene
 // ---------------------------------------------------------------------------
 let renderer, scene, camera, controls, terrainGroup, terrainMesh, flowMesh, marker;
+// Susceptibility hotspot drape — a toggleable overlay of the REAL vectorized
+// hotspot footprints the corridor's per-pixel susceptibility raster already
+// produced (same polygons triggerFromRiskModel/triggerWhatIf release
+// against), tinted by each patch's own mean_score. Built lazily on first
+// toggle-on since most sessions never open it. Corridor AOIs only — no
+// aggregate susceptibility endpoint exists for a single non-corridor AOI.
+let susceptMesh = null, susceptTex = null, susceptData = null, susceptLoadState = "unloaded";
+// Real ingested infrastructure (bridges, power lines/towers, hospitals,
+// schools, settlements — see INFRASTRUCTURE_OBJECT_TYPES) pre-resolved to
+// sim cells once at load, so the per-frame stats tick only has to check
+// flow depth at those cells, not re-walk any geometry. Corridor AOIs only.
+let infraFeatures = [];
+// Per-lead-time hazard fan (/corridors/{code}/hazard), fetched once and
+// cached — drives the "forecast lead time" scaling on risk-hotspot
+// triggering. null until fetched (or permanently, for non-corridor AOIs).
+let hazardFan = null, hazardFanFetched = false;
 let stateTex, stateData;   // RGBA float: depth, speed, erosion, bed
 let deformTex, deformData; // R float: total bed change vs pristine — displaces the terrain mesh
 // RG float: depth-averaged velocity in world XZ (m/s). Only the renderer needs
@@ -1641,6 +1747,117 @@ function buildFlowMesh() {
   terrainGroup.add(marker);
 }
 
+// Builds the susceptibility hotspot drape mesh, lazily (first toggle-on
+// only). Shares flowMesh's already-uploaded state texture to read the
+// CURRENT bed height per vertex (st.a = bed, st.b = erosion, st.r = depth,
+// same convention as buildFlowMesh's vertex shader) so the overlay follows
+// scars/deposits exactly like the flow surface does, rather than carrying
+// its own separate (and potentially stale) height source. The score
+// texture is a second, independent DataTexture this function owns —
+// NaN texels (no hotspot here) are discarded in the fragment shader, so
+// only the real vectorized hotspot footprints paint, never the whole grid.
+function buildSusceptMesh() {
+  const { w, h } = sim;
+  susceptData = new Float32Array(w * h).fill(NaN);
+  susceptTex = new THREE.DataTexture(susceptData, w, h, THREE.RedFormat, THREE.FloatType);
+  susceptTex.magFilter = THREE.LinearFilter;
+  susceptTex.minFilter = THREE.LinearFilter;
+  susceptTex.needsUpdate = true;
+
+  const geo = new THREE.PlaneGeometry(extentX, extentZ, w - 1, h - 1);
+  geo.rotateX(-Math.PI / 2);
+  remapUvToTexelCentres(geo, w, h);
+
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+    uniforms: {
+      uState: { value: stateTex },
+      uScore: { value: susceptTex },
+      uMinElev: { value: minElev },
+    },
+    vertexShader: `
+      uniform sampler2D uState;
+      uniform sampler2D uScore;
+      uniform float uMinElev;
+      varying float vScore;
+      void main() {
+        vec4 st = texture2D(uState, uv);
+        vScore = texture2D(uScore, uv).r;
+        vec3 p = position;
+        p.y = (st.a + st.b + st.r) - uMinElev + 0.6;   // just above the flow/deform surface
+        vec4 wp = modelMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      varying float vScore;
+      void main() {
+        if (vScore != vScore) discard;   // NaN = not part of any real hotspot patch
+        vec3 lo = vec3(0.96, 0.86, 0.20), hi = vec3(0.88, 0.10, 0.10);
+        float t = clamp(vScore / 100.0, 0.0, 1.0);
+        gl_FragColor = vec4(mix(lo, hi, t), 0.18 + 0.45 * t);
+      }`,
+  });
+  susceptMesh = new THREE.Mesh(geo, mat);
+  susceptMesh.frustumCulled = false;
+  susceptMesh.visible = false;
+  terrainGroup.add(susceptMesh);
+}
+
+// Fetches the corridor's per-segment susceptibility summary (real
+// per-pixel raster, already computed server-side — see
+// susceptibility_mapping/core.py) and paints its hotspot_polygons onto
+// susceptMesh via the exact same lon/lat-to-sim-cell mapping
+// triggerFromRiskModel and triggerWhatIf already use. Non-corridor AOIs
+// have no aggregate endpoint here, so this is a no-op for them (matches
+// triggerFromRiskModel's own "corridor segments only" posture).
+async function loadSusceptibilityOverlay() {
+  if (!isCorridor) { susceptLoadState = "unavailable"; return 0; }
+  susceptLoadState = "loading";
+  let rows;
+  try {
+    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/susceptibility`);
+    if (!r.ok) throw new Error(r.statusText);
+    rows = await r.json();
+  } catch {
+    susceptLoadState = "unavailable";
+    return 0;
+  }
+  if (!susceptMesh) buildSusceptMesh();
+  susceptData.fill(NaN);
+  let painted = 0;
+  for (const row of rows) {
+    for (const hs of row.hotspot_polygons || []) {
+      for (const k of polygonToSimCells(hs.geometry)) { susceptData[k] = hs.mean_score; painted++; }
+    }
+  }
+  susceptTex.needsUpdate = true;
+  susceptLoadState = painted > 0 ? "loaded" : "empty";
+  return painted;
+}
+
+// Real ingested OSM infrastructure (bridges, power lines/towers, hospitals,
+// schools, settlements — INFRASTRUCTURE_OBJECT_TYPES) resolved once to sim
+// cells so the stats tick can just check flow depth at those cells each
+// frame. Corridor AOIs only (no equivalent per-segment endpoint), same
+// scoping as the susceptibility overlay and risk-hotspot triggering.
+async function loadInfrastructure() {
+  if (!isCorridor) return 0;
+  let rows;
+  try {
+    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/infrastructure`);
+    if (!r.ok) throw new Error(r.statusText);
+    rows = await r.json();
+  } catch { return 0; }
+  infraFeatures = [];
+  for (const f of rows) {
+    const cells = geometryToSimCells(f.geom);
+    if (cells.length) infraFeatures.push({ type: f.object_type, name: f.name || f.object_type, cells });
+  }
+  return infraFeatures.length;
+}
+
 function placeMarker(ci, cj) {
   const x = -extentX / 2 + (ci / (sim.w - 1)) * extentX;
   const z = extentZ / 2 - (cj / (sim.h - 1)) * extentZ;   // j=0 is south (+Z)
@@ -2502,7 +2719,17 @@ function setupUI() {
   for (const id of ["volume", "phi", "wet", "lakeDepth", "breachDepth", "duration", "simSpeed", "exag", "nRisk"]) {
     $(id).addEventListener("input", refreshReads);
   }
-  $("riskBtn").onclick = () => { triggerFromRiskModel(); };
+  $("riskBtn").onclick = () => { triggerFromRiskModel(Number($("horizon").value)); };
+  $("horizon").addEventListener("change", async () => {
+    const h = Number($("horizon").value);
+    if (!h) { $("horizonInfo").textContent = ""; return; }
+    $("horizonInfo").textContent = "checking forecast…";
+    const fan = await fetchHazardFan();
+    const { scale, info } = horizonScale(fan, h);
+    $("horizonInfo").textContent = fan
+      ? `magnitude ×${scale.toFixed(2)} vs. now${info}`
+      : "no corridor forecast available — will trigger at 1× (live)";
+  });
   $("phi").addEventListener("input", applyFriction);
   $("wet").addEventListener("input", applyFriction);
   $("exag").addEventListener("input", () => {
@@ -2513,6 +2740,17 @@ function setupUI() {
   $("erosion").addEventListener("change", () => { sim.erosionOn = $("erosion").checked; });
   $("bldToggle").addEventListener("change", () => {
     if (buildingsMesh) buildingsMesh.visible = $("bldToggle").checked;
+  });
+  $("suscToggle").addEventListener("change", async () => {
+    const on = $("suscToggle").checked;
+    if (!on) { if (susceptMesh) susceptMesh.visible = false; return; }
+    if (susceptLoadState === "unloaded") {
+      status("loading susceptibility hotspots…");
+      const painted = await loadSusceptibilityOverlay();
+      status(painted ? `susceptibility overlay: ${painted} cell(s) across real hotspot patches`
+                      : "no susceptibility hotspots available for this corridor");
+    }
+    if (susceptMesh) susceptMesh.visible = true;
   });
 
   $("armBtn").onclick = () => {
@@ -2643,6 +2881,19 @@ function updateStats(force = false) {
     setStat("stBld", `${hit} / ${buildings.length}`);
     setStat("stDestr", `${counts[4]} destr · ${counts[3]} severe`);
     updateBuildingsDonut(counts, buildings.length);
+  }
+
+  if (infraFeatures.length) {
+    // Same 0.15 m "genuinely inundated" floor as the area/volume stats above
+    // — a feature only counts as hit once real flow has reached one of its
+    // real ingested cells, not on a stray near-zero residual.
+    const hitNames = [];
+    for (const f of infraFeatures) {
+      if (f.cells.some((k) => d[k] >= 0.15)) hitNames.push(f.name);
+    }
+    setStat("stInfra", `${hitNames.length} / ${infraFeatures.length}`);
+    const el = $("stInfraList");
+    if (el) el.textContent = hitNames.length ? hitNames.slice(0, 6).join(", ") + (hitNames.length > 6 ? "…" : "") : "—";
   }
 }
 
@@ -2890,6 +3141,13 @@ async function main() {
       : `as sub-grid drag (${sim.cell.toFixed(0)} m cells can't resolve them)`;
     status(`${readyMsg} · ${bld.n} buildings (${bld.sourceName}) — ${how}`);
   }
+
+  // Fire-and-forget: infrastructure impact tracking is a stats-panel extra,
+  // not load-critical, and corridor-only anyway (no-op resolves to 0 for a
+  // single AOI/lake). The susceptibility overlay is deliberately NOT
+  // preloaded here — it's built lazily on first checkbox toggle-on since
+  // most sessions never open it (see loadSusceptibilityOverlay).
+  loadInfrastructure().catch(() => 0);
 
   await autoTrigger();
 
