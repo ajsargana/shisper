@@ -161,11 +161,15 @@ function seedH() {
   for (let k = 0; k < H.length; k++) H[k] = bed[k] + obs[k];
 }
 
-function resetFlow() {
+// True right after a flow-only reset, so the buildings stay damaged for a
+// quick before/after look; a second consecutive reset press then clears them too.
+let pendingBuildingReset = false;
+
+function resetFlow(alsoBuildings) {
   sim.bed.set(sim.bed0);
   sim.d.fill(0); sim.spd.fill(0); sim.ero.fill(0);
   sim.qx.fill(0); sim.qy.fill(0);
-  resetBuildings();   // un-collapse structures and restore their obstruction
+  if (alsoBuildings) resetBuildings();   // un-collapse structures and restore their obstruction
   seedH();
   sim.t = 0; sim.breach = null; sim.breachQ = 0; sim.lastSource = null;
   sim.bi0 = sim.w; sim.bi1 = -1; sim.bj0 = sim.h; sim.bj1 = -1;
@@ -709,6 +713,7 @@ async function triggerFromRiskModel() {
     status("no susceptibility raster covers this area — risk-based triggering works on corridor segments");
     return;
   }
+  pendingBuildingReset = false;
   const maxScore = data.max_score || data.hotspots[0].score;
   const released = [];
   for (const hs of data.hotspots) {
@@ -731,6 +736,7 @@ async function triggerFromRiskModel() {
 }
 
 function triggerAt(ci, cj) {
+  pendingBuildingReset = false;   // damage since the last reset is fresh again — keep it around next time
   if (scenario === "glof") {
     if (!breachLake(ci, cj)) return;
   } else {
@@ -2524,7 +2530,14 @@ function setupUI() {
     sim.running = !sim.running;
     $("pauseBtn").textContent = sim.running ? "⏸ Pause" : "▶ Resume";
   };
-  $("resetBtn").onclick = () => { resetFlow(); pushStateToGPU(); marker.visible = false; status("flow reset"); };
+  $("resetBtn").onclick = () => {
+    const alsoBuildings = pendingBuildingReset;
+    resetFlow(alsoBuildings);
+    pushStateToGPU();
+    marker.visible = false;
+    pendingBuildingReset = !alsoBuildings;
+    status(alsoBuildings ? "flow reset — buildings restored" : "flow reset — building damage kept for review");
+  };
   $("shotBtn").onclick = () => {
     renderer.render(scene, camera);
     renderer.domElement.toBlob((blob) => {
