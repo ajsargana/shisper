@@ -1881,44 +1881,61 @@ function buildSusceptRasterMesh() {
 // bounding box of segments that could plausibly cover it (via
 // lonLatToUV on each tile's four corners), rather than testing every
 // segment against every cell.
+// Returns { painted, attempted, succeeded } rather than a bare count -- the
+// hotspot overlay only needs two JSON fetches and rarely fails silently,
+// but this path also has to fetch+decode N real PNGs, which fails in more
+// places (404, a segment genuinely not yet processed, a decode error). The
+// attempted/succeeded split is surfaced in the status bar so a failure is
+// diagnosable ("0/8 images loaded") instead of a bare "nothing happened".
 async function loadSusceptibilityRaster() {
-  if (!isCorridor) { susceptRasterLoadState = "unavailable"; return 0; }
+  if (!isCorridor) { susceptRasterLoadState = "unavailable"; return { painted: 0, attempted: 0, succeeded: 0 }; }
   susceptRasterLoadState = "loading";
   let rows;
   try {
     const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/susceptibility`);
-    if (!r.ok) throw new Error(r.statusText);
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
     rows = await r.json();
   } catch (err) {
-    console.error("susceptibility raster: fetch failed", err);
+    console.error("susceptibility raster: /susceptibility fetch failed", err);
     susceptRasterLoadState = "unavailable";
-    return 0;
+    return { painted: 0, attempted: 0, succeeded: 0 };
   }
 
   const tiles = [];
+  let attempted = 0;
   for (const row of rows) {
-    if (!row.bounds || !row.image_url) continue;
+    if (!row.bounds || !row.image_url) {
+      console.warn(`susceptibility raster: ${row.aoi_code} has no bounds/image_url in the /susceptibility response — skipped`, row);
+      continue;
+    }
+    attempted++;
+    const url = `${API}${row.image_url}`;
     try {
-      const resp = await fetch(`${API}${row.image_url}`);
-      if (!resp.ok) throw new Error(resp.statusText);
-      const bitmap = await createImageBitmap(await resp.blob());
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
+      const blob = await resp.blob();
+      const bitmap = await createImageBitmap(blob);
       const cv = document.createElement("canvas");
       cv.width = bitmap.width; cv.height = bitmap.height;
       const ctx = cv.getContext("2d");
       ctx.drawImage(bitmap, 0, 0);
       tiles.push({ bounds: row.bounds, img: ctx.getImageData(0, 0, bitmap.width, bitmap.height) });
     } catch (err) {
-      console.warn(`susceptibility raster: image for ${row.aoi_code} unavailable`, err);
+      console.warn(`susceptibility raster: image for ${row.aoi_code} (${url}) failed`, err);
     }
   }
-  if (!tiles.length) { susceptRasterLoadState = "empty"; return 0; }
+  if (!tiles.length) {
+    console.warn(`susceptibility raster: 0/${attempted} image(s) decoded successfully`);
+    susceptRasterLoadState = "empty";
+    return { painted: 0, attempted, succeeded: 0 };
+  }
 
   try {
     if (!susceptRasterMesh) buildSusceptRasterMesh();
   } catch (err) {
     console.error("susceptibility raster: mesh build failed", err);
     susceptRasterLoadState = "unavailable";
-    return 0;
+    return { painted: 0, attempted, succeeded: tiles.length };
   }
 
   const { w, h } = sim;
@@ -1934,6 +1951,17 @@ async function loadSusceptibilityRaster() {
     }
     const i0 = Math.max(0, Math.floor(uMin * (w - 1))), i1 = Math.min(w - 1, Math.ceil(uMax * (w - 1)));
     const j0 = Math.max(0, Math.floor((1 - vMax) * (h - 1))), j1 = Math.min(h - 1, Math.ceil((1 - vMin) * (h - 1)));
+    if (i1 < i0 || j1 < j0) {
+      // This tile's real bounds don't overlap the current terrain window at
+      // all -- either genuinely outside it, or (if this fires for every
+      // tile) a sign the corner-frame math disagrees with bounds_wgs84's
+      // convention. Logged rather than silently skipped so a total raster
+      // failure is diagnosable from the console instead of just "nothing
+      // painted".
+      console.warn(`susceptibility raster: tile bounds don't overlap terrain (u ${uMin.toFixed(3)}..${uMax.toFixed(3)}, v ${vMin.toFixed(3)}..${vMax.toFixed(3)})`);
+      continue;
+    }
+    let tilePainted = 0;
     for (let j = j0; j <= j1; j++) {
       const uvY = 1 - j / (h - 1);
       for (let i = i0; i <= i1; i++) {
@@ -1951,13 +1979,16 @@ async function loadSusceptibilityRaster() {
         susceptRasterData[dstIdx + 1] = img.data[srcIdx + 1];
         susceptRasterData[dstIdx + 2] = img.data[srcIdx + 2];
         susceptRasterData[dstIdx + 3] = a;
-        painted++;
+        painted++; tilePainted++;
       }
+    }
+    if (tilePainted === 0) {
+      console.warn(`susceptibility raster: tile overlapped the terrain window but painted 0 cells (every sampled pixel was transparent/nodata)`);
     }
   }
   susceptRasterTex.needsUpdate = true;
   susceptRasterLoadState = painted > 0 ? "loaded" : "empty";
-  return painted;
+  return { painted, attempted, succeeded: tiles.length };
 }
 
 // Fetches the corridor's per-segment susceptibility summary (real
@@ -2933,38 +2964,39 @@ function setupUI() {
   $("bldToggle").addEventListener("change", () => {
     if (buildingsMesh) buildingsMesh.visible = $("bldToggle").checked;
   });
+  // Single toggle drives both susceptibility layers together: the real
+  // per-pixel raster underneath (loadSusceptibilityRaster) and the
+  // vectorized segment-wash + hotspot-polygon overlay on top of it
+  // (loadSusceptibilityOverlay). Each loads/reports independently -- one
+  // layer failing (e.g. a corridor with no processed raster imagery yet)
+  // doesn't block the other from showing -- and the status line reports
+  // both outcomes by name so a partial failure is diagnosable rather than
+  // a single ambiguous "nothing happened".
   $("suscToggle").addEventListener("change", async () => {
     const on = $("suscToggle").checked;
-    if (!on) { if (susceptMesh) susceptMesh.visible = false; return; }
-    // Retry on "unavailable" too (not just the first-ever "unloaded"), so a
-    // transient fetch failure or a corridor with no processed segments yet
-    // doesn't permanently wedge the toggle into silently doing nothing.
-    if (susceptLoadState === "unloaded" || susceptLoadState === "unavailable") {
-      status("loading susceptibility overlay…");
-      const painted = await loadSusceptibilityOverlay();
-      if (susceptLoadState === "unavailable") {
-        status("susceptibility overlay failed to load — see browser console for details");
-      } else {
-        status(painted ? `susceptibility overlay: ${painted} cell(s) painted (segment wash + hotspots)`
-                        : "no susceptibility data processed for this corridor yet");
-      }
+    if (!on) {
+      if (susceptMesh) susceptMesh.visible = false;
+      if (susceptRasterMesh) susceptRasterMesh.visible = false;
+      return;
     }
+    status("loading susceptibility overlay…");
+    const needWash = susceptLoadState === "unloaded" || susceptLoadState === "unavailable";
+    const needRaster = susceptRasterLoadState === "unloaded" || susceptRasterLoadState === "unavailable";
+    const [washPainted, rasterInfo] = await Promise.all([
+      needWash ? loadSusceptibilityOverlay() : Promise.resolve(null),
+      needRaster ? loadSusceptibilityRaster() : Promise.resolve(null),
+    ]);
     if (susceptMesh) susceptMesh.visible = true;
-  });
-  $("suscRasterToggle").addEventListener("change", async () => {
-    const on = $("suscRasterToggle").checked;
-    if (!on) { if (susceptRasterMesh) susceptRasterMesh.visible = false; return; }
-    if (susceptRasterLoadState === "unloaded" || susceptRasterLoadState === "unavailable") {
-      status("loading susceptibility raster imagery…");
-      const painted = await loadSusceptibilityRaster();
-      if (susceptRasterLoadState === "unavailable") {
-        status("susceptibility raster failed to load — see browser console for details");
-      } else {
-        status(painted ? `susceptibility raster: ${painted} cell(s) draped from real per-pixel imagery`
-                        : "no susceptibility raster imagery available for this corridor yet");
-      }
-    }
     if (susceptRasterMesh) susceptRasterMesh.visible = true;
+
+    const washMsg = susceptLoadState === "unavailable" ? "hotspot layer failed (see console)"
+      : susceptLoadState === "empty" ? "hotspot layer: no data yet"
+      : washPainted != null ? `hotspot layer: ${washPainted} cell(s)` : "hotspot layer: cached";
+    const rasterMsg = susceptRasterLoadState === "unavailable" ? "raster layer failed (see console)"
+      : susceptRasterLoadState === "empty" ? "raster layer: no imagery"
+      : rasterInfo != null ? `raster layer: ${rasterInfo.painted} cell(s) from ${rasterInfo.succeeded}/${rasterInfo.attempted} image(s)`
+      : "raster layer: cached";
+    status(`susceptibility overlay — ${washMsg}; ${rasterMsg}`);
   });
 
   $("armBtn").onclick = () => {
