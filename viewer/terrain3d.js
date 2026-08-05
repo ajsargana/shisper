@@ -47,6 +47,14 @@ const aoiCode = new URLSearchParams(location.search).get("aoi") || window.DEFAUL
 const isCorridor = aoiCode.startsWith("corridor:");
 const bareCode = isCorridor ? aoiCode.slice("corridor:".length) : aoiCode;
 const TERRAIN_BASE = isCorridor ? `${API}/corridors/${bareCode}/terrain` : `${API}/aois/${bareCode}/terrain`;
+// Corridor code for corridor-SCOPED endpoints (hazard fan, infrastructure,
+// hotspot-polygon susceptibility summary) -- known outright in full-corridor
+// mode, or passed explicitly as ?corridor=<code> when opening a single
+// segment AOI directly (the convention corridor.html's own "open in 3D"
+// what-if links already use). null when neither applies, e.g. a bare
+// segment/lake AOI code with no corridor context at all -- those corridor-
+// scoped features are then genuinely unavailable, not broken.
+const CORRIDOR_CODE = isCorridor ? bareCode : new URLSearchParams(location.search).get("corridor");
 const TERRAIN_GRID = isCorridor ? 1024 : 512;   // heightmap cells requested (long side)
 // Physics grid (long side). The solver only iterates the active region (the
 // bounding window of moving material), so these can be much finer than a
@@ -752,13 +760,13 @@ function uvToLonLat(u, v) {
 // Lazily fetches and caches the corridor's per-segment, per-lead-time
 // hazard fan (nowcast + FORECAST_HORIZONS, see landslide_hazard_engine's
 // gather_factors_forecast) -- the same data corridor.html's hazard panel
-// reads. null for non-corridor AOIs, where no per-segment hazard record
-// applies to a single terrain window.
+// reads. null when there's no corridor context at all (CORRIDOR_CODE),
+// where no per-segment hazard record applies to a single terrain window.
 async function fetchHazardFan() {
-  if (!isCorridor || hazardFanFetched) return hazardFan;
+  if (!CORRIDOR_CODE || hazardFanFetched) return hazardFan;
   hazardFanFetched = true;
   try {
-    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/hazard`);
+    const r = await fetch(`${API}/corridors/${encodeURIComponent(CORRIDOR_CODE)}/hazard`);
     if (r.ok) hazardFan = await r.json();
   } catch { /* hazardFan stays null -- forecast scaling degrades to 1x, disclosed in status */ }
   return hazardFan;
@@ -1873,55 +1881,72 @@ function buildSusceptRasterMesh() {
   terrainGroup.add(susceptRasterMesh);
 }
 
+// The AOI codes to drape a susceptibility raster for: every segment in the
+// corridor when a corridor is known (full-corridor view, or a single
+// segment opened with ?corridor=<code>), or just this one AOI otherwise --
+// the raster image itself is served per-AOI (/aois/{code}/raster/...), so
+// unlike the hotspot-polygon overlay it needs no corridor-scoped endpoint
+// at all. This is what makes the raster layer work for a segment opened
+// directly (e.g. ?aoi=thakot_dasu_kkh_seg_057, no &corridor= at all),
+// where the hotspot overlay genuinely has no data source to draw on.
+async function susceptibilityRasterAoiCodes() {
+  if (!CORRIDOR_CODE) return [bareCode];
+  const r = await fetch(`${API}/corridors/${encodeURIComponent(CORRIDOR_CODE)}/segments`);
+  if (!r.ok) throw new Error(`segments fetch: ${r.status} ${r.statusText}`);
+  const rows = await r.json();
+  return rows.map((s) => s.aoi_code);
+}
+
 // Fetches the SAME real per-pixel colorized susceptibility PNGs
-// corridor.html's Cesium view drapes (image_url + bounds per processed
-// segment), decodes each to real pixel data, and composites them directly
-// into susceptRasterData -- actual image colors, not a reconstruction from
-// mean_score. For each output cell this walks only the small lon/lat
-// bounding box of segments that could plausibly cover it (via
-// lonLatToUV on each tile's four corners), rather than testing every
-// segment against every cell.
+// corridor.html's Cesium view drapes (per-AOI image_url + bounds, from
+// GET /aois/{code}/raster/susceptibility), decodes each to real pixel data,
+// and composites them directly into susceptRasterData -- actual image
+// colors, not a reconstruction from mean_score. For each output cell this
+// walks only the small lon/lat bounding box of tiles that could plausibly
+// cover it (via lonLatToUV on each tile's four corners), rather than
+// testing every tile against every cell.
 // Returns { painted, attempted, succeeded } rather than a bare count -- the
 // hotspot overlay only needs two JSON fetches and rarely fails silently,
 // but this path also has to fetch+decode N real PNGs, which fails in more
-// places (404, a segment genuinely not yet processed, a decode error). The
+// places (404 for a segment genuinely not yet processed -- expected, not
+// an error -- a real fetch failure, or a decode error). The
 // attempted/succeeded split is surfaced in the status bar so a failure is
 // diagnosable ("0/8 images loaded") instead of a bare "nothing happened".
 async function loadSusceptibilityRaster() {
-  if (!isCorridor) { susceptRasterLoadState = "not_corridor"; return { painted: 0, attempted: 0, succeeded: 0 }; }
   susceptRasterLoadState = "loading";
-  let rows;
+  let aoiCodes;
   try {
-    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/susceptibility`);
-    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
-    rows = await r.json();
+    aoiCodes = await susceptibilityRasterAoiCodes();
   } catch (err) {
-    console.error("susceptibility raster: /susceptibility fetch failed", err);
+    console.error("susceptibility raster: AOI list fetch failed", err);
     susceptRasterLoadState = "unavailable";
     return { painted: 0, attempted: 0, succeeded: 0 };
   }
 
   const tiles = [];
   let attempted = 0;
-  for (const row of rows) {
-    if (!row.bounds || !row.image_url) {
-      console.warn(`susceptibility raster: ${row.aoi_code} has no bounds/image_url in the /susceptibility response — skipped`, row);
-      continue;
-    }
+  for (const code of aoiCodes) {
     attempted++;
-    const url = `${API}${row.image_url}`;
+    const metaUrl = `${API}/aois/${encodeURIComponent(code)}/raster/susceptibility`;
     try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
-      const blob = await resp.blob();
-      const bitmap = await createImageBitmap(blob);
+      const metaResp = await fetch(metaUrl);
+      if (metaResp.status === 404) continue;   // not processed yet -- expected for many segments, not an error
+      if (!metaResp.ok) throw new Error(`${metaResp.status} ${metaResp.statusText}`);
+      const rasterMeta = await metaResp.json();
+      if (!rasterMeta.bounds || !rasterMeta.image_url) {
+        console.warn(`susceptibility raster: ${code} raster meta has no bounds/image_url`, rasterMeta);
+        continue;
+      }
+      const imgResp = await fetch(`${API}${rasterMeta.image_url}`);
+      if (!imgResp.ok) throw new Error(`${imgResp.status} ${imgResp.statusText}`);
+      const bitmap = await createImageBitmap(await imgResp.blob());
       const cv = document.createElement("canvas");
       cv.width = bitmap.width; cv.height = bitmap.height;
       const ctx = cv.getContext("2d");
       ctx.drawImage(bitmap, 0, 0);
-      tiles.push({ bounds: row.bounds, img: ctx.getImageData(0, 0, bitmap.width, bitmap.height) });
+      tiles.push({ bounds: rasterMeta.bounds, img: ctx.getImageData(0, 0, bitmap.width, bitmap.height) });
     } catch (err) {
-      console.warn(`susceptibility raster: image for ${row.aoi_code} (${url}) failed`, err);
+      console.warn(`susceptibility raster: ${code} (${metaUrl}) failed`, err);
     }
   }
   if (!tiles.length) {
@@ -2009,22 +2034,24 @@ async function loadSusceptibilityRaster() {
 //     (generally higher) mean_score, so genuine worst-patches stand out
 //     brighter/redder against the segment wash wherever they exist.
 //
-// Non-corridor AOIs have no aggregate endpoint here, so this is a no-op
-// for them (matches triggerFromRiskModel's own "corridor segments only"
-// posture) -- reported as "not_corridor", distinct from "unavailable"
-// (a real fetch/build failure), so the status bar doesn't send someone to
-// check a console that has nothing in it. Any REAL failure (fetch or mesh
-// build) leaves susceptLoadState at "unavailable" rather than stuck
-// mid-state, so the checkbox handler can retry on the next toggle instead
-// of silently doing nothing forever.
+// Needs corridor context (CORRIDOR_CODE) -- no aggregate endpoint exists
+// scoped to a single AOI. Reported as "not_corridor" when that context is
+// missing entirely, distinct from "unavailable" (a real fetch/build
+// failure), so the status bar doesn't send someone to check a console that
+// has nothing in it. Works for a single segment opened directly as long as
+// ?corridor=<code> is in the URL (same convention corridor.html's own
+// what-if links already use), not just the full-corridor view. Any REAL
+// failure (fetch or mesh build) leaves susceptLoadState at "unavailable"
+// rather than stuck mid-state, so the checkbox handler can retry on the
+// next toggle instead of silently doing nothing forever.
 async function loadSusceptibilityOverlay() {
-  if (!isCorridor) { susceptLoadState = "not_corridor"; return 0; }
+  if (!CORRIDOR_CODE) { susceptLoadState = "not_corridor"; return 0; }
   susceptLoadState = "loading";
   let susceptRows, segmentRows;
   try {
     const [sr, gr] = await Promise.all([
-      fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/susceptibility`),
-      fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/segments`),
+      fetch(`${API}/corridors/${encodeURIComponent(CORRIDOR_CODE)}/susceptibility`),
+      fetch(`${API}/corridors/${encodeURIComponent(CORRIDOR_CODE)}/segments`),
     ]);
     if (!sr.ok) throw new Error(`susceptibility fetch: ${sr.statusText}`);
     if (!gr.ok) throw new Error(`segments fetch: ${gr.statusText}`);
@@ -2066,13 +2093,13 @@ async function loadSusceptibilityOverlay() {
 // Real ingested OSM infrastructure (bridges, power lines/towers, hospitals,
 // schools, settlements — INFRASTRUCTURE_OBJECT_TYPES) resolved once to sim
 // cells so the stats tick can just check flow depth at those cells each
-// frame. Corridor AOIs only (no equivalent per-segment endpoint), same
-// scoping as the susceptibility overlay and risk-hotspot triggering.
+// frame. Needs corridor context (no equivalent per-segment endpoint), same
+// scoping as the susceptibility hotspot overlay and risk-hotspot triggering.
 async function loadInfrastructure() {
-  if (!isCorridor) return 0;
+  if (!CORRIDOR_CODE) return 0;
   let rows;
   try {
-    const r = await fetch(`${API}/corridors/${encodeURIComponent(bareCode)}/infrastructure`);
+    const r = await fetch(`${API}/corridors/${encodeURIComponent(CORRIDOR_CODE)}/infrastructure`);
     if (!r.ok) throw new Error(r.statusText);
     rows = await r.json();
   } catch { return 0; }
@@ -2992,13 +3019,12 @@ function setupUI() {
     if (susceptMesh) susceptMesh.visible = true;
     if (susceptRasterMesh) susceptRasterMesh.visible = true;
 
-    const washMsg = susceptLoadState === "not_corridor" ? "hotspot layer: corridor view only"
+    const washMsg = susceptLoadState === "not_corridor" ? "hotspot layer: needs &corridor=<code> in the URL (or the full corridor view)"
       : susceptLoadState === "unavailable" ? "hotspot layer failed (see console)"
       : susceptLoadState === "empty" ? "hotspot layer: no data yet"
       : washPainted != null ? `hotspot layer: ${washPainted} cell(s)` : "hotspot layer: cached";
-    const rasterMsg = susceptRasterLoadState === "not_corridor" ? "raster layer: corridor view only"
-      : susceptRasterLoadState === "unavailable" ? "raster layer failed (see console)"
-      : susceptRasterLoadState === "empty" ? "raster layer: no imagery"
+    const rasterMsg = susceptRasterLoadState === "unavailable" ? "raster layer failed (see console)"
+      : susceptRasterLoadState === "empty" ? "raster layer: no imagery processed for this AOI yet"
       : rasterInfo != null ? `raster layer: ${rasterInfo.painted} cell(s) from ${rasterInfo.succeeded}/${rasterInfo.attempted} image(s)`
       : "raster layer: cached";
     status(`susceptibility overlay — ${washMsg}; ${rasterMsg}`);
