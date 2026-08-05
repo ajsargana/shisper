@@ -1888,7 +1888,7 @@ function buildSusceptRasterMesh() {
 // attempted/succeeded split is surfaced in the status bar so a failure is
 // diagnosable ("0/8 images loaded") instead of a bare "nothing happened".
 async function loadSusceptibilityRaster() {
-  if (!isCorridor) { susceptRasterLoadState = "unavailable"; return { painted: 0, attempted: 0, succeeded: 0 }; }
+  if (!isCorridor) { susceptRasterLoadState = "not_corridor"; return { painted: 0, attempted: 0, succeeded: 0 }; }
   susceptRasterLoadState = "loading";
   let rows;
   try {
@@ -2011,11 +2011,14 @@ async function loadSusceptibilityRaster() {
 //
 // Non-corridor AOIs have no aggregate endpoint here, so this is a no-op
 // for them (matches triggerFromRiskModel's own "corridor segments only"
-// posture). Any failure (fetch or mesh build) leaves susceptLoadState at
-// "unavailable" rather than stuck mid-state, so the checkbox handler can
-// retry on the next toggle instead of silently doing nothing forever.
+// posture) -- reported as "not_corridor", distinct from "unavailable"
+// (a real fetch/build failure), so the status bar doesn't send someone to
+// check a console that has nothing in it. Any REAL failure (fetch or mesh
+// build) leaves susceptLoadState at "unavailable" rather than stuck
+// mid-state, so the checkbox handler can retry on the next toggle instead
+// of silently doing nothing forever.
 async function loadSusceptibilityOverlay() {
-  if (!isCorridor) { susceptLoadState = "unavailable"; return 0; }
+  if (!isCorridor) { susceptLoadState = "not_corridor"; return 0; }
   susceptLoadState = "loading";
   let susceptRows, segmentRows;
   try {
@@ -2989,10 +2992,12 @@ function setupUI() {
     if (susceptMesh) susceptMesh.visible = true;
     if (susceptRasterMesh) susceptRasterMesh.visible = true;
 
-    const washMsg = susceptLoadState === "unavailable" ? "hotspot layer failed (see console)"
+    const washMsg = susceptLoadState === "not_corridor" ? "hotspot layer: corridor view only"
+      : susceptLoadState === "unavailable" ? "hotspot layer failed (see console)"
       : susceptLoadState === "empty" ? "hotspot layer: no data yet"
       : washPainted != null ? `hotspot layer: ${washPainted} cell(s)` : "hotspot layer: cached";
-    const rasterMsg = susceptRasterLoadState === "unavailable" ? "raster layer failed (see console)"
+    const rasterMsg = susceptRasterLoadState === "not_corridor" ? "raster layer: corridor view only"
+      : susceptRasterLoadState === "unavailable" ? "raster layer failed (see console)"
       : susceptRasterLoadState === "empty" ? "raster layer: no imagery"
       : rasterInfo != null ? `raster layer: ${rasterInfo.painted} cell(s) from ${rasterInfo.succeeded}/${rasterInfo.attempted} image(s)`
       : "raster layer: cached";
